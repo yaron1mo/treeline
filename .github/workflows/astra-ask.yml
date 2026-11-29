@@ -44,10 +44,10 @@ jobs:
             "Read the issue in $env:RUNNER_TEMP\issue.md. Also read docs/design/visual/standard.md and docs/design/art-brief.md if the question is about art.",
             "Answer the question in the issue honestly. Give your own view, with reasons. If you are not sure, say so and say how to test it. Do not flatter. Disagree with Claude or Yaroslav when you think they are wrong.",
             "Write in ASD-STE100 Simplified Technical English. Keep it under 400 words. End with a short recommendation.",
-            "Do not change or commit repo files."
+            "Do not change or commit repo files. You may write temporary files only under build/astra/ (for example images taken with git show)."
           )
           $last = "$env:RUNNER_TEMP\astra-answer.md"
-          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox read-only --output-last-message $last -
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox workspace-write --output-last-message $last -
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $last)) { Write-Host "Astra failed (exit $LASTEXITCODE)."; exit 1 }
           $body = "## Astra (Chief Design Officer)`n`nModel: ``$env:ASTRA_MODEL```n`n" + (Get-Content $last -Raw)
           [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\astra-answer-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
