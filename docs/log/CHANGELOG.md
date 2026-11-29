@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-29 ? [codex] art ? Draw one recruit shoot key frame for the blind test. Add a 6x preview.
+
 - 2026-11-29 — [claude] sim/balance — Helicopter (Yaroslav): `carries_count` 20 → 10, `dismount_interval_s` 0.4 → 1.2, drop point (`dismount_at_hp`) 0.55 → 0.33 of the route. New column `targetable_landed_by` in `units.csv` (helicopter: `machine_gun`): these weapon classes can shoot an aircraft while it sits on the ground. `Battle.CanTarget(UnitDef, Attacker)` uses it for defender fire. Tests: helicopter drop updated; air defence test places the recon drone at the new drop point; new test: the machine gun hits only the landed helicopter (98 tests pass). `progression.md`: waves per level (max 20, median 7–10) and the helicopter decision. `threat_value` of the helicopter (600) is not measured again yet (issue #57).
 - 2026-11-29 — [claude] art — New `docs/design/visual/standard.md` (draft v0): the technical visual standard for units and props (tools, views, size ratios, palette and outline, anchor points, required animations, break-apart parts, file names, acceptance in 4 steps, art task template). Values marked [TEST] are set after the PixelLab test.
 - 2026-11-28 — [claude] art — `art-brief.md`: buildings and props use the unit view (front side, small tilt from above), not a roof plan (Yaroslav). Map building (#46, PR #59) is on hold until the level-design principles are approved.
