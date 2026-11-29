@@ -22,15 +22,15 @@ Do not make final frames with a general image generator. It does not keep the sa
 ## 2. Camera and views
 
 - The camera is top-down with a small tilt. You see the front side and the top. Units, buildings and props use the same view.
-- Each unit has 2 drawn views: **straight** (moves up the screen, toward the defenders) and **diagonal** (front-left). The front-right diagonal is the mirror of front-left. The game mirrors it; do not draw it.
+- Each unit has 2 drawn views: **straight** (faces the viewer: attackers move down the screen, toward the defenders and the player) and **diagonal** (front-left). The front-right diagonal is the mirror of front-left. The game mirrors it; do not draw it.
 - Light comes from the top-left in all views.
 
 ## 3. Size, density and style reference
 
 - Style reference: the recruit of PR #8 (`docs/design/visual/pixellab-test/reference/`). Each new unit uses it as the style reference.
-- Density: **[TEST]** (1.0× or 1.25× of the PR #8 density).
-- Infantry body height: **[TEST]** px (1×). Other units scale from it: see the table in section 4.
-- Canvas: **[TEST]** px, square, transparent. The ground point (between the feet, or the centre of the hull) is at the same canvas pixel in all frames and views.
+- Density: **1.0× of the PR #8 density, cleaned ("A-clean")** (Yaroslav, 2026-11-29). 1.25× was too dense; 1.1× changed the character (smaller helmet).
+- Infantry body height: **50 px** (1×), width about 35 px. Other units scale from it: see the table in section 4.
+- Canvas: **80 × 80 px** for infantry animations, square, transparent. The ground point (between the feet, or the centre of the hull) is at the same canvas pixel in all frames and views.
 - Straight and diagonal views of one unit: body height and width within ±5%.
 
 ## 4. Unit sizes (relative to the infantry body height = 1.0)
@@ -48,7 +48,7 @@ The game scale is in `units.csv` (`display_scale`). The art keeps these ratios. 
 
 ## 5. Palette and outline
 
-- One shared palette file: `docs/design/visual/palette.hex` **[TEST]**. Each unit uses only these colours. Faction colours: attackers dirty olive and brown with pink pig skin; defenders modern multicam greens.
+- One shared palette: at most 32 colours for a unit set (A-clean uses 31: `design/pixellab-test` branch, `work/A-clean-palette.png`; Claude moves it to `docs/design/visual/palette.hex`). `tools/clean_a.py` makes a set tidy (palette, noise, closed outline). Each unit uses only these colours. Faction colours: attackers dirty olive and brown with pink pig skin; defenders modern multicam greens.
 - Outline: 1 px, dark, on the outer edge of the silhouette, in all views and frames.
 - Shading: 2–3 tones for each material. No soft gradients. No anti-aliasing to the background.
 - Effects (flash, blood, smoke) use the effect colours of the palette.
