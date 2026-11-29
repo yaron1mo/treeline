@@ -1,6 +1,6 @@
 # Unit progression: upgrade paths, experience, wounds, barracks
 
-Proposal by the designer agent, 2026-11-28, for issue #20. Status: **Open**. This file changes no "Decided" item in `progression.md`.
+Proposal by the designer agent, 2026-11-28, for issue #20. Status: **rules decided by Yaroslav (2026-11-29, section 10); upgrade trees (section 3) open: a separate unit session with Yaroslav, Claude and Astra**. This file changes no "Decided" item in `progression.md`.
 
 ## 1. Goal
 
@@ -119,3 +119,14 @@ Uses: base unit and paths, upgrades with a 50–80% discount from experience, se
    - (a) No. Grenadier and ATGM come later (decided).
    - (b) Add a "Fireteam leader" path: no weapon change; the unit holds cover better and the squad around it is less afraid of suppression.
    - Recommendation: (a). (b) is close to a pair bonus, and a pair bonus is decided against.
+
+## 10. Decisions of Yaroslav (2026-11-29)
+
+1. **At 0 HP:** a normal unit is killed ("200"). A **veteran** is wounded ("300"), not killed. The evacuation pop-up (money or ads) can still save a valuable unit.
+2. **Wounded rest:** real time, **2–3 hours** (not a mission count). The player can end the rest at once for money or an ad (never forced).
+3. **Killed:** the player loses everything (the unit, its money and experience).
+4. **Barracks:** 6 at start, +1 per chapter, 12 at most. Later a test finds the smallest number of places that still works.
+5. **Steps 2 and 3 need the meta branch level:** yes.
+6. **Experience:** a discount only (for now).
+7. **Third rifleman path now:** no.
+8. **Upgrade trees (section 3):** not agreed yet. Yaroslav, Claude and Astra review all units again in a separate session. The mortar is a field unit; the artillery (howitzer, rocket salvo) is a support call, not an upgrade of the mortar (decided 2026-11-25, `progression.md`).
