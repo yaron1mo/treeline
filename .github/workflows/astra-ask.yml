@@ -1,0 +1,54 @@
+name: Astra ask
+run-name: "Astra answers issue #${{ github.event.inputs.issue }}"
+# Design council (Yaroslav, 2026-11-29): Astra (Chief Design Officer, ChatGPT model in Codex CLI on Yaroslav's
+# Windows computer) answers a question in an issue. Claude and Yaroslav read the answer and discuss it there.
+# Astra does not change repo files.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number (the question is in the issue body and comments)'
+        required: true
+
+jobs:
+  ask:
+    runs-on: [self-hosted, Windows]
+    concurrency:
+      group: astra
+      cancel-in-progress: false
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        shell: powershell
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+      NUM: ${{ github.event.inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/playable-steppe-patch-integration
+          fetch-depth: 0
+          persist-credentials: false
+          clean: false
+      - name: Run Astra
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:NUM --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of the Treeline team (a satirical tower-defence game for phones: zombie pigs attack, human defenders hold the line).",
+            "The team: Yaroslav (CEO, final decision), Claude (CTO: Sim, balance, code review, process), you (Astra: design control and art direction), Terra (a ChatGPT model in Codex CLI: technical artist, Unity), PixelLab (pixel-art generator with an MCP server and a pixel editor: the main artist), Mistral (balance runs), a Sonnet designer agent (design documents).",
+            "Read the issue in $env:RUNNER_TEMP\issue.md. Also read docs/design/visual/standard.md and docs/design/art-brief.md if the question is about art.",
+            "Answer the question in the issue honestly. Give your own view, with reasons. If you are not sure, say so and say how to test it. Do not flatter. Disagree with Claude or Yaroslav when you think they are wrong.",
+            "Write in ASD-STE100 Simplified Technical English. Keep it under 400 words. End with a short recommendation.",
+            "Do not change or commit repo files."
+          )
+          $last = "$env:RUNNER_TEMP\astra-answer.md"
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox read-only --output-last-message $last -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $last)) { Write-Host "Astra failed (exit $LASTEXITCODE)."; exit 1 }
+          $body = "## Astra (Chief Design Officer)`n`nModel: ``$env:ASTRA_MODEL```n`n" + (Get-Content $last -Raw)
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\astra-answer-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:NUM --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\astra-answer-comment.md"
