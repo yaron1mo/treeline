@@ -48,6 +48,21 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Waves per level** (Yaroslav, 2026-11-29): at most 20 waves on a level; the median is 7–10 waves. Difficulty grows from wave to wave. The campaign structure (#21) sets the wave count of each level and where each attacker type appears first. The 20-wave Steppe Patch level is a prototype that shows all units; its wave order was not designed.
 - **Helicopter** (Yaroslav, 2026-11-29): the problem was the unit, not the lack of air defence: 20 troops landed behind the front line in 8 s. Now: 10 troops, 1 every 1.2 s, landing at 33% of the route, and the machine gun can shoot it while it sits on the ground.
 
+- **Final defence roster** (Yaroslav, 2026-11-29; board "Treeline unit trees"). Based on the real war (drones cause most losses), simplified:
+  - Infantry (Assault): rifleman → marksman → sniper OR machine gunner.
+  - Anti-tank (Assault): grenadier (RPG, short range) → ATGM team (long range).
+  - UGV (Assault, late level): cheap, never a veteran; 2 types: machine-gun UGV, grenade-launcher UGV.
+  - Air defence: Igla (MANPADS) unit; FPV and EW also act against air. No anti-aircraft guns, no searchlights.
+  - Drones ("Birds" branch): bomber. FPV unlocks (early) when the bomber and the anti-tank line are upgraded; then improved FPV → fibre-optic FPV. No interceptor drone.
+  - Recon drone and EW: utilities. The recon drone has no branch; only its stats improve (sight radius and more).
+  - Mortar: support unit. Shell types: high explosive (area, slows), smoke (blinds), mines (on the route).
+  - Artillery: a support call. First the player aims it; an upgrade adds an automatic call through the recon drone; manual aiming stays.
+  - Fortifications (no engineer units): trench, barbed wire, anti-tank hedgehogs. Levels can start with ready trenches ("position partly prepared"), like Plants vs. Zombies.
+  - Slots: one shared set, like Plants vs. Zombies: any unit, utility or support. 6 at start; a test finds the smallest number that works. This replaces the separate utilities slots of 2026-11-28.
+  - Enemy air: helicopter (troop drop), enemy UAV (the Shahed is renamed; flies to the base), enemy FPV (attacks units).
+  - Branch names in the game are invented ("Assault", "Birds", "Intelligence"); real units are only design references.
+  - Rejected: AA gun, searchlight, interceptor drone, AGS as a unit, logistics UGV, medic, command post.
+
 ## 2. Open
 
 - **Unit roster for release** (10 attacker types, 10 defender types, 3 support calls), EW station numbers and effects, air-defence rules, roster cuts. Proposal and options: [unit-roster.md](unit-roster.md).
