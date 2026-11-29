@@ -1,0 +1,108 @@
+name: PixelLab test
+# Test of PixelLab (pixel-art generator) for the unit art (Yaroslav, 2026-11-29). Claude (Opus) runs on GitHub
+# servers with the PixelLab MCP server. Token: secret PIXELLAB_API_TOKEN. The result goes to the branch
+# design/pixellab-test. Claude (CTO) checks it before Yaroslav sees it.
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Extra instruction for this run (optional)'
+        required: false
+        default: ''
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: pixellab
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/playable-steppe-patch-integration
+          fetch-depth: 0
+      - name: Prepare the branch and the style reference
+        run: |
+          git fetch -q origin codex/issue-44
+          git checkout -q -B design/pixellab-test
+          if git ls-remote --exit-code --heads origin design/pixellab-test >/dev/null; then git fetch -q origin design/pixellab-test && git reset -q --hard FETCH_HEAD; fi
+          mkdir -p docs/design/visual/pixellab-test/reference
+          for v in straight-walk straight-shoot; do
+            git show origin/codex/issue-44:docs/design/visual/units/recruit/$v.gif > /tmp/$v.gif
+          done
+          python3 -m pip install -q pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          for v in ['straight-walk', 'straight-shoot']:
+              im = Image.open(f'/tmp/{v}.gif'); im.seek(0)
+              f = im.convert('RGBA')
+              # The review GIFs are 3x scaled. Make a 1x reference sprite with a transparent background.
+              f = f.resize((f.width // 3, f.height // 3), Image.NEAREST)
+              bg = f.getpixel((0, 0)); px = f.load()
+              for y in range(f.height):
+                  for x in range(f.width):
+                      if px[x, y] == bg: px[x, y] = (0, 0, 0, 0)
+              f = f.crop(f.getbbox())
+              f.save(f'docs/design/visual/pixellab-test/reference/recruit-{v}-1x.png')
+              print(v, f.size)
+          EOF
+      - name: Write the MCP config
+        env:
+          PIXELLAB_API_TOKEN: ${{ secrets.PIXELLAB_API_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          cfg = {"mcpServers": {"pixellab": {"type": "http", "url": "https://api.pixellab.ai/mcp",
+                 "headers": {"Authorization": "Bearer " + os.environ["PIXELLAB_API_TOKEN"]}}}}
+          open(os.environ["RUNNER_TEMP"] + "/mcp.json", "w").write(json.dumps(cfg))
+          EOF
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You test PixelLab (MCP server "pixellab") for the Treeline unit art. Read docs/design/art-brief.md first.
+            You are on the branch design/pixellab-test. Put all output in docs/design/visual/pixellab-test/.
+
+            Style reference: docs/design/visual/pixellab-test/reference/recruit-straight-walk-1x.png and
+            recruit-straight-shoot-1x.png (our current recruit: a zombie pig infantryman with helmet, plate carrier
+            and assault rifle; top-down phone game; satire). Use them as the style reference where a tool accepts one.
+            Measure the reference body size (height and width of the opaque pixels).
+
+            Steps:
+            1. Call get_balance. Write the value.
+            2. Make the recruit in 2 densities:
+               A = same density as the reference (same body height in pixels),
+               B = 1.25x the reference body height (more detail).
+               For each density: the straight view (front, seen from above at a small tilt, like the reference) and
+               the diagonal view (front-left). Keep one character (use create_character with directions, or rotate from
+               one base), so both views have the same palette, outline, size and light.
+            3. For each density animate walk (4-8 frames) and shoot (4 frames) in both views. Shoot: the pig holds the
+               rifle at the shoulder with both hands and points it forward; the muzzle flash is at the rifle muzzle.
+            4. If a frame has a defect (rifle not in the hands, flash not at the muzzle, a different size between
+               views), fix it with the pixel editor tools (pixelart_workbench, edit_image, inpaint) and write what you did.
+            5. Save every frame as PNG (1x, transparent): docs/design/visual/pixellab-test/<A|B>/<view>-<anim>-<nn>.png.
+               Also save a GIF per view and animation (3x, nearest neighbour, 8 fps, background #6b7a4a).
+            6. Make one comparison sheet docs/design/visual/pixellab-test/compare.png at 3x: rows = reference, A
+               straight, A diagonal, B straight, B diagonal; columns = walk frames then shoot frames.
+            7. Call get_balance again. Write report docs/design/visual/pixellab-test/REPORT.md: the tools and models
+               you used, the number of calls of each, the balance before and after, the cost per view and animation,
+               the estimated cost of one full unit (2 views, 8 animations), defects you saw and fixed, and what the
+               tools could not do. Write in ASD-STE100 Simplified Technical English.
+            8. Commit and push to design/pixellab-test (git push -u origin design/pixellab-test). Do not open a PR.
+            Do not print the token. If a tool refuses a request (for example a weapon), write the exact refusal in the
+            report and try a neutral wording ("soldier holds a rifle").
+            ${{ github.event.inputs.note }}
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 150
+            --mcp-config ${{ runner.temp }}/mcp.json
+            --allowedTools "mcp__pixellab,Bash,Read,Write,Edit,Grep,Glob"
