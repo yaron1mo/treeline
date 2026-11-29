@@ -9,6 +9,8 @@ namespace Treeline.Sim
     {
         public string Id = "", Name = "", Side = "", Type = "", Subtype = "", Behaviour = "", WeaponClass = "";
         public string DamageType = "", Armour = "", TargetableBy = "";
+        /// <summary>Extra weapon classes that can shoot this aircraft while it sits on the ground (helicopter drop; 2026-11-29).</summary>
+        public string TargetableLandedBy = "";
         public float Hp, SpeedMps, SightRangeM, RangeM, BuildCost;
         /// <summary>Price rise after each purchase (units.csv cost_increase): "25" adds 25 per unit bought, "25%"
         /// multiplies the price by 1.25 per unit bought. Empty = the price never changes (Yaroslav 2026-11-17, recon drone).</summary>
@@ -109,6 +111,7 @@ namespace Treeline.Sim
                     DamageType = Cell(col, r, "damage_type"),
                     Armour = Cell(col, r, "armour"),
                     TargetableBy = Cell(col, r, "targetable_by"),
+                    TargetableLandedBy = Cell(col, r, "targetable_landed_by"),
                     FireOnMove = Cell(col, r, "fire_on_move").Equals("TRUE", StringComparison.OrdinalIgnoreCase),
                     Damage = Num(col, r, "damage"),
                     AttackSpeed = Num(col, r, "attack_speed"),

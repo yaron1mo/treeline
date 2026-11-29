@@ -45,6 +45,8 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Art:** `docs/design/art-brief.md`. A satire, not realism or horror. Pigs are ridiculous, not scary. No zombies on the defence side: human → experienced human → veteran skeleton with black humour and sarcasm (Yaroslav, 2026-11-27).
 
 - **Unit progression rules** (Yaroslav, 2026-11-29): a normal unit at 0 HP is killed, a veteran is wounded; wounded rest 2–3 hours of real time (money or an optional ad ends it); a killed unit loses everything; barracks 6 at start, +1 per chapter, 12 at most (a test later finds the smallest number that works); upgrade steps 2–3 need the meta branch level; experience is a discount only; no third rifleman path now. Details: [unit-progression.md](unit-progression.md), section 10.
+- **Waves per level** (Yaroslav, 2026-11-29): at most 20 waves on a level; the median is 7–10 waves. Difficulty grows from wave to wave. The campaign structure (#21) sets the wave count of each level and where each attacker type appears first. The 20-wave Steppe Patch level is a prototype that shows all units; its wave order was not designed.
+- **Helicopter** (Yaroslav, 2026-11-29): the problem was the unit, not the lack of air defence: 20 troops landed behind the front line in 8 s. Now: 10 troops, 1 every 1.2 s, landing at 33% of the route, and the machine gun can shoot it while it sits on the ground.
 
 ## 2. Open
 
