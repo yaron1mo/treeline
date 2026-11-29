@@ -1250,6 +1250,11 @@ namespace Treeline.Sim
             return true;
         }
 
+        /// <summary>Can this defender shoot at this attacker now? As CanTarget, and a landed helicopter can also be shot by
+        /// the weapon classes in targetable_landed_by (Yaroslav, 2026-11-29: the machine gun while it drops its troops).</summary>
+        public static bool CanTarget(UnitDef shooter, Attacker a) =>
+            CanTarget(shooter, a.Def) || (a.Landed && HasWord(a.Def.TargetableLandedBy, shooter.WeaponClass));
+
         /// <summary>The weapon class of a shooter: weapon_class, or for attackers (who have none) their damage_type.</summary>
         static string WeaponOf(UnitDef d) => string.IsNullOrEmpty(d.WeaponClass) ? d.DamageType : d.WeaponClass;
 
@@ -1353,7 +1358,7 @@ namespace Treeline.Sim
             {
                 foreach (var a in attackers)
                 {
-                    if (!a.Alive || a.InAir != atAir || !CanTarget(w, a.Def)) continue;
+                    if (!a.Alive || a.InAir != atAir || !CanTarget(w, a)) continue;
                     float along = AlongIfHit(s.X, s.Y, ux, uy, speed, range, a);
                     if (along >= 0f && along < best) { best = along; victim = a; }
                 }
@@ -1663,7 +1668,7 @@ namespace Treeline.Sim
                     float best = float.MaxValue;
                     foreach (var a in attackers)
                     {
-                        if (!a.Alive || a.SeenChance <= 0f || !CanTarget(d.Def, a.Def)) continue;
+                        if (!a.Alive || a.SeenChance <= 0f || !CanTarget(d.Def, a)) continue;
                         float dx = a.X - d.X, dy = a.Y - d.Y, dist = dx * dx + dy * dy;
                         if (dist > range * range || dist < minRange * minRange) continue;
                         if (dist >= best) continue;
@@ -1763,7 +1768,7 @@ namespace Treeline.Sim
             int bestRank = int.MaxValue;
             foreach (var a in attackers)
             {
-                if (!a.Alive || a.SeenChance <= 0f || !CanTarget(op.Def, a.Def) || !InRange(op, a, range)) continue;
+                if (!a.Alive || a.SeenChance <= 0f || !CanTarget(op.Def, a) || !InRange(op, a, range)) continue;
                 int rank = PriorityOf(op.Def, a.Def);
                 if (rank < 0) continue;
                 if (single && TargetedByDrone(a)) continue;   // one single-use drone per target at a time

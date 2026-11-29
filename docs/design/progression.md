@@ -44,6 +44,9 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Shahed-type drone (attacker), added now** (Yaroslav, 2026-11-27): no damage to units; flies slowly past the defence and takes health from the base; makes the player spend a slot on air defence.
 - **Art:** `docs/design/art-brief.md`. A satire, not realism or horror. Pigs are ridiculous, not scary. No zombies on the defence side: human → experienced human → veteran skeleton with black humour and sarcasm (Yaroslav, 2026-11-27).
 
+- **Waves per level** (Yaroslav, 2026-11-29): at most 20 waves on a level; the median is 7–10 waves. Difficulty grows from wave to wave. The campaign structure (#21) sets the wave count of each level and where each attacker type appears first. The 20-wave Steppe Patch level is a prototype that shows all units; its wave order was not designed.
+- **Helicopter** (Yaroslav, 2026-11-29): the problem was the unit, not the lack of air defence: 20 troops landed behind the front line in 8 s. Now: 10 troops, 1 every 1.2 s, landing at 33% of the route, and the machine gun can shoot it while it sits on the ground.
+
 ## 2. Open
 
 - **Death or wounded:** a unit at 0 HP is wounded ("300") or killed ("200"); proposal 50/50; what evacuation costs; recovery time.
