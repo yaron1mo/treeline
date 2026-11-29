@@ -11,3 +11,14 @@ animate_character v3 A shoot south 4f -> fc437256, 1 gen
 animate_character v3 A shoot south-west 4f -> 43cf4f45, 1 gen
 create_image_pro_flash 52x68 (B try 2) -> 0119db53, 5 gen est; figure 48x68 (1.36x) -> too big
 create_image_pro_flash 48x64 (B try 3) -> started
+--- ROUND 2 (2026-11-29) ---
+get_balance -> 2000 gen remaining (Tier 1 subscription), $0
+create_image_pro_flash x6 (C base, style=reference upload), 5 gen each: 40x56 -> 34x51, 44x56 -> 35x51, 44x60 -> 36x52, 44x64 -> 35x54 (USED), 48x60 -> 34x53, 40x60 -> 36x54
+create_character v3 ref C_base_52x68 (C) -> 6672f44d-5642-4b65-8438-da53474adcca, 1 gen
+animate_character v3 C walk south+south-west 8f (one call, 2 jobs; Tier 1 allows it) -> group c630bf86, 2 gen, canvas 84x84
+animate_character v3 C shoot south+south-west 4f -> group f0ff39a4, 2 gen
+pixelart_workbench inspect + edit (C diagonal shoot fix), free
+animate_character v3 C shoot south retry ("stock into the shoulder ... barrel points toward the viewer") -> group 1bdeaef0, 1 gen
+animate_character pixminimax C shoot south -> group 9f9f6d22, 1 gen
+pixelart_workbench join (review of the 2 retries), free
+get_balance -> 1963 gen remaining (37 used in round 2)

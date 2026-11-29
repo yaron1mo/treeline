@@ -149,3 +149,130 @@ Two requests were refused because of the trial plan, not because of the content:
 - Do not use PixelLab for the shoot pose alone. Draw 1 shoot key frame by hand (rifle at the shoulder, foreshortened). Give it to `animate_character` as `custom_start_frame_url`. Or animate the rifle and the flash in code (art brief section 5).
 - For density B, do not use Pro Flash to scale the sprite. Draw the B base by hand or accept the size Pro Flash gives.
 - Fix defects with `pixelart_workbench` (free), not with `edit_image` (10 generations).
+
+## 10. Round 2 (2026-11-29)
+
+Request (Yaroslav): B (1.25 x) is too dense. A is almost correct but not tidy. Do not make A and B again; keep their files. Make density C (1.1 x) and a tidy copy of A (A-clean).
+
+### 10.1 Result
+
+- C is on target: the body is 35 x 54 px at rest (target 55 px, limit +/- 2 px). The walk is 53-55 px (straight) and 51-55 px (diagonal). The two views have the same palette, outline and size.
+- A-clean uses 1 palette of 31 colours for all 24 frames (A: 224 colours). The outline is closed and dark. A-clean has fewer noise pixels. The pose, the size and the motion are the same as A.
+- The shoot pose is still the weak part. In C, the rifle is at the hip, not at the shoulder (both views). The flash is at the muzzle after the fix.
+
+New files:
+
+| Path | Content |
+| --- | --- |
+| `C/<view>-<anim>-<nn>.png`, `C/*.gif` | Density C, 1x, transparent, canvas 84 x 84. GIFs: 3x, 8 fps, background `#6b7a4a` |
+| `A-clean/<view>-<anim>-<nn>.png`, `A-clean/*.gif` | A after the cleanup, canvas 80 x 80 (same as A) |
+| `compare2.png` | 3x sheet. Rows: A straight, A diagonal, A-clean straight, A-clean diagonal, C straight, C diagonal. Columns: 8 walk frames, then 4 shoot frames |
+| `tools/clean_a.py` | Makes `A-clean/` from `A/` (palette, noise, outline). Free, no PixelLab call |
+| `tools/build_round2.py` | Makes `C/` from `work/zipC` and the fixed frames, then `compare2.png` |
+| `work/C/` | The 6 C base tries (`base-<canvas>.png`), the used base (`C_base_52x68.png`), the fixed diagonal shoot frames, the 2 rejected straight shoot tries (`retries-straight-shoot.png`) |
+| `work/A-clean-palette.png` | The shared palette of A-clean (8 px a colour) |
+
+Note: compare2 has 2 rows for A and 2 rows for A-clean (straight and diagonal), so you can compare the two views directly.
+
+### 10.2 Balance and cost
+
+| Moment | Generations remaining | Credits |
+| --- | --- | --- |
+| Before round 2 | 2000 of 2000 (subscription Tier 1 "Pixel Apprentice", active; refill 2026-12-29) | $0.00 |
+| After round 2 | 1963 of 2000 | $0.00 |
+
+Used: 37 generations. The job receipts give the same sum:
+
+| Item | Calls | Generations |
+| --- | --- | --- |
+| `create_image_pro_flash`, C base, 6 canvas tries | 6 | 30 (5 each) |
+| `create_character` v3 + reference (C, 8 directions) | 1 | 1 |
+| `animate_character` v3: walk 8 frames, 2 views in 1 call | 1 | 2 |
+| `animate_character` v3: shoot 4 frames, 2 views in 1 call | 1 | 2 |
+| `animate_character` C straight shoot, 2 more tries (v3, pixminimax) | 2 | 2 (rejected) |
+| `pixelart_workbench` (`inspect`, `describe`, `edit`, `join`) | 4 | 0 |
+| `get_balance` 2, `get_upload_url` 1 (+2 files), `wait_for_jobs` 6, `get_character` 1, character ZIP 1 | 13 | 0 |
+| A-clean (Python, `tools/clean_a.py`) | 0 | 0 |
+
+`reduce_colors` was not used. It costs 0.1 generation a call, but Python gives the same shared palette and also removes noise and closes the outline in one step.
+
+Cost per view and animation for C (84 x 84 animation canvas):
+
+| Item | Generations |
+| --- | --- |
+| Base sprite (Pro Flash, up to 96 px) | 5 a try. Now that the canvas is known (44 x 64), 1-2 tries |
+| Character, 8 directions | 1 |
+| Walk, 8 frames, 1 view | 1 |
+| Shoot, 4 frames, 1 view | 1 |
+| Fix with `pixelart_workbench` | 0 |
+
+Estimate for 1 full unit at C (2 views x 8 animations = 16 clips): base 5-10 + character 1 + 16 clips + about 5 re-rolls = **about 27-32 generations**. Tier 1 gives 2000 generations a month. This is sufficient for about 60 units at C, if all re-rolls stay low.
+
+### 10.3 Density C: process
+
+1. Upload the reference sprite (35 x 50) as the Pro Flash style image. Use the same text for all tries.
+2. Pro Flash has no figure-height parameter. Find the height with the canvas size. The figure does not scale linearly with the canvas:
+
+   | Canvas | Figure (w x h) | Result |
+   | --- | --- | --- |
+   | 40 x 56 | 34 x 51 | too small |
+   | 44 x 56 | 35 x 51 | too small |
+   | 44 x 60 | 36 x 52 | too small |
+   | 48 x 60 | 34 x 53 | 2 px under the limit |
+   | 40 x 60 | 36 x 54 | in the limit |
+   | **44 x 64** | **35 x 54** | **in the limit, used** (clean, the camo is near the reference) |
+
+   Round 1 had: 48 x 64 gave 46 x 64 and 60 x 80 gave 34 x 55. Thus the same canvas height can give 54 or 64 px. Make 2-3 tries in parallel.
+3. Pad the base to 52 x 68 (transparent). `create_character` v3 with this image as the south view.
+4. `animate_character` v3, south and south-west in 1 call (Tier 1 allows parallel jobs). The same walk and shoot text as round 1. `keep_first_frame = false`, so the clip has exactly 8 or 4 frames.
+5. Review every frame at 4x to 10x. Fix the defects (10.4).
+
+Note: the C body has a smaller helmet and a longer body than the reference. Pro Flash keeps the palette, the camo and the outline of the reference, but not the large "chibi" helmet. Yaroslav must decide if this is acceptable.
+
+### 10.4 C: defects and fixes
+
+| Set | Defect | Fix |
+| --- | --- | --- |
+| C diagonal shoot | The rifle points forward-left (muzzle at the left, x 24, y 46). The model put a large flash star (about 18 x 30 px) at the right side, over the right leg, in frames 2 and 4. Frame 3 had a yellow tracer from the legs to the lower right. | `pixelart_workbench edit`, 1 call, free: frames 2 and 4 = frame 1 (`copy_region`, the aim pose). Frame 2: a 7 x 7 px flash (white core, yellow, orange tips; 22 px, `patch_pixels`) at the left muzzle. Frame 3: the 25 tracer pixels erased; a 5 px smoke puff at the muzzle. The clip is now aim, fire, recoil, aim. |
+| C straight shoot | The rifle is at the hip, across the body, and points down-right. It is not at the shoulder. The flash (frames 1 and 3) is at the muzzle. | Not fixed. 2 more tries (1 generation each): (a) v3, text "presses the stock into the shoulder ... barrel points toward the viewer": the same hip pose. (b) pixminimax: frames 1-2 point the rifle at the viewer, but the rifle is not readable at 1 x, and frame 3 is a flash over the full body. Both tries rejected; the first clip is kept. |
+| C diagonal walk | The head turns more to the left than the diagonal rotation (the same as A and B). | Not fixed. Small at 1 x. |
+| C straight walk | The feet move only a little (short steps). | Not fixed. The walk reads as a march at 1 x. |
+
+No size difference between the views: straight 35 x 53-55, diagonal 33 x 51-55 (walk).
+
+### 10.5 A-clean: process
+
+`tools/clean_a.py` (Python, no PixelLab call) does these steps on the 24 A frames:
+
+1. **One palette, at most 32 colours, for the full set.** Weighted k-means on the unique colours (weight = count^0.25, so rare colours such as the snout pink and the rifle keep an entry). 3 entries are kept for the flash (white core, yellow, orange). The darkest colour of A stays in the palette, so the outline does not become lighter. Result: 32 palette entries, 31 used (A: 224 colours).
+2. **Remove noise.** An interior pixel (8 opaque neighbours) with no neighbour of its own colour, while 5 or more neighbours have one colour, gets that colour. 2 passes. Dark pixels (eyes, nostrils, outline) and flash pixels are not changed. 626 pixels changed in 24 frames (about 26 a frame). Islands of 1-2 px outside the body: none found in A.
+3. **Close the dark outline.** An edge pixel (next to a transparent pixel) that is not dark gets a dark palette colour of a near hue. Bright edges (flash, smoke) are not changed. 1765 pixels changed (about 74 a frame). The silhouette does not change: no pixel is added or removed.
+
+Measurements (all 24 frames):
+
+| | A | A-clean |
+| --- | --- | --- |
+| Colours in the set | 224 | 31 |
+| Pixels with no neighbour of the same colour (a frame) | 303 | 124 |
+| Dark edge pixels (luminance < 48) | 58 % | 97 % (the rest is flash and smoke) |
+| Size, pose, canvas | - | the same as A |
+
+Problems seen and fixed during the work:
+
+- The first palette (k-means on all pixels) lost the orange of the flash and the grey of the rifle. Fix: cluster the unique colours with a weight, and keep 3 flash entries.
+- The first outline rule put a black line around the white flash and the smoke puff. Fix: do not outline bright pixels.
+
+Known limits of A-clean: the rifle in the straight shoot clip is now dark olive-grey (the blue-grey highlight of A is gone). The camo pattern is less noisy, but the camo spots are still small. A tidier camo needs a hand edit or fewer camo colours.
+
+### 10.6 What the tools could not do (round 2)
+
+1. Pro Flash cannot set the figure height. 6 tries (30 generations) to get 54 px. The same canvas height (64) gave 54 px and 64 px in two rounds.
+2. The rifle at the shoulder in the straight view: no result after 3 tries in round 2 (v3 twice, pixminimax once). This agrees with round 1. Draw 1 shoot key frame by hand.
+3. The animation model puts the flash at a wrong place when the rifle direction is not clear (C diagonal: the flash at the stock end).
+
+### 10.7 Recommendation (round 2)
+
+- Density: choose between A-clean (50 px, the reference look) and C (54 px, a little more detail, a smaller helmet). B is not used.
+- Keep the A-clean cleanup (`tools/clean_a.py`) as the last step for every PixelLab set: 1 palette for a unit, noise removal, closed outline. It is free and takes 2 s.
+- For C, use the canvas 44 x 64 with the reference style image. Expect 1-2 base tries.
+- Draw the shoot key frame by hand, or animate the rifle and the flash in code (art brief section 5).
