@@ -1,0 +1,13 @@
+get_balance -> 40 gen remaining, 10 daily bonus, $0
+search_help x2 (free)
+get_upload_url x1, upload 2 files
+create_character v3 ref 48x64 (A) -> 7d1cdc5f-ab68-459a-b73b-a90cf86623b4, quoted 1 gen
+create_image_pro_flash (B base) -> REFUSED: "Maximum 1 concurrent background jobs allowed (Tier 0). You have 1 active jobs. Free plan: 1 generation at a time."
+create_image_pro_flash 60x80 style=ref (B try 1) -> 4b1aef7e, charged 5; figure 34x55 (1.1x) -> rejected, too small
+animate_character v3 2 directions in one call -> REFUSED: "This request needs 2 parallel generations (one per direction), but your plan allows 1 at a time. Request at most 1 direction(s) per call, or upgrade for higher concurrency."
+animate_character v3 A walk south 8f -> d5179b31, 1 gen, canvas 80x80
+animate_character v3 A walk south-west 8f -> d5624bb4, 1 gen
+animate_character v3 A shoot south 4f -> fc437256, 1 gen
+animate_character v3 A shoot south-west 4f -> 43cf4f45, 1 gen
+create_image_pro_flash 52x68 (B try 2) -> 0119db53, 5 gen est; figure 48x68 (1.36x) -> too big
+create_image_pro_flash 48x64 (B try 3) -> started
