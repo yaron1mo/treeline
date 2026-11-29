@@ -276,3 +276,75 @@ Known limits of A-clean: the rifle in the straight shoot clip is now dark olive-
 - Keep the A-clean cleanup (`tools/clean_a.py`) as the last step for every PixelLab set: 1 palette for a unit, noise removal, closed outline. It is free and takes 2 s.
 - For C, use the canvas 44 x 64 with the reference style image. Expect 1-2 base tries.
 - Draw the shoot key frame by hand, or animate the rifle and the flash in code (art brief section 5).
+
+## 11. Round 3 (2026-11-29): shoot pose, straight view, one try
+
+Task (Yaroslav): 1 shoot key frame and 1 shoot clip of 4 frames for the A-clean recruit, straight view (`south`) only. Use at most 5 generations. Do 1 normal try only.
+
+### 11.1 Result
+
+| Path | Content |
+| --- | --- |
+| `shoot/straight-shoot-01.png` ... `-04.png` | 1x, transparent, canvas 80 x 80 (the same as the A-clean walk). Frames: aim, recoil, recover, aim |
+| `shoot/straight-shoot.gif` | 3x, nearest neighbour, background `#6b7a4a`, 8 fps (120 ms a frame, because GIF uses 10 ms steps) |
+| `compare3.png` | 4x. A-clean walk frame 1, then the 4 new shoot frames |
+| `work/r3/key-frame.png` | The key frame after the workbench fix |
+| `work/r3/key.py`, `frames.py`, `build_r3.py` | The scripts for the key frame, the 4 frames, the GIF and `compare3.png`. Run them from `docs/design/visual/pixellab-test/` |
+| `work/r3/v3-try-4x-frames.png` | The rejected PixelLab v3 clip (4x) |
+
+The shoot frames are drawn by hand (pixel by pixel, with a script), not by the PixelLab model. The one PixelLab try was not usable (11.3).
+
+### 11.2 Process
+
+1. Start from `A-clean/straight-walk-01.png`. Use only colours of the A-clean palette (31 colours; the frames use 24).
+2. Head lean: move the rows of the head, helmet and ears (y 17-46) 1 px to the left of the screen (toward the stock).
+3. Remove the hanging arm at the left of the screen (y 55-61) and close the outline.
+4. Rifle: the stock (4 x 4 px) is at the pig's right shoulder (the left of the screen, x 27-30, y 46-49). The receiver and the short handguard go toward the viewer and a little down (x 29-33, y 50-58). The muzzle is a black 2 x 2 px hole with a grey rim at y 58-59. The rifle is 14 px long: it is foreshortened. Fill `#383125`, light edge `#827666`, 3 glints `#aaa48c`, black outline.
+5. Hands: the right hand (left of the screen) is on the grip, below the stock (x 27-29, y 50-53). The left arm goes from the other shoulder across the chest; the left hand is under the handguard (x 34-36, y 56-57).
+6. `pixelart_workbench lint`: 0 errors, 0 warnings. Silhouette 35 x 51 px, the bottom row is y 67, the same as the walk. Thus the ground point is the same.
+7. One PixelLab try (11.3). Rejected.
+8. `pixelart_workbench edit` (`patch_pixels`, 18 px, free): the hand of the walk pose stayed at the right shoulder as a 5 px spike. Removed, outline closed.
+9. The 4 frames (`frames.py`):
+   - 01 aim = the key frame.
+   - 02 recoil = the rows y 17-54 (head, shoulders, rifle, hands) 1 px up the screen (back, away from the viewer). The legs and feet do not move.
+   - 03 recover = the rifle, hands and shoulders are back in the aim position. The head (y 16-47) is still 1 px back. It follows 1 frame later.
+   - 04 aim = the key frame.
+   - No muzzle flash.
+
+### 11.3 The PixelLab try (exact prompt)
+
+Tool: `animate_character`, mode `v3`, character `7d1cdc5f-ab68-459a-b73b-a90cf86623b4` (A), direction `south`, `frame_count` 4, `keep_first_frame` false, `custom_start_frame_url` = the hand-drawn key frame (upload). `action_description`:
+
+> soldier stands still and fires one shot: the rifle stock stays pressed into his right shoulder, both hands stay on the rifle, the short rifle points toward the viewer and a little down. Frame 1 aim, frame 2 the shoulders and rifle kick back 1 pixel from the recoil, frame 3 recover, frame 4 aim again. Feet do not move. No muzzle flash, no smoke.
+
+There was no refusal. The result (`work/r3/v3-try-4x-frames.png`):
+
+- Frames 1-2: near the key frame, but the 2 hands are large pink blobs.
+- Frame 3: the rifle is at the hip and points down-left, at the ground.
+- Frame 4: the rifle points down. A stray grey puff is at the left, away from the muzzle.
+
+The model again moved the rifle away from the shoulder (the same as rounds 1 and 2). I did not make more tries (the rule: 1 try).
+
+### 11.4 Cost
+
+| Item | Generations |
+| --- | --- |
+| `animate_character` v3, 4 frames, 80 x 80, 1 direction | 1 (rejected) |
+| `pixelart_workbench` lint, scale, edit | 0 |
+| `get_balance` 2, `get_upload_url` 1, `wait_for_jobs` 1 | 0 |
+| **Total round 3** | **1** (balance 1963 -> 1962 of 2000) |
+
+The budget was 5. 4 generations were not used.
+
+### 11.5 What still looks wrong
+
+1. The legs are in the walk stride (one foot in front). A shooter stands with the feet apart. A standing leg pose needs a hand edit or a PixelLab idle frame as the base.
+2. The rifle is dark olive-grey on a dark camo body. At 1x it shows as a dark bar with a light edge at the left shoulder. It is readable, but not strong. A cooler grey (not in the A-clean palette) would give more contrast. Yaroslav must decide if a new palette colour is permitted.
+3. The left arm across the chest is hard to see at 1x. The camo and the sleeve have near colours.
+4. The recoil is a 1 px move of the full upper body. It is small at 1x (this is the request), but the clip looks nearly static at 8 fps.
+5. The hand-drawn pixels are cleaner than the model pixels near them. Small areas (the hands, the stock) look flatter than the camo of the body.
+
+### 11.6 Recommendation (round 3)
+
+- The rifle-at-the-shoulder pose is possible by hand in about 1 key frame and a script. PixelLab v3 did not keep it, also with the correct start frame. For the diagonal view and the other units, draw the shoot key frame by hand and make the 4 frames by a pixel shift (free), or animate the rifle and the recoil in code (art brief section 5).
+- If Yaroslav approves this pose, the next step: a standing leg pose, then the diagonal view by the same method.

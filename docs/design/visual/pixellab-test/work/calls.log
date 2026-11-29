@@ -22,3 +22,11 @@ animate_character v3 C shoot south retry ("stock into the shoulder ... barrel po
 animate_character pixminimax C shoot south -> group 9f9f6d22, 1 gen
 pixelart_workbench join (review of the 2 retries), free
 get_balance -> 1963 gen remaining (37 used in round 2)
+--- ROUND 3 (2026-11-29, shoot pose only, one try) ---
+get_balance -> 1963 gen remaining
+key frame drawn by hand (Python, work/r3/key.py) from A-clean straight-walk-01; get_upload_url x1, upload 1 file
+pixelart_workbench lint (key frame) -> 0 errors, 0 warnings; silhouette 35x51, bottom row 67 = walk
+animate_character v3 south 4f, custom_start_frame = key frame, keep_first_frame=false -> group 58d4854f, 1 gen -> REJECTED (frame 3 rifle at the ground, frame 4 stray puff, hands become pink blobs)
+pixelart_workbench scale (review of the try) + edit patch_pixels 18 px (key frame: remove walk-hand stub at the right shoulder), free
+4 frames built by hand from the key frame (work/r3/frames.py)
+get_balance -> 1962 gen remaining (1 used in round 3)
