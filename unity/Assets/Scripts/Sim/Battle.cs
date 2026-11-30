@@ -577,6 +577,57 @@ namespace Treeline.Sim
         /// <summary>Add money to the defence (wave income, rewards).</summary>
         public void AddBudget(float amount) { if (amount > 0f) Budget += amount; }
 
+        /// <summary>After a held wave (#88): pay the earned kill rewards and battle_rules wave_income into the budget.
+        /// Returns the money paid. The game (<see cref="Run"/>) and the balance harness call this once per held wave.</summary>
+        public float PayWave()
+        {
+            float paid = CollectRewards();
+            if (rules.WaveIncome > 0f) { Budget += rules.WaveIncome; paid += rules.WaveIncome; }
+            return paid;
+        }
+
+        // ---- upgrade paths (#88) --------------------------------------------------------------------------------
+        // A placed defender can be changed into a next step of its path (a units.csv row whose requires names it,
+        // e.g. rifle_squad -> marksman -> sniper) between waves. It keeps its place, its share of hp and its id; the
+        // player pays the difference of the two prices (the next step's price, with cost_increase, minus build_cost of
+        // what it is now).
+
+        /// <summary>The next steps a defender can be upgraded to (units.csv requires).</summary>
+        public List<UnitDef> UpgradesOf(Defender d) => units.UpgradesOf(d.Def.Id);
+
+        /// <summary>What upgrading this defender to <paramref name="toUnitId"/> costs now, or infinity when it is not a
+        /// next step of its path.</summary>
+        public float UpgradeCost(Defender d, string toUnitId)
+        {
+            if (d == null || !units.TryGet(toUnitId, out var to) || !to.IsDefence || to.IsSupportCall ||
+                !to.Requires.Equals(d.Def.Id, StringComparison.OrdinalIgnoreCase)) return float.PositiveInfinity;
+            return Math.Max(0f, CostOf(toUnitId) - d.Def.BuildCost);
+        }
+
+        /// <summary>Upgrade a placed defender to the next step of its path, between waves only.</summary>
+        public bool TryUpgrade(int defenderId, string toUnitId, out string why)
+        {
+            var d = defenders.Find(e => e.Id == defenderId);
+            if (d == null || !d.Alive) { why = "No such defender"; return false; }
+            if (Phase != BattlePhase.Preparation) { why = "Upgrades only between waves"; return false; }
+            float cost = UpgradeCost(d, toUnitId);
+            if (float.IsPositiveInfinity(cost)) { why = "Not a next step of this unit's path"; return false; }
+            if (cost > Budget) { why = "Not enough budget"; return false; }
+            var to = units.Get(toUnitId);
+            Budget -= cost;
+            bought.TryGetValue(toUnitId, out int n);
+            bought[toUnitId] = n + 1;
+            float share = d.Def.Hp > 0f ? Math.Max(0f, Math.Min(1f, d.Hp / d.Def.Hp)) : 1f;
+            d.Def = to;
+            d.Hp = to.Hp * share;
+            d.PaidCost += cost;
+            d.ReloadLeft = 0f;
+            d.DroneInFlight = false;
+            StatsFor(to).Spawned++;
+            why = "";
+            return true;
+        }
+
         /// <summary>Take a defender off the field and give back <paramref name="refundShare"/> of its build cost. Its
         /// drones in the air are lost.</summary>
         public bool TrySell(int defenderId, float refundShare, out float refund)

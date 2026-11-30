@@ -91,8 +91,7 @@ static class PlaytestRun
                     }
                     if (b.Outcome != BattleOutcome.Won) break;
                     heldWaves = w;
-                    b.CollectRewards();
-                    b.AddBudget(rules.WaveIncome);
+                    b.PayWave();
                     b.BackToPreparation();
                 }
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:0.#},{5:0},{6},{7:0}",
