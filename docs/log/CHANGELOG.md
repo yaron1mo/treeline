@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-30 ? [codex] render ? Use debris motion for the helmet on a normal death.
+
 - 2026-11-30 ? [codex] render ? Add pooled debris with blast motion, shadows and ground contact.
 
 - 2026-11-30 ? [codex] render/data ? Add debris settings for visual physics. This changes the data area owned by Claude.

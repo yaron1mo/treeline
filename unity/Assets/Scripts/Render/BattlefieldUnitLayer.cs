@@ -428,11 +428,9 @@ namespace Treeline.Render
             fallen.Spirit = CreateSpirit(fallen.Root.transform);
             if (fallen.HelmetComesOff)
             {
-                fallen.Helmet = CreatePart(fallen.Root.transform, sprites.GetLooseHelmet(fallen.UnitId), "Loose helmet");
-                int direction = (int)((helmetChoice >> 20) % 3);
-                fallen.HelmetLanding = direction == 0 ? new Vector3(-4f, 3.4f, 0f)
-                    : direction == 1 ? new Vector3(4f, 3.4f, 0f) : new Vector3(0.8f, 5.4f, 0f);
-                fallen.Helmet.localPosition = new Vector3(0f, 2.4f, 0f);
+                debris.Throw(sprites.GetLooseHelmet(fallen.UnitId), "helmet",
+                    fallen.Root.transform.localPosition, fallen.BloodDirection,
+                    debrisSettings.BlastSpeed * .2f, fallen.Root.transform.localScale.x);
             }
             fallen.Snout = CreatePart(fallen.Root.transform, sprites.GetCleanSnout(fallen.UnitId), "Visible snout");
             fallen.Snout.localPosition = new Vector3(0f, -4.2f, 0f);
@@ -463,17 +461,6 @@ namespace Treeline.Render
                 fallen.Body.sprite = fallen.HelmetComesOff ? sprites.GetBareFallFrame(fallen.UnitId, frame)
                     : sprites.GetInfantryFallFrame(fallen.UnitId, frame);
                 fallen.Snout.gameObject.SetActive(frame >= 4);
-                if (fallen.HelmetComesOff)
-                {
-                    float time = Mathf.Clamp01(elapsed / 0.65f);
-                    float flight = Mathf.SmoothStep(0f, 1f, time);
-                    float arc = Mathf.Sin(time * Mathf.PI);
-                    fallen.Helmet.localPosition = Vector3.Lerp(new Vector3(0f, 2.4f, 0f), fallen.HelmetLanding, flight)
-                        + Vector3.up * (1.5f * arc);
-                    fallen.Helmet.localScale = Vector3.one * (1f + 0.2f * arc);
-                    float spin = fallen.HelmetLanding.x < 0f ? -120f : 120f;
-                    fallen.Helmet.localRotation = Quaternion.Euler(0f, 0f, spin * flight);
-                }
                 float fallProgress = Mathf.Clamp01(elapsed / 0.18f);
                 float targetScale = fallen.UnitId == "special_forces" ? 1f : 0.82f;
                 float scale = Mathf.Lerp(1f, targetScale, fallProgress);
