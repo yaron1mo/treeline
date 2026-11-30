@@ -31,14 +31,14 @@ namespace Treeline.Tests
             b.QueueWave("helicopter", 1, 0f, 1f);
             b.StartRound();
             float dropY = -1f;
-            for (float t = 0f; t < 20f; t += 0.05f)
+            for (float t = 0f; t < 30f; t += 0.05f)
             {
                 b.Step(0.05f);
                 foreach (var a in b.Attackers)
                     if (a.Def.Id == "regular" && dropY < 0f) dropY = a.Y;
             }
-            Assert.AreEqual(300f * 0.55f, dropY, 1f, "troops come down 55% of the way");
-            Assert.AreEqual(20, b.Stats["regular"].Spawned);
+            Assert.AreEqual(300f * 0.33f, dropY, 1f, "troops come down 33% of the way");
+            Assert.AreEqual(10, b.Stats["regular"].Spawned);
             Run(b, 200f);
             Assert.AreEqual(0, b.Stats["helicopter"].Killed, "it flew out, it was not shot down");
             Assert.AreEqual(0, b.Stats["helicopter"].Crossed, "and it did not cross the line itself");
@@ -67,8 +67,8 @@ namespace Treeline.Tests
             for (int seed = 1; seed <= 10; seed++)
             {
                 var b = Make(seed);
-                Assert.IsTrue(b.TryPlace("recon_drone", 30f, 160f, out _, out _));
-                Assert.IsTrue(b.TryPlace("air_defence", 30f, 290f, out _, out _));
+                Assert.IsTrue(b.TryPlace("recon_drone", 30f, 110f, out _, out _));
+                Assert.IsTrue(b.TryPlace("air_defence", 30f, 230f, out _, out _));
                 b.QueueWave("helicopter", 1, 0f, 1f);
                 b.StartRound();
                 Run(b, 60f);
@@ -79,6 +79,34 @@ namespace Treeline.Tests
                 }
             }
             Assert.GreaterOrEqual(downed, 5, "downed in " + downed + " of 10");
+        }
+
+        [Test]
+        public void AMachineGun_HitsAHelicopterOnlyWhileItSitsOnTheGround()
+        {
+            // Yaroslav, 2026-11-29: the machine gun can shoot the helicopter while it drops its troops.
+            int hitInAir = 0, hitLanded = 0;
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var b = Make(seed);
+                Assert.IsTrue(b.TryPlace("recon_drone", 30f, 110f, out _, out _));
+                Assert.IsTrue(b.TryPlace("machine_gun", 30f, 160f, out _, out _));
+                b.QueueWave("helicopter", 1, 0f, 1f);
+                b.StartRound();
+                float last = -1f;
+                for (float t = 0f; t < 40f; t += 0.05f)
+                {
+                    b.Step(0.05f);
+                    foreach (var a in b.Attackers)
+                    {
+                        if (a.Def.Id != "helicopter") continue;
+                        if (last >= 0f && a.Hp < last) { if (a.Landed) hitLanded++; else hitInAir++; }
+                        last = a.Hp;
+                    }
+                }
+            }
+            Assert.Greater(hitLanded, 0, "the machine gun hits the landed helicopter");
+            Assert.AreEqual(0, hitInAir, "but not the flying one");
         }
 
         static int CountAlive(Battle b, string id)

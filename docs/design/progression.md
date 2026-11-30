@@ -44,12 +44,32 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Shahed-type drone (attacker), added now** (Yaroslav, 2026-11-27): no damage to units; flies slowly past the defence and takes health from the base; makes the player spend a slot on air defence.
 - **Art:** `docs/design/art-brief.md`. A satire, not realism or horror. Pigs are ridiculous, not scary. No zombies on the defence side: human → experienced human → veteran skeleton with black humour and sarcasm (Yaroslav, 2026-11-27).
 
+- **Unit progression rules** (Yaroslav, 2026-11-29): a normal unit at 0 HP is killed, a veteran is wounded; wounded rest 2–3 hours of real time (money or an optional ad ends it); a killed unit loses everything; barracks 6 at start, +1 per chapter, 12 at most (a test later finds the smallest number that works); upgrade steps 2–3 need the meta branch level; experience is a discount only; no third rifleman path now. Details: [unit-progression.md](unit-progression.md), section 10.
+- **Waves per level** (Yaroslav, 2026-11-29): at most 20 waves on a level; the median is 7–10 waves. Difficulty grows from wave to wave. The campaign structure (#21) sets the wave count of each level and where each attacker type appears first. The 20-wave Steppe Patch level is a prototype that shows all units; its wave order was not designed.
+- **Helicopter** (Yaroslav, 2026-11-29): the problem was the unit, not the lack of air defence: 20 troops landed behind the front line in 8 s. Now: 10 troops, 1 every 1.2 s, landing at 33% of the route, and the machine gun can shoot it while it sits on the ground.
+
+- **Final defence roster** (Yaroslav, 2026-11-29; board "Treeline unit trees"). Based on the real war (drones cause most losses), simplified:
+  - Infantry (Assault): rifleman → marksman → sniper OR machine gunner.
+  - Grenadier class (Assault; Yaroslav, 2026-11-30): base = soldier with an RPG (reliable vs ground; vs air only helicopters, low accuracy). Upgrade paths: **Igla** (MANPADS) OR **Stugna** (ATGM). This line holds the early waves until FPV unlocks; either upgrade counts for the FPV unlock. Real basis: a Stugna missile costs about USD 20,000, an FPV a few hundred dollars. So in the game the specialist is the expensive, reliable choice: about 20–30% more damage in its own field than FPV (Stugna kills a tank in about 1–2 hits, FPV in 2–3); not affected by EW or weather. FPV is cheap and universal (ground and air) but weaker per hit; radio FPV is stopped by EW; drones do not fly in fog or rain (weather comes later). Later idea: enemy tanks with anti-drone cages take less FPV damage.
+  - UGV (Assault, late level): cheap, never a veteran; 2 types: machine-gun UGV, grenade-launcher UGV.
+  - Air defence: Igla (grenadier upgrade); FPV and EW also act against air. No anti-aircraft guns, no searchlights.
+  - Drones ("Birds" branch): bomber. FPV unlocks (early) when the bomber and the anti-tank line are upgraded; then improved FPV → fibre-optic FPV. No interceptor drone.
+  - Recon drone and EW: utilities. The recon drone has no branch; only its stats improve (sight radius and more).
+  - Mortar (support; kept 2026-11-30): base = high explosive (area damage and slow). Upgrades: smoke (attackers in the cloud cannot fire; needs the rule that enemies fire at our units) and mines (a visible marker on the route until an attacker crosses it).
+  - Balance goal (Yaroslav): at least 3–4 strong strategies (slot sets), not one. Example known now: mortar smoke + FPV.
+  - Weather and time of day (later; now day only): winter, night, fog, rain; maybe dynamic weather inside a level. Also make the waves go faster (20 waves must not feel long).
+  - Artillery: a support call. First the player aims it; an upgrade adds an automatic call through the recon drone; manual aiming stays.
+  - Fortifications (no engineer units): trench, barbed wire, anti-tank hedgehogs. Levels can start with ready trenches ("position partly prepared"), like Plants vs. Zombies.
+  - Slots: one shared set, like Plants vs. Zombies: any unit, utility or support. 6 at start; a test finds the smallest number that works. This replaces the separate utilities slots of 2026-11-28.
+  - Enemy air: helicopter (troop drop), enemy UAV (the Shahed is renamed; flies to the base), enemy FPV (attacks units).
+  - Branch names in the game are invented ("Assault", "Birds", "Intelligence"); real units are only design references.
+  - Rejected: AA gun, searchlight, interceptor drone, AGS as a unit, logistics UGV, medic, command post.
+
 ## 2. Open
 
-- **Death or wounded:** a unit at 0 HP is wounded ("300") or killed ("200"); proposal 50/50; what evacuation costs; recovery time.
 - **Unit roster for release** (10 attacker types, 10 defender types, 3 support calls), EW station numbers and effects, air-defence rules, roster cuts. Proposal and options: [unit-roster.md](unit-roster.md).
 - **Roster follow-up (2026-11-27, second round on PR #28):** how the EW station is placed when it is a recon-drone utility; how many utility slots and what else goes in them; whether an upgraded Shahed resists EW. Options: [unit-roster.md](unit-roster.md), section 11.
-- **Barracks size** and units per level.
+- **Unit upgrade trees** (designer proposal, 2026-11-28): a separate unit session (Yaroslav, Claude, Astra). [unit-progression.md](unit-progression.md), section 3.
 - **Slots:** how many at start, how they open.
 - **Veteran slots and general slots** (Yaroslav's idea, 2026-11-27): if all upgraded veterans die, where do new units come from? Separate veteran slots and general slots; effect on the weekly challenge (nothing is carried over). To design together.
 - **Weekly challenge squad:** later (separate balance).
