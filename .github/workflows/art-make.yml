@@ -43,6 +43,8 @@ jobs:
             task. If there is an Astra review with REWORK, fix exactly its numbered points.
             First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
             this branch (it starts from the integration branch and has docs/design/visual/approved/).
+            Read docs/design/visual/pixellab-prompting.md first and follow it for every PixelLab call (description, negative
+            description, init image strength, style image, seeds). Use the spec's PixelLab plan word for word.
             Hard rules:
             1. PixelLab is the artist, not you. Draw the change with a PixelLab AI generation from the start files:
                `inpaint` (mask = only the region the spec changes) or edit-from-reference / create_character with
@@ -51,7 +53,7 @@ jobs:
                Do NOT draw the final pixels yourself. Pixel edits by hand or by script are allowed only for cleanup:
                at most 10 pixels (stray pixels, outline gaps, palette fixes).
             2. Make 3 PixelLab variants for each try. Choose the best by the spec's Appearance checks at 1x.
-               Put all 3 in the compare sheet (start | v1 | v2 | v3), at 4x and at 1x.
+               Put all 3 in the compare sheet (start | guide | v1 | v2 | v3), at 4x and at 1x. Also save each raw PixelLab output as variant-<v>-attempt-<n>-raw.png.
             3. The mask protects the parts outside the change. Keep checks mean "looks the same at 1x and 4x",
                not "the same pixels" (inside the mask the pixels change).
             4. Never create a new character from text only. Respect the budget (get_balance before and after).
