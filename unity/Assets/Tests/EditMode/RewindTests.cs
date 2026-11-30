@@ -61,13 +61,14 @@ namespace Treeline.Tests
         public void RewindingToAWave_GivesExactlyTheStateItStartedWith()
         {
             var r = MakeRun();
-            Assert.IsTrue(r.Place("rifle_squad", 40f, 230f, out _, out _));
+            Assert.IsTrue(r.Place("rifle_squad", 40f, 230f, out var rifle, out _));
             Assert.IsTrue(r.Place("machine_gun", 80f, 230f, out var mg, out _));
             PlayWave(r);
             Assert.AreEqual(1, r.WavesHeld, "wave 1 held");
             string beforeWave2 = Snapshot(r);
 
-            // Wave 2: a sniper bought before it, the gunner moved and a rifle squad sent in during it.
+            // Wave 2: the rifle squad upgraded to marksman (#88) and a sniper bought before it, the gunner moved and a rifle squad sent in during it.
+            Assert.IsTrue(r.Upgrade(rifle.Id, "marksman", out string why), why);
             Assert.IsTrue(r.Place("sniper", 60f, 260f, out _, out _));
             PlayWave(r, () =>
             {

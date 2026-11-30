@@ -63,6 +63,16 @@ namespace Treeline.Sim
         /// <summary>A radio drone entering an EW station's zone loses its link and falls with this chance (one roll per
         /// drone and station; #84, unit-roster.md section 4).</summary>
         public float EwLinkLossChance = 0.8f;
+        /// <summary>Experience for a kill: the attacker's threat_value times this (#88).</summary>
+        public float XpPerThreat;
+        /// <summary>Experience for every defender on the field when a wave is held (#88).</summary>
+        public float XpPerWaveHeld;
+        /// <summary>Experience needed for veteran level 1, 2, 3 (#88). Empty = no veterans.</summary>
+        public float[] VeteranXp = new float[0];
+        /// <summary>Share taken off the next upgrade at veteran level 1, 2, 3 (#88; decided range 50-80%).</summary>
+        public float[] VeteranUpgradeDiscount = new float[0];
+        /// <summary>Held waves a wounded veteran misses before it is back on the field (#88).</summary>
+        public float VeteranWoundedRestWaves = 1f;
 
         public static BattleRules Parse(string csv)
         {
@@ -102,13 +112,23 @@ namespace Treeline.Sim
             r.FriendlyBlockM = Num(values, "friendly_block_m", r.FriendlyBlockM);
             r.TrenchRadiusM = Num(values, "trench_radius_m", r.TrenchRadiusM);
             r.EwLinkLossChance = Num(values, "ew_link_loss_chance", r.EwLinkLossChance);
-            if (values.TryGetValue("spread_ring_shares", out var rings) && rings.Length > 0)
-            {
-                var parts = rings.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                r.SpreadRingShares = new float[parts.Length];
-                for (int i = 0; i < parts.Length; i++) r.SpreadRingShares[i] = float.Parse(parts[i], CultureInfo.InvariantCulture);
-            }
+            r.XpPerThreat = Num(values, "xp_per_threat", r.XpPerThreat);
+            r.XpPerWaveHeld = Num(values, "xp_per_wave_held", r.XpPerWaveHeld);
+            r.VeteranWoundedRestWaves = Num(values, "veteran_wounded_rest_waves", r.VeteranWoundedRestWaves);
+            r.SpreadRingShares = Nums(values, "spread_ring_shares", r.SpreadRingShares);
+            r.VeteranXp = Nums(values, "veteran_xp", r.VeteranXp);
+            r.VeteranUpgradeDiscount = Nums(values, "veteran_upgrade_discount", r.VeteranUpgradeDiscount);
             return r;
+        }
+
+        // A list of numbers in one cell, separated by spaces.
+        static float[] Nums(Dictionary<string, string> v, string key, float[] fallback)
+        {
+            if (!v.TryGetValue(key, out var s) || s.Length == 0) return fallback;
+            var parts = s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var a = new float[parts.Length];
+            for (int i = 0; i < parts.Length; i++) a[i] = float.Parse(parts[i], CultureInfo.InvariantCulture);
+            return a;
         }
 
         static bool Flag(Dictionary<string, string> v, string key, bool fallback) =>

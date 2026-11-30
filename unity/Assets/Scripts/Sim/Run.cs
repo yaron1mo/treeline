@@ -16,7 +16,7 @@ namespace Treeline.Sim
         /// <summary>Length of one simulation step, seconds.</summary>
         public const float Dt = 1f / 30f;
 
-        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call }
+        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call, Upgrade }
 
         public struct Act
         {
@@ -103,6 +103,15 @@ namespace Treeline.Sim
             return ok;
         }
 
+        /// <summary>Upgrade a placed defender to the next step of its path (#88), between waves. UnitId holds the new row.</summary>
+        public bool Upgrade(int defenderId, string toUnitId, out string why)
+        {
+            if (Over) { why = "The run is over"; return false; }
+            bool ok = Battle.TryUpgrade(defenderId, toUnitId, out why);
+            if (ok) Record(new Act { Kind = ActKind.Upgrade, DefenderId = defenderId, UnitId = toUnitId });
+            return ok;
+        }
+
         public bool Sell(int defenderId, out float refund)
         {
             refund = 0f;
@@ -147,6 +156,7 @@ namespace Treeline.Sim
                 case ActKind.Dig: Battle.TryDig(a.X, a.Y, out _); break;
                 case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, out _); break;
                 case ActKind.Call: Battle.TryCallSupport(a.UnitId, a.X, a.Y, out _); break;
+                case ActKind.Upgrade: Battle.TryUpgrade(a.DefenderId, a.UnitId, out _); break;
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.StartWave:
                     plan.Queue(Battle, Battle.WaveNumber + 1);
@@ -181,8 +191,8 @@ namespace Treeline.Sim
                     WaveEnded?.Invoke(WavesHeld, "held");
                     return;
                 }
-                LastReward = Battle.CollectRewards();
-                Battle.AddBudget(rules.WaveIncome);
+                LastReward = Battle.Rewards;
+                Battle.PayWave();
                 Battle.BackToPreparation();
                 WaveEnded?.Invoke(WavesHeld, "held");
             }
