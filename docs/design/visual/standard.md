@@ -110,6 +110,19 @@ docs/design/visual/units/<unit_id>/
 
 A fail at step 1–3 goes back to the artist with a numbered list. Yaroslav does not see it.
 
+## 10a. Art step workflow (Yaroslav, 2026-11-30)
+
+Rounds 1–5 did not converge: each round changed approved parts, and raw results went to Yaroslav. From now on:
+
+1. **Locked base.** Approved files are in `docs/design/visual/approved/` (see its README). A step starts only from them. Nobody changes them. Claude moves a result there only after Yaroslav says yes.
+2. **One step per run.** One run changes one thing (for example: fix the left arm). The next thing is a new issue.
+3. **Brief to spec.** Yaroslav writes the brief in an issue, in his own words. Astra writes the spec as an issue comment: goal, start files, change, keep, forbidden, output, checks (pass/fail), budget, later steps, assumptions.
+4. **Make.** Claude with PixelLab does the step from the start files and writes candidates to `docs/design/visual/candidates/issue-<N>/` on the branch `art/issue-<N>`.
+5. **Astra gate.** Astra checks what she sees against the spec: `VERDICT: ACCEPT` or `REWORK` with numbered fixes. On REWORK the make step runs 1 more time with these fixes. Maximum: 2 tries.
+6. **Delivery.** Only after Astra ACCEPT and the Claude review does Yaroslav get the compare sheet and the GIFs. After 2 REWORKs Claude decides the next step; Yaroslav does not get the images.
+
+Start: Actions → **Art step** → `issue` = the issue number (workflow `.github/workflows/art-step.yml`).
+
 ## 11. Art task template
 
 Each art issue has these parts:

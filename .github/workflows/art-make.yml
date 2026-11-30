@@ -1,0 +1,57 @@
+name: Art make
+# Called by art-step.yml. Claude with PixelLab does ONE art step from the spec in the issue.
+on:
+  workflow_call:
+    inputs:
+      issue: { required: true, type: string }
+      attempt: { required: true, type: string }
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency: { group: pixellab, cancel-in-progress: false }
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    env:
+      N: ${{ inputs.issue }}
+      BR: art/issue-${{ inputs.issue }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 0 }
+      - name: Branch and issue text
+        run: |
+          if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD; else git checkout -q -B "$BR"; fi
+          gh issue view "$N" --repo "${{ github.repository }}" --comments > "$RUNNER_TEMP/issue.md"
+      - run: python3 -m pip install -q pillow
+      - name: MCP config
+        env: { PIXELLAB_API_TOKEN: '${{ secrets.PIXELLAB_API_TOKEN }}' }
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          cfg = {"mcpServers": {"pixellab": {"type": "http", "url": "https://api.pixellab.ai/mcp",
+                 "headers": {"Authorization": "Bearer " + os.environ["PIXELLAB_API_TOKEN"]}}}}
+          open(os.environ["RUNNER_TEMP"] + "/mcp.json", "w").write(json.dumps(cfg))
+          EOF
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are the pixel artist operator of Treeline. Attempt ${{ inputs.attempt }} of 2.
+            Read the issue and all its comments in ${{ runner.temp }}/issue.md. The comment "Art step spec (Astra)" is your
+            task. If there is an Astra review with REWORK, fix exactly its numbered points.
+            Hard rules:
+            1. Start ONLY from the start files of the spec (docs/design/visual/approved/). Never create a new character from
+               text. Use PixelLab edit, inpaint, pixelart_workbench and animate-from-start-frame tools.
+            2. Do only this step. Respect the budget (get_balance before and after).
+            3. Before you push, check every frame against the spec's "Checks" yourself and write a pass/fail table.
+               If a check fails and you have budget, fix it first.
+            4. Write the output only under docs/design/visual/candidates/issue-${{ inputs.issue }}/ , plus
+               REPORT-attempt-${{ inputs.attempt }}.md there (the prompts, the cost, the pass/fail table).
+            5. Commit and push to the branch ${{ env.BR }} (git push -u origin ${{ env.BR }}). Do not open a PR.
+            Do not print the token. ASD-STE100 in the report.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 150
+            --mcp-config ${{ runner.temp }}/mcp.json
+            --allowedTools "mcp__pixellab,Bash,Read,Write,Edit,Grep,Glob"
