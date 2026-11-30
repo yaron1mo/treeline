@@ -34,6 +34,8 @@ Follow-up of #23 / PR #56. Yaroslav (2026-11-28): first better tests, no game va
 
 | 23 | 2026-11-30 08:10 | Helicopter threat_value measured locally (WaveCost dotnet build, verified identical to CI; `heli_probe_waves.csv` helicopter x1..6,8,10, MAX_BUDGET 30000, 3 fields, no squads; deterministic, two runs identical). Result: Forest belts x1 775, x2 6375, x3 14475, x4 29975, x5+ not held; River crossing x1 575, x2 675, x3 3375, x4+ not held; Balka and railway even x1 not held at 30000. Proposal for the report: threat_value 600 -> 775 (single helicopter on the gate field Forest belts). s5-new 46369587733 at 49/133 jobs at 08:08Z, ETA ~10:10-11:00Z. Report narrative drafted; tables will be generated from the final squads2.json with build_report.py after the s5 artifact is merged. | heli-local.csv | done |
 
+| 24 | 2026-11-30 09:05 | s5-new 46369587733 at 80/133 jobs at 09:03Z, ETA ~09:45Z. No new findings. When done: `gh run download 46369587733 --name balance-report --dir /tmp/squads2/work/new-s5`, then `bash /tmp/squads2/final-analysis.sh /tmp/squads2/work/new-s5/wave-cost.csv /tmp/squads2/final`, then `python3 /tmp/squads2/build_report.py /tmp/squads2/final/squads2.json /tmp/squads2/final/tables.md`, assemble report.md from /tmp/squads2/report-narrative.md + tables, remove run.json, restore squads.csv to 4 slots, CHANGELOG, PR. | — | in progress |
+
 Notes:
 
 - The 2 village fields (Crossroads, Village street, added 2026-11-27 in fa415ac) are not fields of PR #56; PR #56 measured Balka and railway, Forest belts, River crossing only. This task measures the same 3 fields.
