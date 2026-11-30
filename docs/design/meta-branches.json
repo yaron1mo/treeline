@@ -122,10 +122,10 @@
       "nodes": [
         {
           "id": "d1",
-          "name": "Recon optics",
+          "name": "Recon optics 1",
           "tier": 1,
           "requires": [],
-          "effect": "Recon drone sight radius +25%.",
+          "effect": "Recon drone sight radius +20%.",
           "why": "Recon drone has no branch; it belongs to the drones, so its stats grow here.",
           "cost_points": 1
         },
@@ -140,12 +140,14 @@
         },
         {
           "id": "d3",
-          "name": "Recon slot",
-          "tier": 1,
-          "requires": [],
-          "effect": "+1 slot only for a recon drone. Recon drones stay in the air all the time.",
-          "why": "Yaroslav: recon drones always hang in the air; Birds get a special slot like the Assault slots.",
-          "cost_points": 1
+          "name": "Recon optics 2",
+          "tier": 2,
+          "requires": [
+            "d1"
+          ],
+          "effect": "Recon drone sight radius +20% (second level).",
+          "why": "Yaroslav edited the board: 2 levels of recon optics; the batteries node is gone.",
+          "cost_points": 2
         },
         {
           "id": "d4",
@@ -180,7 +182,7 @@
           "effect": "FPV build cost -20%.",
           "why": "Scaling path: the real FPV costs a few hundred dollars.",
           "cost_points": 3,
-          "cut_candidate": "Cheap parts and bulk order are one scaling idea; keep one."
+          "cut_candidate": "Cheap parts is the only scaling node left; cut it to reach 8 if FPV cost is set in units.csv."
         },
         {
           "id": "d7",
@@ -217,15 +219,14 @@
         },
         {
           "id": "d10",
-          "name": "Bulk order",
+          "name": "Recon slot",
           "tier": 4,
           "requires": [
-            "d6"
+            "d3"
           ],
-          "effect": "Each FPV slot gives +1 FPV per battle.",
-          "why": "Scaling path: more drones for the same slot.",
-          "cost_points": 4,
-          "cut_candidate": "Bulk order and cheap parts are one scaling idea; keep one."
+          "effect": "+1 slot only for a recon drone. Recon drones stay in the air all the time.",
+          "why": "Yaroslav: Birds get a special slot like the Assault slots. Replaces bulk order (bulk order and cheap parts were one scaling idea).",
+          "cost_points": 4
         }
       ]
     },
@@ -352,7 +353,7 @@
     "by": "Yaroslav",
     "recon_drone": "Birds. Recon drones stay in the air all the time.",
     "branch_size": "10/10/10 now; cut to 8/8/8 if a node is not needed (cut_candidate marks).",
-    "slots": "Assault gives the most (a1, a8: 6 -> 8). Birds: 1 special recon-drone slot (d3). Veteran slots: open; if yes, a separate node in Intelligence.",
+    "slots": "Assault gives the most (a1, a8: 6 -> 8). Birds: 1 special recon-drone slot (d10). Veteran slots: open; if yes, a separate node in Intelligence.",
     "wave_count": "Joined with the attacker types in i1.",
     "support_calls": "All three in Intelligence.",
     "ew_safe_own_drones": "No.",

@@ -42,16 +42,16 @@ Everything that flies, plus EW and the recon drone. One path improves the FPV ty
 
 | id | name | tier | requires | effect | why |
 | --- | --- | --- | --- | --- | --- |
-| d1 | Recon optics | 1 | – | Recon drone sight radius +25%. | Recon drone has no branch; it belongs to the drones, so its stats grow here. |
+| d1 | Recon optics 1 | 1 | – | Recon drone sight radius +20%. | Recon drone has no branch; it belongs to the drones, so its stats grow here. |
 | d2 | Bomber racks | 1 | – | Bomber drone carries more: +1 bomb. | The bomber is the base of the drone line. |
-| d3 | Recon slot | 1 | – | +1 slot only for a recon drone. Recon drones stay in the air all the time. | Yaroslav: recon drones always hang in the air; Birds get a special slot like the Assault slots. |
+| d3 | Recon optics 2 | 2 | d1 | Recon drone sight radius +20% (second level). | Yaroslav's board edit: 2 levels of optics. |
 | d4 | Operator course | 2 | d2 | Opens step 2 of the drone unit paths. | A trained operator flies a better line. |
 | d5 | Improvised FPV | 2 | d2, a5 | Unlocks the FPV drone (radio, stopped by EW). | Needs the bomber line and the anti-tank line (decided rule). |
 | d6 | Cheap parts | 3 | d5 | FPV build cost -20%. | Scaling path: the real FPV costs a few hundred dollars. |
 | d7 | Factory FPV | 3 | d5 | Improved FPV: +20% damage, longer range. | FPV type path: a factory makes a better drone. |
 | d8 | EW station | 3 | d4 | Unlocks the mini EW station (support utility). | EW belongs to the drone branch (decided). |
 | d9 | Fibre-optic FPV | 4 | d7 | Top FPV: EW does not stop it. | FPV type path: a cable cannot be jammed. |
-| d10 | Bulk order | 4 | d6 | Each FPV slot gives +1 FPV per battle. | Scaling path: more drones for the same slot. |
+| d10 | Recon slot | 4 | d3 | +1 slot only for a recon drone. Recon drones stay in the air all the time. | Yaroslav: a special Birds slot like the Assault slots. Replaces bulk order. |
 
 ## Intelligence
 
@@ -80,7 +80,7 @@ Information first: what comes, how many, and which way. Then fire support: calls
 
 1. Recon drone: in **Birds**. Recon drones stay in the air all the time.
 2. Branch size: **10/10/10 now**. If a node is not needed, cut to **8/8/8** (Yaroslav: 8 is the optimum). Cut candidates are below.
-3. Slots: **Assault gives the most** (a1 and a8: 6 → 8). **Birds: 1 special slot for a recon drone** (d3). **Open:** separate slots for veterans; if yes, they are a separate node in Intelligence.
+3. Slots: **Assault gives the most** (a1 and a8: 6 → 8). **Birds: 1 special slot for a recon drone** (d10). **Open:** separate slots for veterans; if yes, they are a separate node in Intelligence.
 4. Number of waves: **joined with the attacker types** in i1.
 5. Support calls: **all three in Intelligence**.
 6. A node that makes own EW safe for own radio drones: **no**.
@@ -91,9 +91,9 @@ Information first: what comes, how many, and which way. Then fire support: calls
 | Branch | Points for all 10 nodes |
 | --- | --- |
 | Assault | 23 |
-| Birds | 24 |
+| Birds | 25 |
 | Intelligence | 25 |
-| Total | 72 |
+| Total | 73 |
 
 Level reward (proposal): 1 point for a win, +1 point for 3 stars. Mistral measures how many levels a player needs for each branch.
 
@@ -102,5 +102,5 @@ Level reward (proposal): 1 point for a win, +1 point for 3 stars. Mistral measur
 | Branch | Cut | Reason |
 | --- | --- | --- |
 | Assault | a6 Field medicine, a7 Fire discipline | a6 overlaps with a2 (body armour); a7 overlaps with a3 (range practice): join as one node with 2 levels. |
-| Birds | d6 Cheap parts or d10 Bulk order | One scaling idea; keep one. |
+| Birds | d6 Cheap parts, and one of d1/d3 (join the 2 optics levels as one node with 2 levels) | d10 bulk order is already replaced by the recon slot. |
 | Intelligence | i2 Wave watch, i3 Best route | i2 joins i1 as its second level; i3 joins i7 (the same recon data). |
