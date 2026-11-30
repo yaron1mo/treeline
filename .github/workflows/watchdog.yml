@@ -2,6 +2,7 @@ name: Watchdog
 # Every 20 minutes (Yaroslav, 2026-11-27): restarts agent tasks that failed or stalled, without an AI model (no tokens).
 # - A Mistral or Codex run that failed, on an open issue with no agent/queue/needs label: start it again (workflow_dispatch).
 # - A run that is in progress for more than 70 minutes while the task branch got no push for 50 minutes: cancel and start again.
+#   Mistral (long Sim measurements): 140 and 120 minutes (2026-11-30; #57 was cancelled 3 times while it measured).
 # - At most 3 restarts per issue in 24 hours; then needs:yaroslav (Telegram).
 # The agent continues from its branch, so a restart does not lose pushed work.
 # GitHub often delays or drops scheduled runs, so the watchdog loops itself: one job checks every 10 minutes for
@@ -93,7 +94,7 @@ jobs:
                 if last["status"] == "completed" and last["conclusion"] in ("failure", "timed_out") and not busy:
                     if now - t(last["updated_at"]) > dt.timedelta(minutes=3):
                         restart(f"run {last['id']} ended with {last['conclusion']}")
-                elif last["status"] == "in_progress" and now - t(last["run_started_at"]) > dt.timedelta(minutes=70):
+                elif last["status"] == "in_progress" and now - t(last["run_started_at"]) > dt.timedelta(minutes=(140 if agent == "mistral" else 70)):
                     branches = api(f"repos/{repo}/branches?per_page=100")
                     newest = None
                     for b in branches:
@@ -101,9 +102,9 @@ jobs:
                             c = api(f"repos/{repo}/commits/{b['commit']['sha']}")
                             d = t(c["commit"]["committer"]["date"]) if c else None
                             if d and (newest is None or d > newest): newest = d
-                    if newest is None or now - newest > dt.timedelta(minutes=50):
+                    if newest is None or now - newest > dt.timedelta(minutes=(120 if agent == "mistral" else 50)):
                         gh("api", "-X", "POST", f"repos/{repo}/actions/runs/{last['id']}/cancel", ok=True)
-                        restart("no push for 50 minutes; the run looks stalled")
+                        restart("no push for a long time; the run looks stalled")
                 print(agent, "last run", last["status"], last["conclusion"], "issue", n)
            except Exception as e:
               print("loop error:", e)
