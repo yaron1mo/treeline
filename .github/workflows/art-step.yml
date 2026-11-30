@@ -61,24 +61,28 @@ jobs:
   make1:
     needs: spec
     uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
     secrets: inherit
 
   review1:
     needs: make1
     uses: ./.github/workflows/art-review.yml
+    permissions: { contents: read, issues: write }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
 
   make2:
     needs: review1
     if: needs.review1.outputs.verdict != 'ACCEPT'
     uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
     secrets: inherit
 
   review2:
     needs: make2
     uses: ./.github/workflows/art-review.yml
+    permissions: { contents: read, issues: write }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
 
   result:
