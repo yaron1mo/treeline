@@ -40,7 +40,7 @@ jobs:
           $out = "$env:RUNNER_TEMP\review.md"
           ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox workspace-write --output-last-message $out -
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { "verdict=ERROR" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 1 }
-          $text = Get-Content $out -Raw
+          $text = Get-Content $out -Raw -Encoding utf8
           $v = if ($text -match 'VERDICT:\s*ACCEPT') { 'ACCEPT' } else { 'REWORK' }
           "verdict=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
           $body = "## Art review, attempt ${{ inputs.attempt }} (Astra)`n`n" + $text
