@@ -54,6 +54,9 @@ public static class AgentTools
 
     static double playStart;
     static float waitSeconds;
+    static int captureFrame;
+    static double nextCapture;
+    static bool groupSet;
 
     public static void CapturePlay()
     {
@@ -63,6 +66,9 @@ public static class AgentTools
             waitSeconds = ArgInt("-agentWait", 5);
             playStart = -1;
             battleSet = false;
+            groupSet = false;
+            captureFrame = 0;
+            nextCapture = 0;
             EditorApplication.update += PlayTick;
             EditorApplication.EnterPlaymode();
         }
@@ -90,6 +96,12 @@ public static class AgentTools
         if (view == null) { Debug.Log("[AgentTools] PlaytestView not in the scene"); return; }
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
         object run = viewType.GetField("run", flags)?.GetValue(view);
+        int extraBudget = ArgInt("-agentBudget", 0);
+        if (run != null && extraBudget > 0)
+        {
+            object battle = run.GetType().GetProperty("Battle")?.GetValue(run);
+            battle?.GetType().GetMethod("AddBudget")?.Invoke(battle, new object[] { (float)extraBudget });
+        }
         string defs = Arg("-agentDefenders", "");
         if (run != null && defs.Length > 0)
         {
@@ -118,11 +130,77 @@ public static class AgentTools
         if (!EditorApplication.isPlaying) return;
         if (playStart < 0) playStart = EditorApplication.timeSinceStartup;
         if (!battleSet && EditorApplication.timeSinceStartup - playStart > 1.0) SetUpBattle();
+        if (!groupSet && ArgInt("-agentGroup", 0) == 1 && EditorApplication.timeSinceStartup - playStart > 3.0)
+        {
+            var viewType = Type.GetType("Treeline.Game.PlaytestView, Treeline.Game");
+            var view = viewType == null ? null : UnityEngine.Object.FindFirstObjectByType(viewType);
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            object run = viewType?.GetField("run", flags)?.GetValue(view);
+            object battle = run?.GetType().GetProperty("Battle")?.GetValue(run);
+            var attackers = battle?.GetType().GetProperty("Attackers")?.GetValue(battle) as System.Collections.IEnumerable;
+            int n = 0;
+            object firstAttacker = null;
+            if (attackers != null) foreach (object attacker in attackers)
+            {
+                if (firstAttacker == null) firstAttacker = attacker;
+                var type = attacker.GetType();
+                type.GetField("X").SetValue(attacker, 96f + (n % 3) * 3f);
+                type.GetField("Y").SetValue(attacker, 240f + (n / 3) * 3f);
+                battle.GetType().GetMethod("PathFromHere", flags)?.Invoke(battle, new[] { attacker });
+                n++;
+            }
+            if (n > 0)
+            {
+                if (ArgInt("-agentMortarImpact", 0) == 1)
+                {
+                    var defenders = battle.GetType().GetProperty("Defenders").GetValue(battle) as System.Collections.IEnumerable;
+                    object shooter = null;
+                    foreach (object defender in defenders) { shooter = defender; break; }
+                    if (shooter != null)
+                    {
+                        var projectileType = Type.GetType("Treeline.Sim.Projectile, Treeline.Sim");
+                        object projectile = Activator.CreateInstance(projectileType);
+                        object weapon = shooter.GetType().GetField("Def").GetValue(shooter);
+                        float sx = (float)shooter.GetType().GetField("X").GetValue(shooter);
+                        float sy = (float)shooter.GetType().GetField("Y").GetValue(shooter);
+                        float ax = (float)firstAttacker.GetType().GetField("X").GetValue(firstAttacker);
+                        float ay = (float)firstAttacker.GetType().GetField("Y").GetValue(firstAttacker);
+                        float shotTime = (float)battle.GetType().GetProperty("RoundTime").GetValue(battle);
+                        projectileType.GetField("Id").SetValue(projectile, -9000);
+                        projectileType.GetField("Shooter").SetValue(projectile, shooter);
+                        projectileType.GetField("Weapon").SetValue(projectile, weapon);
+                        projectileType.GetField("X").SetValue(projectile, sx); projectileType.GetField("FromX").SetValue(projectile, sx);
+                        projectileType.GetField("Y").SetValue(projectile, sy); projectileType.GetField("FromY").SetValue(projectile, sy);
+                        projectileType.GetField("ToX").SetValue(projectile, ax - 2f);
+                        projectileType.GetField("ToY").SetValue(projectile, ay + 2f);
+                        projectileType.GetField("LaunchedAt").SetValue(projectile, shotTime);
+                        projectileType.GetField("LandsAt").SetValue(projectile, shotTime + 0.8f);
+                        projectileType.GetField("Damage").SetValue(projectile, weapon.GetType().GetField("Damage").GetValue(weapon));
+                        var projectiles = (System.Collections.IList)battle.GetType().GetField("projectiles", flags).GetValue(battle);
+                        projectiles.Add(projectile);
+                        Debug.Log("[AgentTools] capture mortar projectile added");
+                    }
+                }
+                groupSet = true; Debug.Log("[AgentTools] capture group: " + n);
+            }
+        }
         if (EditorApplication.timeSinceStartup - playStart < waitSeconds) return;
-        EditorApplication.update -= PlayTick;
+        int frames = Math.Max(1, ArgInt("-agentFrames", 1));
+        double now = EditorApplication.timeSinceStartup;
+        if (now < nextCapture) return;
         int code = 0;
-        try { Save(FindCamera(), Arg("-agentOut", "capture.png")); }
+        try
+        {
+            string output = Arg("-agentOut", "capture.png");
+            if (frames > 1) output = Path.Combine(Path.GetDirectoryName(output) ?? "",
+                Path.GetFileNameWithoutExtension(output) + "-" + captureFrame.ToString("D4") + ".png");
+            Save(FindCamera(), output);
+            captureFrame++;
+            nextCapture = now + 1.0 / Math.Max(1, ArgInt("-agentFps", 10));
+            if (captureFrame < frames) return;
+        }
         catch (Exception e) { Debug.LogError("[AgentTools] " + e); code = 1; }
+        EditorApplication.update -= PlayTick;
         EditorApplication.Exit(code);
     }
 
@@ -199,6 +277,24 @@ public static class AgentTools
     static void Save(Camera cam, string path)
     {
         int w = ArgInt("-agentWidth", 1280), h = ArgInt("-agentHeight", 720);
+        Rect oldRect = cam.rect;
+        Vector3 oldPosition = cam.transform.position;
+        float oldSize = cam.orthographicSize;
+        if (ArgInt("-agentFixedFocus", 0) == 1)
+        {
+            cam.transform.position = new Vector3(-4f, -40f, oldPosition.z);
+            cam.orthographicSize = 35f; cam.rect = new Rect(0, 0, 1, 1);
+        }
+        else if (ArgInt("-agentFollowRecruit", 0) == 1)
+        {
+            foreach (var sr in UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            {
+                Transform t = sr.transform.parent;
+                if (t == null || !t.name.StartsWith("Unit recruit #", StringComparison.Ordinal)) continue;
+                Vector3 point = t.position; point.z = oldPosition.z; cam.transform.position = point;
+                cam.orthographicSize = 35f; cam.rect = new Rect(0, 0, 1, 1); break;
+            }
+        }
         var rt = new RenderTexture(w, h, 24);
         RenderTexture old = cam.targetTexture;
         cam.targetTexture = rt;
@@ -208,6 +304,7 @@ public static class AgentTools
         tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
         tex.Apply();
         cam.targetTexture = old;
+        cam.rect = oldRect; cam.transform.position = oldPosition; cam.orthographicSize = oldSize;
         RenderTexture.active = null;
         string full = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(full));
