@@ -6,8 +6,8 @@ on:
   push:
     branches: ['codex/**', 'mistral/**', 'design/**', '!design/pixellab-test']
     # Art tests are not sent on push (2026-11-30): Astra and Claude review them first, then Claude sends them by hand.
+    # Art is NOT sent on push (Yaroslav, 2026-11-30): only by hand after the Astra gate and the Claude review.
     paths:
-      - 'docs/design/visual/**'
       - 'docs/maps/**'
   workflow_dispatch:
     inputs:
