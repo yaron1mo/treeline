@@ -87,7 +87,12 @@ Rules from 2026-11-30 (Yaroslav; PixelLab rounds 1–5 did not converge):
 - Brief: Claude copies Yaroslav's message into the issue word for word, with links to the start files only. Claude does not rewrite it. Astra writes the spec and the PixelLab call (with `.claude/skills/`); she asks Claude in the issue only when something is unclear. This keeps the tokens on one agent.
 - Full rules: `docs/design/visual/standard.md` section 10a.
 
-## 7. Auto-merge
+## 6d. Usage limits (Yaroslav, 2026-11-30)
+
+The office works within the limits of each subscription. When Codex (Terra, Astra) hits its usage limit, Claude takes over its work until the limit resets:
+- Codex tasks: `codex-task.yml` sees "usage limit" in the Codex output and starts `claude-task.yml` on the same branch `codex/issue-<N>`. Claude does code, data, tests and docs. Unity-only items stay for Codex.
+- Astra in the art step: the spec and the review fall back to Claude with Astra's own instructions (`spec_claude`, `review_claude`). The comment says that Claude wrote it.
+
 
 The `Auto-merge` workflow merges a PR when all these conditions are true:
 - Claude (`claude[bot]`) added `ready-to-merge`.
