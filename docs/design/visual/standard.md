@@ -116,8 +116,8 @@ Rounds 1–5 did not converge: each round changed approved parts, and raw result
 
 1. **Locked base.** Approved files are in `docs/design/visual/approved/` (see its README). A step starts only from them. Nobody changes them. Claude moves a result there only after Yaroslav says yes.
 2. **One step per run.** One run changes one thing (for example: fix the left arm). The next thing is a new issue.
-3. **Brief to spec.** Yaroslav writes the brief in an issue, in his own words. Astra writes the spec as an issue comment: goal, start files, change, keep, forbidden, output, checks (pass/fail), budget, later steps, assumptions.
-4. **Make.** Claude with PixelLab does the step from the start files and writes candidates to `docs/design/visual/candidates/issue-<N>/` on the branch `art/issue-<N>`.
+3. **Brief to spec.** Yaroslav writes the brief in an issue, in his own words. Astra reads it first; if something is unclear, she asks Claude (CTO) in the issue, and Claude answers from Yaroslav's decisions. Then Astra writes the spec as an issue comment: goal, start files, change, keep, forbidden, output, checks (pass/fail), budget, later steps, assumptions.
+4. **Make.** PixelLab draws the step (inpaint or edit from the start files, 3 variants; the operator only gives the prompt, the mask and a rough guide sketch, and cleans at most 10 pixels) from the start files and writes candidates to `docs/design/visual/candidates/issue-<N>/` on the branch `art/issue-<N>`.
 5. **Astra gate.** Astra checks what she sees against the spec: `VERDICT: ACCEPT` or `REWORK` with numbered fixes. On REWORK the make step runs 1 more time with these fixes. Maximum: 2 tries.
 6. **Delivery.** Only after Astra ACCEPT and the Claude review does Yaroslav get the compare sheet and the GIFs. After 2 REWORKs Claude decides the next step; Yaroslav does not get the images.
 

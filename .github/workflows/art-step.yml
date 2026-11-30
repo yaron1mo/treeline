@@ -20,7 +20,73 @@ env:
   BR: art/issue-${{ github.event.inputs.issue }}
 
 jobs:
+  ask:
+    # Astra reads the brief first. If something is unclear, she asks Claude (CTO) before she writes the spec.
+    runs-on: [self-hosted, Windows]
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 30
+    permissions: { contents: read, issues: write }
+    defaults: { run: { shell: powershell } }
+    outputs:
+      questions: ${{ steps.q.outputs.questions }}
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 1, persist-credentials: false, clean: false }
+      - id: q
+        name: Astra asks Claude (only if needed)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline. Read the art brief in $env:RUNNER_TEMP\issue.md, docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md.",
+            "You will write a clear art spec for PixelLab next. Before that: is anything in the brief unclear, in conflict, or missing (pose, size, what to keep, what 'good' looks like for Yaroslav)? Claude (CTO) knows the project and Yaroslav's earlier decisions and answers your questions.",
+            "If you need nothing, answer exactly: QUESTIONS: NONE",
+            "Else answer: QUESTIONS: YES, then a numbered list of at most 5 short questions (ASD-STE100). Ask only what changes the spec. Do not change repo files."
+          )
+          $out = "$env:RUNNER_TEMP\q.md"
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=medium --sandbox read-only --output-last-message $out -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { "questions=no" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+          $text = Get-Content $out -Raw -Encoding utf8
+          if ($text -match 'QUESTIONS:\s*NONE') { "questions=no" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+          "questions=yes" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          $body = "## Questions for Claude (Astra)`n`n" + $text
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\q-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\q-comment.md"
+
+  answer:
+    needs: ask
+    if: needs.ask.outputs.questions == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 1 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are Claude, CTO of Treeline and Yaroslav's right hand. Astra (CDO) asks questions about the art brief in
+            issue #${{ github.event.inputs.issue }} before she writes the spec for PixelLab. Read the issue and all comments
+            (gh issue view ${{ github.event.inputs.issue }} --comments). Answer each question from Yaroslav's decisions in
+            the repo: docs/design/visual/standard.md, docs/design/visual/approved/README.md, docs/design/art-brief.md,
+            docs/design/progression.md, docs/log/CHANGELOG.md, and the closed art issues (#76, #78, #79) with his feedback.
+            Give a clear decision for each question. If the docs do not decide it, choose the reading that is closest to
+            Yaroslav's words and say "Claude decision". Post ONE issue comment that starts with "## Answers (Claude)".
+            ASD-STE100. Do not change files.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 30
+            --allowedTools "Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue list:*),Read,Grep,Glob"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   spec:
+    needs: [ask, answer]
+    if: always() && needs.ask.result == 'success' && needs.answer.result != 'failure'
     runs-on: [self-hosted, Windows]
     concurrency: { group: astra, cancel-in-progress: false }
     timeout-minutes: 40
@@ -38,7 +104,7 @@ jobs:
           gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
           $lines = @(
             "You are Astra, Chief Design Officer of Treeline. Yaroslav (CEO) writes short, loose briefs (often by voice). Your job now: turn the brief in $env:RUNNER_TEMP\issue.md into ONE clear art step spec that a pixel artist agent can follow without guessing.",
-            "Read docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md (the approved files are the only allowed start points).",
+            "Read docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md (the approved files are the only allowed start points). The issue can have '## Answers (Claude)' comments: they answer your questions and override your assumptions.",
             "Write the spec in this exact form (ASD-STE100, short lines):",
             "## Goal (1 sentence)",
             "## Start files (paths in docs/design/visual/approved/ ; the agent must start from them)",
@@ -51,7 +117,7 @@ jobs:
             "## PixelLab plan (the tool and the mask region; the exact prompt text in English, 1-3 short sentences, that the operator gives to PixelLab; what the guide sketch shows). PixelLab is the artist: the operator must not draw the final pixels by hand. Keep the face, helmet and legs outside the mask.",
             "## Budget (PixelLab generations, at most what the brief says, else 12: 3 variants x 2 tries x 2 if needed)",
             "If the brief asks for more than one step, keep only the FIRST step and list the others under '## Later steps'. If the brief is unclear, choose the reading that keeps the approved parts and write your choice under '## Assumptions'.",
-            "Measure Keep checks against the start file (same pixels, same rows), not against absolute numbers of the standard. Sizes in the standard have a tolerance of 1 px.",
+            "Measure Keep checks against the start file by look (and the same rows for size), not against absolute numbers of the standard. Sizes in the standard have a tolerance of 1 px.",
             "Do not change repo files."
           )
           $out = "$env:RUNNER_TEMP\spec.md"
@@ -63,6 +129,7 @@ jobs:
 
   make1:
     needs: spec
+    if: always() && needs.spec.result == 'success'
     uses: ./.github/workflows/art-make.yml
     permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
@@ -70,13 +137,14 @@ jobs:
 
   review1:
     needs: make1
+    if: always() && needs.make1.result == 'success'
     uses: ./.github/workflows/art-review.yml
     permissions: { contents: read, issues: write }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
 
   make2:
     needs: review1
-    if: needs.review1.outputs.verdict != 'ACCEPT'
+    if: always() && needs.review1.result == 'success' && needs.review1.outputs.verdict != 'ACCEPT'
     uses: ./.github/workflows/art-make.yml
     permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
@@ -84,6 +152,7 @@ jobs:
 
   review2:
     needs: make2
+    if: always() && needs.make2.result == 'success'
     uses: ./.github/workflows/art-review.yml
     permissions: { contents: read, issues: write }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
