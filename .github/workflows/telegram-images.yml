@@ -4,7 +4,8 @@ name: Telegram images
 # Map previews go as photos. At most 10 images per push. By hand: resend files of a branch that match a pattern.
 on:
   push:
-    branches: ['codex/**', 'mistral/**', 'design/**']
+    branches: ['codex/**', 'mistral/**', 'design/**', '!design/pixellab-test']
+    # Art tests are not sent on push (2026-11-30): Astra and Claude review them first, then Claude sends them by hand.
     paths:
       - 'docs/design/visual/**'
       - 'docs/maps/**'
