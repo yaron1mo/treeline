@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-30 ? [codex] render ? Fade the oldest debris parts at the part limit.
+
 - 2026-11-30 ? [codex] render ? Use debris motion for the helmet on a normal death.
 
 - 2026-11-30 ? [codex] render ? Add pooled debris with blast motion, shadows and ground contact.

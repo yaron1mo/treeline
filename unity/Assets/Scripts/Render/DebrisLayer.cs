@@ -15,6 +15,7 @@ namespace Treeline.Render
             public int Bounces;
             public DebrisSettings.Part Rules;
             public bool Resting;
+            public long Sequence;
         }
         readonly List<Piece> pieces = new List<Piece>();
         readonly Transform parent;
@@ -22,6 +23,7 @@ namespace Treeline.Render
         readonly Sprite shadowSprite;
         readonly Texture2D shadowTexture;
         int next;
+        long sequence;
 
         internal DebrisLayer(Transform parent, DebrisSettings settings)
         {
@@ -56,6 +58,8 @@ namespace Treeline.Render
             p.Up = speed * rules.Up * Random.Range(.7f, 1.3f);
             p.Spin = Random.Range(-rules.Spin, rules.Spin); p.Angle = 0; p.Bounces = 0;
             p.Rules = rules; p.Resting = false; p.Image.sprite = sprite; p.Image.transform.localScale = Vector3.one * scale;
+            p.Sequence = sequence++;
+            p.Image.color = Color.white;
             p.Root.SetActive(true);
         }
 
@@ -83,6 +87,13 @@ namespace Treeline.Render
                         if (p.Velocity.sqrMagnitude < .0025f) { p.Velocity = Vector2.zero; p.Resting = true; }
                     }
                 }
+                if (pieces.Count == settings.MaxParts)
+                {
+                    float alpha = Mathf.Clamp01((settings.MaxParts - (sequence - p.Sequence)) / 10f);
+                    p.Image.color = new Color(1f, 1f, 1f, alpha);
+                    p.Shadow.color = new Color(1f, 1f, 1f, alpha);
+                }
+                else p.Shadow.color = Color.white;
                 p.Root.transform.localPosition = new Vector3(p.Ground.x, p.Ground.y, 0);
                 p.Image.transform.localPosition = Vector3.up * (p.Height * settings.ZScale);
                 p.Image.transform.localRotation = Quaternion.Euler(0, 0, p.Angle);
@@ -94,7 +105,7 @@ namespace Treeline.Render
         internal void Clear()
         {
             foreach (Piece p in pieces) Object.Destroy(p.Root);
-            pieces.Clear(); next = 0;
+            pieces.Clear(); next = 0; sequence = 0;
         }
         internal void Dispose() { Clear(); Object.Destroy(shadowSprite); Object.Destroy(shadowTexture); }
     }
