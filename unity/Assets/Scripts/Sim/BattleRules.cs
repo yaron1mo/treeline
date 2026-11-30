@@ -75,6 +75,17 @@ namespace Treeline.Sim
         public float VeteranWoundedRestWaves = 1f;
         /// <summary>Wave generator: threat of n attackers of one type in a wave = threat_value × n^this (#90). 1 = linear.</summary>
         public float GroupThreatExponent = 1f;
+        /// <summary>Route finding (#90): cells closer than this to the field side, a closed edge strip or anything a unit
+        /// cannot cross cost more, so routes keep off edges and obstacle contours. 0 = off.</summary>
+        public float EdgeAvoidM;
+        /// <summary>Extra route cost of a cell right at such an edge (1 = one more cell of open ground); it falls to 0 at
+        /// <see cref="EdgeAvoidM"/>. Walking speed does not change.</summary>
+        public float EdgeAvoidCost;
+        /// <summary>Steering (#90): a unit with a turn limit closes this share of its distance to its route point per
+        /// second on top of the route speed.</summary>
+        public float SteerCatchUpPerS = 2f;
+        /// <summary>Steering: a unit further than this from its route point is put back on it (it never wanders off).</summary>
+        public float SteerLeashM = 6f;
 
         public static BattleRules Parse(string csv)
         {
@@ -117,6 +128,10 @@ namespace Treeline.Sim
             r.XpPerThreat = Num(values, "xp_per_threat", r.XpPerThreat);
             r.XpPerWaveHeld = Num(values, "xp_per_wave_held", r.XpPerWaveHeld);
             r.VeteranWoundedRestWaves = Num(values, "veteran_wounded_rest_waves", r.VeteranWoundedRestWaves);
+            r.EdgeAvoidM = Num(values, "edge_avoid_m", r.EdgeAvoidM);
+            r.EdgeAvoidCost = Num(values, "edge_avoid_cost", r.EdgeAvoidCost);
+            r.SteerCatchUpPerS = Num(values, "steer_catch_up_per_s", r.SteerCatchUpPerS);
+            r.SteerLeashM = Num(values, "steer_leash_m", r.SteerLeashM);
             r.GroupThreatExponent = Num(values, "group_threat_exponent", r.GroupThreatExponent);
             r.SpreadRingShares = Nums(values, "spread_ring_shares", r.SpreadRingShares);
             r.VeteranXp = Nums(values, "veteran_xp", r.VeteranXp);

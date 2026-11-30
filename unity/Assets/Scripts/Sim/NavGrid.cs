@@ -396,6 +396,64 @@ namespace Treeline.Sim
             return result;
         }
 
+        readonly Dictionary<float[], float[]> avoidCache = new Dictionary<float[], float[]>();
+        int avoidVersion = -1;
+        float avoidM, avoidCost;
+
+        /// <summary>
+        /// Extra route cost per cell for these move costs (#90, Yaroslav: "everybody runs along the edge" kills the game
+        /// feel): a cell closer than <paramref name="withinM"/> to a field side or to a cell these costs block (closed edge
+        /// strips, rocks, ponds, hedgehogs for vehicles) costs up to <paramref name="maxCost"/> more, falling to 0 at
+        /// <paramref name="withinM"/>. Blocked cells stay blocked. Only for route finding; walking speed does not change.
+        /// </summary>
+        public float[] AvoidPenalty(float[] k, float withinM, float maxCost)
+        {
+            if (avoidVersion != Version || avoidM != withinM || avoidCost != maxCost)
+            { avoidCache.Clear(); avoidVersion = Version; avoidM = withinM; avoidCost = maxCost; }
+            if (avoidCache.TryGetValue(k, out var have)) return have;
+            int n = Count;
+            var d = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                if (float.IsPositiveInfinity(k[i])) { d[i] = 0.0; continue; }
+                float x = CenterX(i);
+                d[i] = Math.Min(x, Width - x);   // the field sides
+            }
+            // Spread the distance from every blocked cell and side (8 neighbours, 2 m and 2.83 m steps), only as far as
+            // withinM matters.
+            var queue = new SortedSet<(double, int)>();
+            for (int i = 0; i < n; i++) if (d[i] < withinM) queue.Add((d[i], i));
+            double diag = CellSize * Math.Sqrt(2.0);
+            while (queue.Count > 0)
+            {
+                var top = queue.Min;
+                queue.Remove(top);
+                int i = top.Item2;
+                if (top.Item1 > d[i]) continue;
+                int c0 = i % Cols, r0 = i / Cols;
+                for (int dr = -1; dr <= 1; dr++)
+                    for (int dc = -1; dc <= 1; dc++)
+                    {
+                        if (dr == 0 && dc == 0) continue;
+                        int c = c0 + dc, r = r0 + dr;
+                        if (c < 0 || r < 0 || c >= Cols || r >= Rows) continue;
+                        int j = r * Cols + c;
+                        double nd = d[i] + (dr != 0 && dc != 0 ? diag : CellSize);
+                        if (nd < d[j] && nd < withinM)
+                        {
+                            queue.Remove((d[j], j));
+                            d[j] = nd;
+                            queue.Add((nd, j));
+                        }
+                    }
+            }
+            var p = new float[n];
+            for (int i = 0; i < n; i++)
+                p[i] = float.IsPositiveInfinity(k[i]) || d[i] >= withinM ? 0f : maxCost * (float)(1.0 - d[i] / withinM);
+            avoidCache[k] = p;
+            return p;
+        }
+
         public int CellAt(float x, float y)
         {
             int c = Math.Min(Cols - 1, Math.Max(0, (int)Math.Floor(x / CellSize)));
