@@ -1,0 +1,48 @@
+name: Art review
+# Called by art-step.yml. Astra checks the candidates against the spec. Output: verdict ACCEPT or REWORK.
+on:
+  workflow_call:
+    inputs:
+      issue: { required: true, type: string }
+      attempt: { required: true, type: string }
+    outputs:
+      verdict:
+        value: ${{ jobs.review.outputs.verdict }}
+
+jobs:
+  review:
+    runs-on: [self-hosted, Windows]
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 40
+    permissions: { contents: read, issues: write }
+    defaults: { run: { shell: powershell } }
+    outputs:
+      verdict: ${{ steps.r.outputs.verdict }}
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 'art/issue-${{ inputs.issue }}', fetch-depth: 1, persist-credentials: false, clean: false, lfs: false }
+      - id: r
+        name: Astra reviews
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline, the FIRST control step. Be strict.",
+            "Read the spec ('Art step spec (Astra)') in $env:RUNNER_TEMP\issue.md. Open and look at the images in docs/design/visual/candidates/issue-$env:N/ (the compare sheet first, then the frames). Read REPORT-attempt-${{ inputs.attempt }}.md there.",
+            "Check every item of the spec's Checks and Keep and Forbidden lists against what you SEE, not what the report says.",
+            "First line of your answer: exactly 'VERDICT: ACCEPT' or 'VERDICT: REWORK'. Then a table: check, pass/fail, what you see. For REWORK: a numbered list of exact fixes for the next attempt.",
+            "ACCEPT only if all checks pass. ASD-STE100. You may write temporary files only under build/astra/."
+          )
+          $out = "$env:RUNNER_TEMP\review.md"
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox workspace-write --output-last-message $out -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { "verdict=ERROR" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 1 }
+          $text = Get-Content $out -Raw
+          $v = if ($text -match 'VERDICT:\s*ACCEPT') { 'ACCEPT' } else { 'REWORK' }
+          "verdict=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          $body = "## Art review, attempt ${{ inputs.attempt }} (Astra)`n`n" + $text
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\review-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\review-comment.md"
