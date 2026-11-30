@@ -58,6 +58,19 @@ namespace Treeline.Sim
         public float PaidCost;
         /// <summary>The index of the house this defender stands in (or runs to), or -1 (2026-11-27).</summary>
         public int House = -1;
+        /// <summary>Experience points (#88, unit-progression.md section 4): threat of what it killed times xp_per_threat,
+        /// plus xp_per_wave_held for every wave it lived through. Never spent.</summary>
+        public float Xp;
+        /// <summary>Attackers it killed (its drones and shells included; support calls give nothing).</summary>
+        public int Kills;
+        /// <summary>0 = a normal unit; 1..3 = veteran level (battle_rules veteran_xp thresholds). Units with
+        /// units.csv veteran FALSE stay at 0.</summary>
+        public int VeteranLevel;
+        /// <summary>The veteran level whose upgrade discount was used (one discount per level; unit-progression.md
+        /// section 4: after a step the next one is cheap again only after a new level).</summary>
+        public int DiscountLevelUsed;
+        /// <summary>Wounded and off the field: back before the wave after this one (a veteran at 0 hp, #88).</summary>
+        public int BackAfterWave;
     }
 
     /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.</summary>
@@ -121,6 +134,9 @@ namespace Treeline.Sim
         public int Wave;
         public string VictimId, KillerId;
         public float X, Y, KillerX, KillerY;
+        /// <summary>A veteran: wounded ("300"), back after a rest, not killed (#88; Yaroslav 2026-11-29).</summary>
+        public bool Wounded;
+        public int DefenderId;
     }
 
     /// <summary>How an attacker chose its route (rules/attackers.json, pathfinding).</summary>
@@ -204,6 +220,8 @@ namespace Treeline.Sim
         public int ShotsFired, ShotsHit;
         /// <summary>Drone operators: drones shot down by the enemy.</summary>
         public int DronesLost;
+        /// <summary>Defenders: veterans wounded at 0 hp (not in Killed; #88).</summary>
+        public int Wounded;
     }
 
     /// <summary>
@@ -577,10 +595,11 @@ namespace Treeline.Sim
         /// <summary>Add money to the defence (wave income, rewards).</summary>
         public void AddBudget(float amount) { if (amount > 0f) Budget += amount; }
 
-        /// <summary>After a held wave (#88): pay the earned kill rewards and battle_rules wave_income into the budget.
-        /// Returns the money paid. The game (<see cref="Run"/>) and the balance harness call this once per held wave.</summary>
+        /// <summary>After a held wave (#88): pay the earned kill rewards and battle_rules wave_income into the budget,
+        /// and give every defender on the field xp_per_wave_held experience. Returns the money paid. The game (<see cref="Run"/>) and the balance harness call this once per held wave.</summary>
         public float PayWave()
         {
+            foreach (var d in defenders) if (d.Alive) GiveXp(d, rules.XpPerWaveHeld);
             float paid = CollectRewards();
             if (rules.WaveIncome > 0f) { Budget += rules.WaveIncome; paid += rules.WaveIncome; }
             return paid;
@@ -601,7 +620,18 @@ namespace Treeline.Sim
         {
             if (d == null || !units.TryGet(toUnitId, out var to) || !to.IsDefence || to.IsSupportCall ||
                 !to.Requires.Equals(d.Def.Id, StringComparison.OrdinalIgnoreCase)) return float.PositiveInfinity;
-            return Math.Max(0f, CostOf(toUnitId) - d.Def.BuildCost);
+            float cost = Math.Max(0f, CostOf(toUnitId) - d.Def.BuildCost);
+            return cost * (1f - UpgradeDiscount(d));
+        }
+
+        /// <summary>Share taken off this defender's next upgrade by its veteran level (battle_rules
+        /// veteran_upgrade_discount), or 0 when it has no new level since its last discounted step.</summary>
+        public float UpgradeDiscount(Defender d)
+        {
+            if (d == null || d.VeteranLevel <= d.DiscountLevelUsed) return 0f;
+            var t = rules.VeteranUpgradeDiscount;
+            if (t == null || t.Length == 0) return 0f;
+            return Math.Max(0f, Math.Min(1f, t[Math.Min(d.VeteranLevel, t.Length) - 1]));
         }
 
         /// <summary>Upgrade a placed defender to the next step of its path, between waves only.</summary>
@@ -614,6 +644,7 @@ namespace Treeline.Sim
             if (float.IsPositiveInfinity(cost)) { why = "Not a next step of this unit's path"; return false; }
             if (cost > Budget) { why = "Not enough budget"; return false; }
             var to = units.Get(toUnitId);
+            if (UpgradeDiscount(d) > 0f) d.DiscountLevelUsed = d.VeteranLevel;
             Budget -= cost;
             bought.TryGetValue(toUnitId, out int n);
             bought[toUnitId] = n + 1;
@@ -623,6 +654,7 @@ namespace Treeline.Sim
             d.PaidCost += cost;
             d.ReloadLeft = 0f;
             d.DroneInFlight = false;
+            if (!to.CanBeVeteran) d.VeteranLevel = 0;
             StatsFor(to).Spawned++;
             why = "";
             return true;
@@ -657,6 +689,7 @@ namespace Treeline.Sim
                 d.DroneInFlight = false;
                 if (d.State == DefenderState.Running) Arrive(d);
             }
+            ReturnWounded();
             Phase = BattlePhase.Preparation;
             return true;
         }
@@ -1805,12 +1838,14 @@ namespace Treeline.Sim
             if (target.Hp <= 0f)
             {
                 target.Alive = false;
-                if (target is Defender)
+                if (target is Defender victim)
                     losses.Add(new Loss
                     {
                         Time = RoundTime, Wave = WaveNumber, VictimId = target.Def.Id, KillerId = shooter.Def.Id,
                         X = target.X, Y = target.Y, KillerX = shooter.X, KillerY = shooter.Y,
+                        Wounded = victim.VeteranLevel > 0, DefenderId = victim.Id,
                     });
+                else if (target is Attacker a) CreditKill(shooter, a);
             }
         }
 
@@ -2134,6 +2169,60 @@ namespace Treeline.Sim
             return dx * dx + dy * dy < 0.0001f;
         }
 
+        // ---- experience and veterans (#88, unit-progression.md sections 4 and 10) -------------------------------
+        // A kill gives the defender that made it (an operator for its drone, a mortar for its shell) threat_value x
+        // xp_per_threat points; a support call gives nothing. Every held wave gives each defender on the field
+        // xp_per_wave_held. Passing a veteran_xp threshold makes it a veteran (levels 1..3). Experience does not change
+        // unit numbers (decided: a discount only): a new level takes veteran_upgrade_discount off the next upgrade, and
+        // a veteran at 0 hp is wounded instead of killed.
+
+        readonly List<Defender> wounded = new List<Defender>();
+        readonly List<Defender> fallen = new List<Defender>();
+        /// <summary>Veterans wounded and resting off the field now.</summary>
+        public IReadOnlyList<Defender> Wounded => wounded;
+        /// <summary>Defenders killed in this battle (normal units at 0 hp), with their experience and kills.</summary>
+        public IReadOnlyList<Defender> Fallen => fallen;
+
+        void CreditKill(Unit shooter, Attacker a)
+        {
+            var d = shooter as Defender ?? (shooter as Drone)?.Owner;
+            if (d == null || d.Def.IsSupportCall) return;
+            d.Kills++;
+            GiveXp(d, a.Def.ThreatValue * rules.XpPerThreat);
+        }
+
+        /// <summary>Add experience to a defender and raise its veteran level when it passes a threshold.</summary>
+        public void GiveXp(Defender d, float xp)
+        {
+            if (d == null || !(xp > 0f)) return;
+            d.Xp += xp;
+            if (!d.Def.CanBeVeteran) return;
+            var t = rules.VeteranXp;
+            int level = 0;
+            if (t != null) while (level < t.Length && d.Xp >= t[level]) level++;
+            if (level > d.VeteranLevel) d.VeteranLevel = level;
+        }
+
+        void ReturnWounded()
+        {
+            for (int i = wounded.Count - 1; i >= 0; i--)
+            {
+                var d = wounded[i];
+                if (WaveNumber < d.BackAfterWave) continue;
+                wounded.RemoveAt(i);
+                d.Alive = true;
+                d.Hp = d.Def.Hp;
+                d.House = -1;
+                d.Target = null;
+                d.ReloadLeft = 0f;
+                d.DroneInFlight = false;
+                d.State = DefenderState.Standing;
+                d.X = d.TargetX;
+                d.Y = d.TargetY;
+                defenders.Add(d);
+            }
+        }
+
         // ---- deaths ---------------------------------------------------------------------------------------------
 
         void Cleanup()
@@ -2151,7 +2240,23 @@ namespace Treeline.Sim
                     again = true;
                 }
             }
-            foreach (var d in defenders) if (!d.Alive) StatsFor(d.Def).Killed++;
+            foreach (var d in defenders)
+            {
+                if (d.Alive) continue;
+                if (d.VeteranLevel > 0)
+                {
+                    // A veteran is wounded, not killed (Yaroslav 2026-11-29): off the field for veteran_wounded_rest_waves
+                    // held waves, then back on its spot with full hp, its experience kept.
+                    StatsFor(d.Def).Wounded++;
+                    d.BackAfterWave = WaveNumber + Math.Max(0, (int)rules.VeteranWoundedRestWaves);
+                    wounded.Add(d);
+                }
+                else
+                {
+                    StatsFor(d.Def).Killed++;
+                    fallen.Add(d);
+                }
+            }
             foreach (var e in defenders) if (!e.Alive) LeaveHouse(e);
             defenders.RemoveAll(e => !e.Alive);
             attackers.RemoveAll(e => !e.Alive);
