@@ -37,6 +37,7 @@ namespace Treeline.Sim
         internal List<int> Path;      // cells to walk
         internal int PathIndex;       // the cell the unit has reached
         internal float SegmentDone;   // 0..1 along the current step
+        internal List<int> EwRolled;  // EW stations whose zone this drone has already entered (one roll each)
     }
 
     /// <summary>A defender on the field. While Running it is on its way in from the bottom edge and cannot fire.</summary>
@@ -120,6 +121,16 @@ namespace Treeline.Sim
     }
 
     /// <summary>How an attacker chose its route (rules/attackers.json, pathfinding).</summary>
+    /// <summary>A radio drone that lost its link in an EW zone and fell (#84). For Render: spark and fall.</summary>
+    public struct JamEvent
+    {
+        public float Time;
+        public int DroneId, StationId;
+        /// <summary>True for an enemy aircraft (Attacker), false for one of our drones.</summary>
+        public bool Enemy;
+        public float X, Y;
+    }
+
     public enum RouteMode
     {
         /// <summary>No known threat: the quickest way.</summary>
@@ -660,6 +671,7 @@ namespace Treeline.Sim
 
             FireDefenders(dt);
             LaunchDrones(dt);
+            JamDrones();
             FlyDrones(dt);
             FireAttackers(dt);
             FlyProjectiles(dt);
@@ -703,6 +715,52 @@ namespace Treeline.Sim
                 }
             }
             return u.PathIndex >= u.Path.Count - 1;
+        }
+
+        // ---- electronic warfare (#84) ---------------------------------------------------------------------------
+        // Every standing EW station (behaviour ew_jammer) jams radio links within its ew_radius_m. A radio drone of
+        // either side (link radio; our own too) that enters the zone loses its link with chance ew_link_loss_chance and
+        // falls. One roll per drone and station, so two overlapping stations give two rolls. Fibre-optic drones and
+        // drones with no link are not affected.
+
+        readonly List<JamEvent> jams = new List<JamEvent>();
+        /// <summary>Drones that fell in an EW zone in this battle, oldest first.</summary>
+        public IReadOnlyList<JamEvent> Jams => jams;
+
+        void JamDrones()
+        {
+            foreach (var st in defenders)
+            {
+                if (!st.Alive || st.State != DefenderState.Standing || !st.Def.IsJammer) continue;
+                float r2 = st.Def.EwRadiusM * st.Def.EwRadiusM;
+                foreach (var dr in drones)
+                {
+                    if (!dr.Alive || !dr.Def.RadioLink || !EntersZone(dr, st, r2)) continue;
+                    if (rng.NextDouble() >= rules.EwLinkLossChance) continue;
+                    StatsFor(dr.Def).DronesLost++;
+                    EndDroneFlight(dr);
+                    jams.Add(new JamEvent { Time = RoundTime, DroneId = dr.Id, StationId = st.Id, X = dr.X, Y = dr.Y });
+                }
+                foreach (var a in attackers)
+                {
+                    if (!a.Alive || !a.InAir || !a.Def.RadioLink || !EntersZone(a, st, r2)) continue;
+                    if (rng.NextDouble() >= rules.EwLinkLossChance) continue;
+                    a.Hp = 0f;
+                    a.Alive = false;   // falls: counts as killed (Cleanup)
+                    jams.Add(new JamEvent { Time = RoundTime, DroneId = a.Id, StationId = st.Id, Enemy = true, X = a.X, Y = a.Y });
+                }
+            }
+        }
+
+        // True the first time the unit is inside this station's zone.
+        static bool EntersZone(Unit u, Defender station, float r2)
+        {
+            float dx = u.X - station.X, dy = u.Y - station.Y;
+            if (dx * dx + dy * dy > r2) return false;
+            if (u.EwRolled == null) u.EwRolled = new List<int>(2);
+            else if (u.EwRolled.Contains(station.Id)) return false;
+            u.EwRolled.Add(station.Id);
+            return true;
         }
 
         void MoveDefenders(float dt)

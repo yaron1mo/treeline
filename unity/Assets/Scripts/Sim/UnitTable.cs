@@ -66,8 +66,20 @@ namespace Treeline.Sim
         /// <summary>Attackers: what killing one is worth for the kill reward; empty = threat_value. An enemy FPV is a
         /// round, worth nothing by itself; its spotter (recon UAV) is what is worth shooting down (Yaroslav, 2026-11-16).</summary>
         public float RewardValue;
+        /// <summary>The unit row this one is an upgrade of (defenders: rifle_squad -> marksman -> sniper or machine_gun).
+        /// For attackers the old meaning stays: the unit it comes with (fpv needs a recon_uav).</summary>
+        public string Requires = "";
+        /// <summary>How a drone is steered: "radio" (EW can make it lose the link) or "fibre" (EW does not stop it).
+        /// Empty = no drone link (#84).</summary>
+        public string Link = "";
+        /// <summary>EW station (behaviour ew_jammer): radius of the zone where radio drones lose their link.</summary>
+        public float EwRadiusM;
+        /// <summary>False for units that never become veterans (UGV; units.csv veteran FALSE). Empty = true.</summary>
+        public bool CanBeVeteran = true;
 
         public bool IsDefence => Side == "defence";
+        public bool IsJammer => Behaviour == "ew_jammer" && EwRadiusM > 0f;
+        public bool RadioLink => Link == "radio";
     }
 
     public sealed class UnitTable
@@ -76,6 +88,14 @@ namespace Treeline.Sim
         public readonly List<UnitDef> All = new List<UnitDef>();
 
         public bool TryGet(string id, out UnitDef u) => byId.TryGetValue(id, out u);
+
+        /// <summary>Defender rows that are a next step of this one (their requires names it): the upgrade paths.</summary>
+        public List<UnitDef> UpgradesOf(string id)
+        {
+            var list = new List<UnitDef>();
+            foreach (var u in All) if (u.IsDefence && u.Requires.Equals(id, StringComparison.OrdinalIgnoreCase)) list.Add(u);
+            return list;
+        }
 
         public UnitDef Get(string id)
         {
@@ -146,6 +166,10 @@ namespace Treeline.Sim
                     HitRadiusM = Num(col, r, "hit_radius_m"),
                     MinRangeM = Num(col, r, "min_range_m"),
                     SpreadM = Num(col, r, "spread_m"),
+                    Requires = Cell(col, r, "requires"),
+                    Link = Cell(col, r, "link").ToLowerInvariant(),
+                    EwRadiusM = Num(col, r, "ew_radius_m"),
+                    CanBeVeteran = !Cell(col, r, "veteran").Equals("FALSE", StringComparison.OrdinalIgnoreCase),
                 };
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");

@@ -60,6 +60,9 @@ namespace Treeline.Sim
         public float FriendlyBlockM = 1.5f;
         /// <summary>A dug trench: radius of the firing position, metres (Yaroslav 2026-11-17).</summary>
         public float TrenchRadiusM = 3f;
+        /// <summary>A radio drone entering an EW station's zone loses its link and falls with this chance (one roll per
+        /// drone and station; #84, unit-roster.md section 4).</summary>
+        public float EwLinkLossChance = 0.8f;
 
         public static BattleRules Parse(string csv)
         {
@@ -98,6 +101,7 @@ namespace Treeline.Sim
             r.ColumnJitterM = Num(values, "column_jitter_m", r.ColumnJitterM);
             r.FriendlyBlockM = Num(values, "friendly_block_m", r.FriendlyBlockM);
             r.TrenchRadiusM = Num(values, "trench_radius_m", r.TrenchRadiusM);
+            r.EwLinkLossChance = Num(values, "ew_link_loss_chance", r.EwLinkLossChance);
             if (values.TryGetValue("spread_ring_shares", out var rings) && rings.Length > 0)
             {
                 var parts = rings.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
