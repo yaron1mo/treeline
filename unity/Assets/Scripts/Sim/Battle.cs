@@ -60,6 +60,9 @@ namespace Treeline.Sim
         public int House = -1;
     }
 
+    /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.</summary>
+    public struct BuiltObject { public string ObstacleId; public float X, Y, RadiusM; }
+
     /// <summary>A trench the player dug: a firing position, cover for whoever stands in it (both sides).</summary>
     public struct DugTrench { public float X, Y, RadiusM; }
 
@@ -422,6 +425,40 @@ namespace Treeline.Sim
             vision.PlaceObject(t, x, y, r);
             trenches.Add(new DugTrench { X = x, Y = y, RadiusM = r });
             Budget -= cost;
+            why = "";
+            return true;
+        }
+
+        readonly List<BuiltObject> built = new List<BuiltObject>();
+        /// <summary>Wire and hedgehogs the player built, oldest first (trenches are in <see cref="Trenches"/>).</summary>
+        public IReadOnlyList<BuiltObject> Built => built;
+
+        /// <summary>The price of an engineering object (obstacles.csv build_cost), or infinity when it cannot be built.</summary>
+        public float BuildCostOf(string obstacleId) =>
+            vision != null && vision.Table.TryGet(obstacleId, out var o) && o.Buildable ? o.BuildCost : float.PositiveInfinity;
+
+        /// <summary>
+        /// Build an engineering object here (#84): every buildable row of obstacles.csv. A trench is dug as in
+        /// <see cref="TryDig"/>. Wire and hedgehogs put their move costs on a patch of build_radius_m: wire slows
+        /// infantry a lot and vehicles a little; hedgehogs stop vehicles and infantry walk through slowly. A build that
+        /// would leave a unit class no way across the field is refused. Stays for the whole run.
+        /// </summary>
+        public bool TryBuild(string obstacleId, float x, float y, out string why)
+        {
+            if (vision == null || !vision.Table.TryGet(obstacleId, out var o) || !o.Buildable) { why = "Cannot build that"; return false; }
+            if (obstacleId.Equals("trench", StringComparison.OrdinalIgnoreCase)) return TryDig(x, y, out why);
+            if (o.BuildCost > Budget) { why = "Not enough budget"; return false; }
+            if (x < 0f || y < 0f || x > grid.Width || y > grid.Height) { why = "Outside the field"; return false; }
+            if (y < PlacementMinY) { why = "Too close to the enemy: build in the lower part of the field"; return false; }
+            int cell = grid.CellAt(x, y);
+            if (float.IsPositiveInfinity(grid.Cost(UnitClass.Infantry)[cell])) { why = "Cannot build there"; return false; }
+            float r = o.BuildRadiusM > 0f ? o.BuildRadiusM : NavGrid.CellSize / 2f;
+            if (!grid.KeepsAWay(UnitClass.Vehicle, o, x, y, r) || !grid.KeepsAWay(UnitClass.Infantry, o, x, y, r))
+            { why = "That would close the last way across"; return false; }
+            vision.PlaceObject(o, x, y, r);
+            grid.PlaceObject(o, x, y, r);
+            built.Add(new BuiltObject { ObstacleId = o.Id, X = x, Y = y, RadiusM = r });
+            Budget -= o.BuildCost;
             why = "";
             return true;
         }

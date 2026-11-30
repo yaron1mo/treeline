@@ -24,6 +24,8 @@ namespace Treeline.Sim
         /// <summary>True if the player may place it; BuildCost is in budget points.</summary>
         public bool Buildable;
         public float BuildCost;
+        /// <summary>Player-built objects (wire, hedgehog): radius of the patch one build puts down, metres.</summary>
+        public float BuildRadiusM;
 
         public float? MoveCost(UnitClass c) => c == UnitClass.Infantry ? MoveCostInfantry : MoveCostVehicle;
 
@@ -102,6 +104,7 @@ namespace Treeline.Sim
                     MoveCostVehicle = rd.OptNum(r, "move_cost_vehicle"),
                     Buildable = rd.Cell(r, "buildable").Equals("TRUE", StringComparison.OrdinalIgnoreCase),
                     BuildCost = rd.Num(r, "build_cost", 0f),
+                    BuildRadiusM = rd.Num(r, "build_radius_m", 0f),
                 };
 
                 string sight = rd.Cell(r, "sight").ToLowerInvariant();

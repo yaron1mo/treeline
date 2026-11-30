@@ -16,7 +16,7 @@ namespace Treeline.Sim
         /// <summary>Length of one simulation step, seconds.</summary>
         public const float Dt = 1f / 30f;
 
-        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig }
+        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build }
 
         public struct Act
         {
@@ -85,6 +85,15 @@ namespace Treeline.Sim
             return ok;
         }
 
+        /// <summary>Build wire or hedgehogs (any buildable obstacle row; #84). UnitId holds the obstacle id.</summary>
+        public bool Build(string obstacleId, float x, float y, out string why)
+        {
+            if (Over) { why = "The run is over"; return false; }
+            bool ok = Battle.TryBuild(obstacleId, x, y, out why);
+            if (ok) Record(new Act { Kind = ActKind.Build, UnitId = obstacleId, X = x, Y = y });
+            return ok;
+        }
+
         public bool Sell(int defenderId, out float refund)
         {
             refund = 0f;
@@ -127,6 +136,7 @@ namespace Treeline.Sim
                 case ActKind.Move: Battle.TryMove(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.Sell: Battle.TrySell(a.DefenderId, rules.SellRefund, out _); break;
                 case ActKind.Dig: Battle.TryDig(a.X, a.Y, out _); break;
+                case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, out _); break;
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.StartWave:
                     plan.Queue(Battle, Battle.WaveNumber + 1);

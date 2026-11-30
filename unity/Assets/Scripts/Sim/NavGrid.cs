@@ -232,6 +232,41 @@ namespace Treeline.Sim
             Version++;
         }
 
+        /// <summary>
+        /// Would units of this class still have a way from the enemy edge (top row) to the rear edge after this object
+        /// is put here? Used before the player builds (#84: hedgehogs must not close every vehicle route). True when
+        /// there was no way before either (the map decides that, not the player).
+        /// </summary>
+        public bool KeepsAWay(UnitClass c, Obstacle o, float x, float y, float radius)
+        {
+            float add = o.MoveCost(c) ?? 0f;
+            if (!float.IsPositiveInfinity(add)) return true;
+            var now = cost[(int)c];
+            if (!CrossesField(now)) return true;
+            var test = (float[])now.Clone();
+            int centre = CellAt(x, y);
+            // Vehicles keep one cell clear of anything impassable (Clearance), so a blocked cell grows by one for them.
+            int grow = c == UnitClass.Vehicle ? 1 : 0;
+            float r = radius + grow * CellSize;
+            int reach = (int)Math.Ceiling(r / CellSize);
+            int c0 = centre % Cols, r0 = centre / Cols;
+            test[centre] = float.PositiveInfinity;
+            for (int rr = Math.Max(0, r0 - reach); rr <= Math.Min(Rows - 1, r0 + reach); rr++)
+                for (int cc = Math.Max(0, c0 - reach); cc <= Math.Min(Cols - 1, c0 + reach); cc++)
+                {
+                    float dx = (cc + 0.5f) * CellSize - x, dy = (rr + 0.5f) * CellSize - y;
+                    if (dx * dx + dy * dy <= r * r) test[rr * Cols + cc] = float.PositiveInfinity;
+                }
+            return CrossesField(test);
+        }
+
+        bool CrossesField(float[] k)
+        {
+            var flow = new FlowField(this, k);
+            for (int c = 0; c < Cols; c++) if (flow.Reachable(c)) return true;
+            return false;
+        }
+
         bool[] edge;
 
         /// <summary>Width of the closed strips along the left and right edges (battle_rules edge_margin_m).</summary>
