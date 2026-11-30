@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-30 ? [codex] art ? Reduce the mortar GIF size for review.
+
 - 2026-11-30 ? [codex] tools/art ? Add a capture setup and a mortar GIF for debris review. The capture tool is shared with Claude.
 
 - 2026-11-30 ? [codex] render/data ? Add packaged copies of the debris rules for player builds. This changes the data area owned by Claude.
