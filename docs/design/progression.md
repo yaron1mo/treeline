@@ -50,12 +50,14 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 
 - **Final defence roster** (Yaroslav, 2026-11-29; board "Treeline unit trees"). Based on the real war (drones cause most losses), simplified:
   - Infantry (Assault): rifleman → marksman → sniper OR machine gunner.
-  - Anti-tank (Assault): grenadier (RPG, short range) → ATGM team (long range).
+  - Grenadier class (Assault; Yaroslav, 2026-11-30): base = soldier with an RPG (reliable vs ground; vs air only helicopters, low accuracy). Upgrade paths: **Igla** (MANPADS) OR **Stugna** (ATGM). This line holds the early waves until FPV unlocks; either upgrade counts for the FPV unlock. Real basis: a Stugna missile costs about USD 20,000, an FPV a few hundred dollars. So in the game the specialist is the expensive, reliable choice: about 20–30% more damage in its own field than FPV (Stugna kills a tank in about 1–2 hits, FPV in 2–3); not affected by EW or weather. FPV is cheap and universal (ground and air) but weaker per hit; radio FPV is stopped by EW; drones do not fly in fog or rain (weather comes later). Later idea: enemy tanks with anti-drone cages take less FPV damage.
   - UGV (Assault, late level): cheap, never a veteran; 2 types: machine-gun UGV, grenade-launcher UGV.
-  - Air defence: Igla (MANPADS) unit; FPV and EW also act against air. No anti-aircraft guns, no searchlights.
+  - Air defence: Igla (grenadier upgrade); FPV and EW also act against air. No anti-aircraft guns, no searchlights.
   - Drones ("Birds" branch): bomber. FPV unlocks (early) when the bomber and the anti-tank line are upgraded; then improved FPV → fibre-optic FPV. No interceptor drone.
   - Recon drone and EW: utilities. The recon drone has no branch; only its stats improve (sight radius and more).
-  - Mortar: support unit. Shell types: high explosive (area, slows), smoke (blinds), mines (on the route).
+  - Mortar (support; kept 2026-11-30): base = high explosive (area damage and slow). Upgrades: smoke (attackers in the cloud cannot fire; needs the rule that enemies fire at our units) and mines (a visible marker on the route until an attacker crosses it).
+  - Balance goal (Yaroslav): at least 3–4 strong strategies (slot sets), not one. Example known now: mortar smoke + FPV.
+  - Weather and time of day (later; now day only): winter, night, fog, rain; maybe dynamic weather inside a level. Also make the waves go faster (20 waves must not feel long).
   - Artillery: a support call. First the player aims it; an upgrade adds an automatic call through the recon drone; manual aiming stays.
   - Fortifications (no engineer units): trench, barbed wire, anti-tank hedgehogs. Levels can start with ready trenches ("position partly prepared"), like Plants vs. Zombies.
   - Slots: one shared set, like Plants vs. Zombies: any unit, utility or support. 6 at start; a test finds the smallest number that works. This replaces the separate utilities slots of 2026-11-28.
