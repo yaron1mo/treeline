@@ -12,5 +12,7 @@ Do not change these files. Do not make a new character from text. A new step mak
 | `recruit/ready-south/south-walk-*.png` (round 4) | Ready pose in the straight (south) view: stock at the right shoulder, both hands on the rifle, the rifle forward and a little down. Walk in this pose | Left arm is a thin stick. Rifle metal is too dark at 1x. 34 colours (11 not in the A-clean palette) |
 | `palette-a-clean.png` | The shared palette (31 colours) | - |
 
-Not approved (do not use as start files): round 5 (`ready2/`), all shoot frames, the round 4 south-west view
+Diagonal (Yaroslav, 2026-11-30): the ready-pose diagonal starts from `recruit/a-clean/diagonal-walk-01.png`.
+
+Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/`), all shoot frames, the round 4 south-west view
 (it faces west, not front-left).
