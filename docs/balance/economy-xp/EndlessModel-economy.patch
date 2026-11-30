@@ -1,0 +1,111 @@
+--- a/tools/balance/EndlessModel.cs
++++ b/tools/balance/EndlessModel.cs
+@@ -39,6 +39,10 @@
+         public int HowitzerCooldownWaves = 1;
+         public float RegenNoEnemyRadiusM = 60f;
+         public float LineHealth = -1f;   // -1 = battle_rules.csv line_health
++        public bool Economy;             // #88: start_budget, PayWave, WaveShop between waves
++        public float EconomyWaveIncome = -1f;   // #88: -1 = battle_rules.csv wave_income
++        public string Paths = "";        // #88: preferred next steps, "|"-joined
++        public bool UpgradeFirst;
+     }
+ 
+     sealed class MetaNode
+@@ -71,6 +75,7 @@
+         public int DefendersLeft;
+         public int HowitzerKills;
+         public string Error = "";
++        public float Earned; public int Bought, Upgraded, Veterans, Wounded, Fallen; public string Final = "";
+         public Dictionary<string, UnitStats> Stats;
+     }
+ 
+@@ -104,6 +109,7 @@
+         rules = BattleRules.Parse(File.ReadAllText(Path.Combine(data, "battle_rules.csv")));
+         plan = WavePlan.Parse(File.ReadAllText(Path.Combine(root, wavesFile)));
+         mr = LoadRules(Path.Combine(root, rulesFile));
++        if (mr.Economy && mr.EconomyWaveIncome >= 0f) rules.WaveIncome = mr.EconomyWaveIncome;
+         nodeById = new Dictionary<string, MetaNode>(StringComparer.OrdinalIgnoreCase);
+         foreach (var n in LoadNodes(Path.Combine(root, nodesFile))) nodeById[n.Id] = n;
+ 
+@@ -125,15 +131,15 @@
+             catch (Exception ex) { results[i] = new RunResult { Spec = specs[i], Error = ex.GetType().Name + ": " + ex.Message }; }
+         });
+ 
+-        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_kills,error\n");
++        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_kills,error,earned,bought,upgraded,veterans,wounded,fallen,final\n");
+         var units = new StringBuilder("run_id,unit,spawned,killed,crossed,line_damage,damage_dealt,damage_taken,shots_fired,shots_hit\n");
+         foreach (var r in results)
+         {
+             var s = r.Spec;
+-            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14}\n",
++            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14},{15:0},{16},{17},{18},{19},{20},{21}\n",
+                 s.RunId, s.Phase, s.Strategy, s.Seed, string.Join("|", s.Squad), string.Join(">", s.NodeOrder), s.Fort,
+                 r.LastWave, r.PointsLeft, r.NodesBought, r.CostSpent, r.LineDamage, r.DefendersLeft, r.HowitzerKills,
+-                r.Error.Replace(',', ';')));
++                r.Error.Replace(',', ';'), r.Earned, r.Bought, r.Upgraded, r.Veterans, r.Wounded, r.Fallen, r.Final.Trim()));
+             if (r.Stats != null)
+                 foreach (var kv in r.Stats)
+                     units.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5:0.#},{6:0.#},{7:0.#},{8},{9}\n",
+@@ -168,6 +174,10 @@
+                 case "howitzer_cooldown_waves": m.HowitzerCooldownWaves = int.Parse(v, CultureInfo.InvariantCulture); break;
+                 case "regen_no_enemy_radius_m": m.RegenNoEnemyRadiusM = float.Parse(v, CultureInfo.InvariantCulture); break;
+                 case "line_health": m.LineHealth = float.Parse(v, CultureInfo.InvariantCulture); break;
++                case "economy": m.Economy = v == "1"; break;
++                case "economy_wave_income": m.EconomyWaveIncome = float.Parse(v, CultureInfo.InvariantCulture); break;
++                case "paths": m.Paths = v; break;
++                case "upgrade_first": m.UpgradeFirst = v == "1"; break;
+             }
+         }
+         return m;
+@@ -251,7 +261,7 @@
+         float squadCost = 0f;
+         foreach (var id in spec.Squad) squadCost += units.Get(id).BuildCost;
+         float trenchCost = vision.Table.TryGet("trench", out var tr) && tr.Buildable ? tr.BuildCost : 0f;
+-        float budget = squadCost + spec.Fort * trenchCost;
++        float budget = mr.Economy ? rules.StartBudget + spec.Fort * trenchCost : squadCost + spec.Fort * trenchCost;
+         var b = new Battle(grid, units, budget, vision, armour, mr.LineHealth, spec.Seed, rules);
+         b.PlacementMinY = rules.PlacementZoneStart * field.Height;
+         var rng = new Random(unchecked(spec.Seed * 100003 + spec.RunId));
+@@ -266,6 +276,14 @@
+                 Routes.Near(lanes[rng.Next(lanes.Count)], rng, field.Width, field.Height * 0.55f, field.Height * 0.9f, out float x, out float y);
+                 if (b.TryDig(x, y, out _)) break;
+             }
++        WaveShop shop = null;
++        if (mr.Economy)
++        {
++            shop = new WaveShop(units, spec.Squad, id => Place(b, units, vision, id, rng)) { Slots = slots, ReconSlots = reconSlots, UpgradeFirst = mr.UpgradeFirst };
++            foreach (var p in mr.Paths.Split('|')) if (p.Trim().Length > 0) shop.Paths.Add(p.Trim());
++            shop.Spend(b);
++        }
++        else
+         foreach (var id in spec.Squad)
+         {
+             if (placed >= slots) break;
+@@ -323,12 +341,13 @@
+             }
+             if (b.Outcome == BattleOutcome.Lost) break;
+             lastWave = w;
++            if (mr.Economy) res.Earned += b.PayWave();
+             points += mr.PointsPerWave;
+             if (w % mr.UpgradeIntervalWaves == 0)
+             {
+                 points = BuyNodes(b, units, spec.NodeOrder, points, owned, ref slots, ref reconSlots, ref regen);
+                 // Reserve units join when a slot node was bought (skip reserve units the slot rules exclude).
+-                for (int i = placed; i < spec.Squad.Count && placed < slots; i++)
++                if (!mr.Economy) for (int i = placed; i < spec.Squad.Count && placed < slots; i++)
+                 {
+                     var id = spec.Squad[i];
+                     if (id == "recon_drone" && reconPlaced >= reconSlots) continue;
+@@ -338,7 +357,12 @@
+                 }
+             }
+             if (!b.BackToPreparation()) break;
++            if (shop != null) { shop.Slots = slots; shop.ReconSlots = reconSlots; shop.Spend(b); }
+         }
++        if (shop != null) { res.Bought = shop.Bought; res.Upgraded = shop.Upgraded; }
++        foreach (var d in b.Defenders) { if (d.VeteranLevel > 0) res.Veterans++; res.Final += d.Def.Id + ":" + d.VeteranLevel + " "; }
++        res.Wounded = 0; foreach (var kv in b.Stats) res.Wounded += kv.Value.Wounded;
++        res.Fallen = b.Fallen.Count;
+ 
+         res.LastWave = lastWave;
+         res.PointsLeft = points;
