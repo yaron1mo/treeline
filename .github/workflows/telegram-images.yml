@@ -4,9 +4,10 @@ name: Telegram images
 # Map previews go as photos. At most 10 images per push. By hand: resend files of a branch that match a pattern.
 on:
   push:
+    # Art (docs/design/visual/**) is NOT sent on push (Yaroslav, 2026-11-30): it goes only after the Astra gate
+    # and the Claude review, by hand (workflow_dispatch). The push trigger uses the file of the pushed branch.
     branches: ['codex/**', 'mistral/**', 'design/**']
     paths:
-      - 'docs/design/visual/**'
       - 'docs/maps/**'
   workflow_dispatch:
     inputs:
