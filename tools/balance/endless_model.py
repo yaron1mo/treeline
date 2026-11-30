@@ -17,16 +17,19 @@ What it does:
    (keep the best evo_keep_share, mix and mutate), then ablation pairs for every base node.
 4. Writes every run to CSV and the imbalance metrics + report to docs/balance/endless-model/.
 
-Rules of the model (issue #83): 1 map; endless waves, result = last wave held; base points per wave held;
-base nodes bought every 5 waves from unity/Assets/Data/meta_nodes.csv through the Sim's MetaTree (#85;
-cost = tier, costs are the balance parameters under test; unlock nodes gate units, stat nodes change the
-live unit table); the howitzer support call from wave 1 (not a node; Battle.TryCallSupport); engineering
-structures (trench, wire, hedgehogs) via Battle.TryBuild; defence units read from units.csv, so new units
+Rules of the model (issue #83, Yaroslav 2026-11-30): 1 map; endless waves with the slow ramp (endless_rules.csv
+unlock=, target_scale 1.0), result = last wave held; base points per wave held; base nodes bought every 5 waves
+from unity/Assets/Data/meta_nodes.csv through the Sim's MetaTree (#85; cost = tier, costs are the balance
+parameters under test; unlock nodes gate units, stat nodes change the live unit table); start from zero (4 slots,
+base units only); the #88 battle economy (start_budget, PayWave, WaveShop buys and upgrades between waves,
+veterans); the howitzer support call from wave 1 (not a node; Battle.TryCallSupport); engineering structures
+(trench, wire, hedgehogs) via Battle.TryBuild in every strategy; defence units read from units.csv, so new units
 join without a code change. Model parameters live in tools/balance/endless_rules.csv. No unit value is changed.
 """
 
 import argparse
 import csv
+import json
 import math
 import os
 import random
@@ -84,7 +87,8 @@ def load_nodes(path):
 def endless_targets(cfg):
     """Target defence cost per wave: waves 1-20 keep the target_curve.csv ratio rule (money before the wave
     over wave cost, money = start_budget + wave_income + kill_reward_share x rewards of earlier waves);
-    waves past 20 grow by target_growth_past_20."""
+    waves past 20 grow by target_growth_past_20. The income is the one the model pays (economy_wave_income,
+    -1 = battle_rules.csv), so the curve stays the design curve."""
     units = {r["id"]: r for r in read_csv(os.path.join(DATA, "units.csv"))}
     rules = {}
     for r in read_csv(os.path.join(DATA, "battle_rules.csv")):
@@ -92,6 +96,9 @@ def endless_targets(cfg):
             rules[r["key"]] = float(r["value"])
         except ValueError:
             pass
+    income = float(cfg.get("economy_wave_income", -1))
+    if income < 0:
+        income = rules["wave_income"]
     rewards = {}
     for r in read_csv(os.path.join(DATA, "waves.csv")):
         w = int(r["wave"])
@@ -113,7 +120,7 @@ def endless_targets(cfg):
         if ratio is None:
             sys.exit(f"target_curve.csv has no ratio for wave {w}")
         targets[w] = money / ratio
-        money += rules["wave_income"] + rules["kill_reward_share"] * rewards.get(w, 0.0)
+        money += income + rules["kill_reward_share"] * rewards.get(w, 0.0)
     for w in range(21, n + 1):
         targets[w] = targets[20] * growth ** (w - 20)
     if scale != 1.0:
@@ -121,9 +128,24 @@ def endless_targets(cfg):
     return targets
 
 
+def wave_args(cfg):
+    """The make_waves.py arguments that define the endless wave set (slow ramp), for the stamp file."""
+    keys = ["max_waves", "wave_seed", "target_scale", "target_growth_past_20",
+            "unlock", "exclude", "min_types_from", "caps"]
+    return {k: cfg.get(k, "") for k in keys}
+
+
 def ensure_waves(cfg, force=False):
+    stamp = os.path.join(BUILD, "endless_waves.args.json")
+    args = wave_args(cfg)
     if os.path.exists(WAVES_CSV) and not force:
-        return
+        try:
+            with open(stamp, encoding="utf-8") as fh:
+                if json.load(fh) == args:
+                    return
+        except (OSError, ValueError):
+            pass
+    os.makedirs(BUILD, exist_ok=True)
     targets = endless_targets(cfg)
     tl = ",".join(str(round(targets[w])) for w in sorted(targets))
     n = int(cfg["max_waves"])
@@ -131,12 +153,22 @@ def ensure_waves(cfg, force=False):
     cmd = [sys.executable, os.path.join(TOOLS, "make_waves.py"),
            os.path.join(DATA, "units.csv"), WAVES_CSV,
            f"waves={n}", f"seed={seed}", f"targets={tl}"]
-    print("making endless waves:", " ".join(cmd[:2]) + f" waves={n} seed={seed}", flush=True)
+    if str(cfg.get("unlock", "")).strip():
+        cmd.append("unlock=" + str(cfg["unlock"]))
+    if "exclude" in cfg:
+        cmd.append("exclude=" + str(cfg["exclude"]))
+    if str(cfg.get("min_types_from", "")).strip():
+        cmd.append(f"min_types_from={cfg['min_types_from']}")
+    if str(cfg.get("caps", "")).strip():
+        cmd.append("caps=" + str(cfg["caps"]))
+    print("making endless waves:", " ".join(cmd[:2]) + f" waves={n} seed={seed} unlock={cfg.get('unlock', '')}", flush=True)
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
         sys.exit("make_waves.py failed:\n" + r.stdout + r.stderr)
     for line in r.stdout.strip().splitlines():
         print("  " + line, flush=True)
+    with open(stamp, "w", encoding="utf-8") as fh:
+        json.dump(args, fh)
 
 
 def build_harness(force=False):
@@ -144,7 +176,8 @@ def build_harness(force=False):
     Returns the command prefix that runs the harness."""
     sim = os.path.join(ROOT, "unity", "Assets", "Scripts", "Sim")
     srcs = [os.path.join(sim, f) for f in os.listdir(sim) if f.endswith(".cs")]
-    srcs += [os.path.join(TOOLS, "Routes.cs"), os.path.join(TOOLS, "EndlessModel.cs")]
+    srcs += [os.path.join(TOOLS, "Routes.cs"), os.path.join(TOOLS, "WaveShop.cs"),
+             os.path.join(TOOLS, "EndlessModel.cs")]
     os.makedirs(BUILD, exist_ok=True)
     mcs = shutil.which("mcs")
     mono = shutil.which("mono")
@@ -173,6 +206,7 @@ def build_harness(force=False):
   <ItemGroup>
     <Compile Include="../../unity/Assets/Scripts/Sim/*.cs" />
     <Compile Include="../../tools/balance/Routes.cs" />
+    <Compile Include="../../tools/balance/WaveShop.cs" />
     <Compile Include="../../tools/balance/EndlessModel.cs" />
   </ItemGroup>
 </Project>
@@ -209,33 +243,74 @@ def run_harness(runner, rows, tag, cfg):
 
 
 # ---- strategies ---------------------------------------------------------------------------
+# Start from zero (Yaroslav 2026-11-30): every squad begins with the base units (base_units in endless_rules.csv);
+# the later entries are reserve and join when a slot node and the unit's unlock node are bought or an upgrade path
+# opens them. The howitzer call is not a squad member (rule 6: from wave 1).
 
 SCRIPTED = {
     "infantry_fort": {
-        "squad": ["rifle_squad", "rifle_squad", "grenadier", "anti_tank", "mortar", "air_defence",
-                  "marksman", "stugna"],
+        "squad": ["rifle_squad", "rifle_squad", "grenadier", "bomber_operator", "recon_drone",
+                  "marksman", "stugna", "machine_gun", "ugv_mg"],
         "fort": 3,
-        "order_head": ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10"],
+        "order_head": ["a2", "a3", "a1", "a4", "a5", "a7", "a8", "a9", "a10", "a6"],
     },
     "drones_fpv": {
-        "squad": ["bomber_operator", "recon_drone", "fpv_operator", "ew_station", "rifle_squad",
-                  "bomber_operator", "fpv_fibre_operator", "grenadier"],
-        "fort": 0,
-        "order_head": ["d1", "d2", "a1", "a5", "d5", "d6", "d7", "d8", "d9", "d10"],
+        "squad": ["bomber_operator", "bomber_operator", "rifle_squad", "grenadier", "recon_drone",
+                  "fpv_operator", "ew_station", "fpv_fibre_operator", "ugv_grenade"],
+        "fort": 1,
+        "order_head": ["d1", "d2", "d5", "a5", "d4", "d6", "d7", "d8", "d9", "d10"],
     },
     "artillery_recon": {
-        "squad": ["mortar", "mortar", "anti_tank", "recon_drone", "rifle_squad", "grenadier",
-                  "marksman", "sniper"],
-        "fort": 1,
-        "order_head": ["i1", "i4", "i2", "a2", "a3", "a4", "i9", "i8", "i10", "i7"],
+        # mortar has no unlock node in meta_nodes.csv (listed in the report, not invented), so the artillery
+        # of this strategy is the howitzer call (wave 1) plus bomber/recon and later stugna/marksman
+        "squad": ["bomber_operator", "rifle_squad", "grenadier", "recon_drone",
+                  "marksman", "stugna", "machine_gun", "ugv_grenade"],
+        "fort": 2,
+        "order_head": ["d1", "d2", "a2", "a3", "a5", "i1", "a4", "d5", "a7", "i9"],
     },
     "mixed": {
-        "squad": ["rifle_squad", "grenadier", "mortar", "bomber_operator", "recon_drone", "anti_tank",
-                  "fpv_operator", "ew_station"],
-        "fort": 1,
-        "order_head": ["a2", "d1", "i1", "a1", "d2", "a5", "d5", "a3", "d8", "a4"],
+        "squad": ["rifle_squad", "grenadier", "bomber_operator", "recon_drone",
+                  "marksman", "fpv_operator", "stugna", "ew_station"],
+        "fort": 2,
+        "order_head": ["a2", "d2", "a1", "a3", "a5", "d1", "d5", "a4", "d8", "a7"],
     },
 }
+
+
+def base_unit_ids(cfg):
+    return [u.strip() for u in str(cfg.get("base_units", "")).split("|") if u.strip()]
+
+
+def playable_units(units_csv, nodes_csv_rows, cfg):
+    """Defence units the bots can ever field: the base units + every unit some unlock node opens + every unit on an
+    upgrade path (requires chain) from a base unit. Read from the data, so Claude's final roster joins without a
+    code change. Returns (playable list in data order, unreachable list for the report)."""
+    base = set(u.lower() for u in base_unit_ids(cfg))
+    unlock = set()
+    for r in nodes_csv_rows:
+        if r.get("effect", "").strip() == "unlock":
+            for t in (r.get("target") or "").split():
+                unlock.add(t.lower())
+    # requires chains from the base units (and from unlock targets, e.g. marksman -> sniper)
+    by_id = {r["id"]: r for r in units_csv}
+    reach = set(base)
+    frontier = list(base)
+    while frontier:
+        cur = frontier.pop()
+        for r in units_csv:
+            if (r.get("requires") or "").strip().lower() == cur and r["id"].lower() not in reach:
+                reach.add(r["id"].lower())
+                frontier.append(r["id"].lower())
+    playable, unreachable = [], []
+    for r in units_csv:
+        if r["side"] != "defence" or r.get("behaviour", "") == "support_call":
+            continue
+        lid = r["id"].lower()
+        if lid in base or lid in unlock or lid in reach:
+            playable.append(r["id"])
+        else:
+            unreachable.append(r["id"])   # no base status, no unlock node, no path: e.g. mortar in the current data
+    return playable, unreachable
 
 
 def node_order(head, all_nodes):
@@ -256,14 +331,17 @@ def scripted_rows(all_nodes, defence_ids, cfg):
 
 
 def random_rows(all_nodes, defence_ids, cfg, start_rid, rng):
+    base = base_unit_ids(cfg)
     rows = []
     rid = start_rid
     for i in range(int(cfg["random_runs"])):
         size = rng.randint(int(cfg["base_slots"]), int(cfg["base_slots"]) + 2)
-        squad = [rng.choice(defence_ids) for _ in range(size)]
+        # the first slots are base units (start from zero), the rest is reserve from all playable types
+        squad = [rng.choice(base) for _ in range(min(size, int(cfg["base_slots"])))]
+        squad += [rng.choice(defence_ids) for _ in range(size - len(squad))]
         order = all_nodes[:]
         rng.shuffle(order)
-        fort = rng.choice([0, 0, 0, 1, 2, 3])
+        fort = rng.choice([0, 0, 1, 1, 2, 3])   # every strategy places engineering structures
         rows.append([rid, "random", "random", 1000 + i, "|".join(squad), ">".join(order), fort])
         rid += 1
     return rows
@@ -349,7 +427,43 @@ def mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
 
-def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units_csv):
+def bought_ids(r):
+    """Node ids bought in a run (nodes_bought carries the wave: "id@wave|...")."""
+    return [x.split("@")[0] for x in (r.get("nodes_bought") or "").split("|") if x]
+
+
+def upgrade_ids(r):
+    """Unit types this run upgraded to (upgrades carries the wave: "unit@wave|...")."""
+    return [x.split("@")[0] for x in (r.get("upgrades") or "").split("|") if x]
+
+
+def purchase_waves(all_runs, all_nodes):
+    """At which wave each base node and each unit upgrade was bought (Yaroslav 2026-11-30, report item 4)."""
+    non_abl = [r for r in all_runs if not r["phase"].startswith("abl_")]
+    node_rows = []
+    for n in all_nodes:
+        ws = []
+        for r in non_abl:
+            for x in (r.get("nodes_bought") or "").split("|"):
+                if "@" in x and x.split("@")[0] == n:
+                    ws.append(int(x.split("@")[1]))
+        if ws:
+            node_rows.append({"kind": "node", "id": n, "runs": len(ws), "runs_bought": len(ws),
+                              "runs_total": len(non_abl), "mean_wave": round(mean(ws), 1),
+                              "min_wave": min(ws), "max_wave": max(ws)})
+    agg = {}
+    for r in non_abl:
+        for x in (r.get("upgrades") or "").split("|"):
+            if "@" in x:
+                u, w = x.split("@")
+                agg.setdefault(u, []).append(int(w))
+    unit_rows = [{"kind": "upgrade", "id": u, "runs": len(ws), "runs_bought": "", "runs_total": "",
+                  "mean_wave": round(mean(ws), 1), "min_wave": min(ws), "max_wave": max(ws)}
+                 for u, ws in sorted(agg.items())]
+    return node_rows, unit_rows
+
+
+def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units_csv, unreachable):
     build_cost = {r["id"]: float(r["build_cost"] or 0) for r in units_csv}
     non_abl = [r for r in all_runs if not r["phase"].startswith("abl_")]
 
@@ -378,7 +492,7 @@ def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units
         pick.append({"kind": "unit", "id": u, "pick_rate_top10": round(rate, 3),
                      "flag": "always" if rate > 0.90 else ("never" if rate < 0.05 else "")})
     for n in all_nodes:
-        rate = mean([1 if n in r["nodes_bought"].split("|") else 0 for r in top])
+        rate = mean([1 if n in bought_ids(r) else 0 for r in top])
         pick.append({"kind": "node", "id": n, "pick_rate_top10": round(rate, 3),
                      "flag": "always" if rate > 0.90 else ("never" if rate < 0.05 else "")})
 
@@ -388,7 +502,7 @@ def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units
         cost = float(nodes_by_id[nid]["cost"])
         withr = [int(r["last_wave"]) for r in all_runs if r["phase"] == f"abl_with_{nid}"]
         without = [int(r["last_wave"]) for r in all_runs if r["phase"] == f"abl_without_{nid}"]
-        bought = mean([1 if nid in r["nodes_bought"].split("|") else 0 for r in all_runs if r["phase"] == f"abl_with_{nid}"]) if withr else 0
+        bought = mean([1 if nid in bought_ids(r) else 0 for r in all_runs if r["phase"] == f"abl_with_{nid}"]) if withr else 0
         if withr and without:
             v = (mean(withr) - mean(without)) / cost if cost else 0.0
             node_value.append({"node": nid, "branch": nodes_by_id[nid]["branch"], "cost": cost,
@@ -452,9 +566,11 @@ def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units
                           f"unit {d['unit']} damage per cost {d['damage_per_cost']} = {d['ratio_to_median']}x the median {dmed}"))
     largest = max(cands, key=lambda c: c[1]) if cands else None
 
+    node_pw, unit_pw = purchase_waves(all_runs, all_nodes)
     return {"spread": spread, "spread_flag": spread_flag, "best_strategy": best,
             "top_n": n_top, "top_total": len(non_abl), "pick": pick, "node_value": node_value, "node_median": round(med, 3),
-            "unit_dpc": dpc, "unit_median": round(dmed, 3), "largest": largest}
+            "unit_dpc": dpc, "unit_median": round(dmed, 3), "largest": largest,
+            "node_pw": node_pw, "unit_pw": unit_pw, "unreachable": unreachable}
 
 
 def write_csv(path, rows, fields):
@@ -467,13 +583,16 @@ def write_csv(path, rows, fields):
 def write_report(cfg, m, elapsed, all_runs):
     os.makedirs(OUTDIR, exist_ok=True)
     L = []
-    L.append("# Endless-wave balance model — first report (issue #83)\n")
+    L.append("# Endless-wave balance model — report (issue #83)\n")
     n_waves_file = len({g["wave"] for g in read_csv(WAVES_CSV)}) if os.path.exists(WAVES_CSV) else 0
     L.append(f"Generated by `python3 tools/balance/endless_model.py` in {elapsed:.0f}s. "
              f"Map: Forest belts. Waves: endless_waves.csv has {n_waves_file} waves (past wave 20), runs capped at "
              f"max_waves={int(cfg['max_waves'])}, fixed wave seed {int(cfg['wave_seed'])}. "
              f"Wave curve (model only): every wave target x target_scale={cfg.get('target_scale', 1.0)}, "
-             f"growth past wave 20 {cfg['target_growth_past_20']} per wave; ablation_seeds={int(cfg['ablation_seeds'])}. "
+             f"growth past wave 20 {cfg['target_growth_past_20']} per wave, slow ramp unlock={cfg.get('unlock', '')}; "
+             f"start from zero (base_slots={int(cfg['base_slots'])}, base_units={cfg.get('base_units', '')}), "
+             f"economy={'on' if str(cfg.get('economy', 0)) in ('1', '1.0') else 'off'}; "
+             f"ablation_seeds={int(cfg['ablation_seeds'])}. "
              f"Runs: see runs.csv. No unit value was changed.\n")
 
     L.append("## 0. Search progress (mean last wave per phase)\n")
@@ -487,6 +606,21 @@ def write_report(cfg, m, elapsed, all_runs):
     for ph in sorted(by):
         L.append(f"| {ph} | {len(by[ph])} | {round(mean(by[ph]), 2)} | {max(by[ph])} |")
     L.append("")
+
+    L.append("## 0b. At which wave each base node and unit upgrade was bought (all non-ablation runs)\n")
+    L.append("| kind | id | runs | mean wave | min | max |")
+    L.append("| --- | --- | --- | --- | --- | --- |")
+    for p in sorted(m["node_pw"], key=lambda x: x["mean_wave"]) + sorted(m["unit_pw"], key=lambda x: x["mean_wave"]):
+        if p["kind"] == "node":
+            L.append(f"| node | {p['id']} | {p['runs_bought']} of {p['runs_total']} | {p['mean_wave']} | {p['min_wave']} | {p['max_wave']} |")
+        else:
+            L.append(f"| upgrade | {p['id']} | {p['runs']} | {p['mean_wave']} | {p['min_wave']} | {p['max_wave']} |")
+    L.append("")
+    if m["unreachable"]:
+        L.append("Units in `units.csv` that no bot can field in this model (not a base unit, no unlock node in "
+                 "`meta_nodes.csv`, not on an upgrade path - listed, not invented, per Yaroslav 2026-11-30): "
+                 + ", ".join(m["unreachable"]) + ". Also `armoured_recruit` is in the ramp plan but not in "
+                 "`units.csv` yet (comes with #90).\n")
 
     L.append("## 1. Spread of the last wave between the 4 scripted strategies\n")
     L.append("| strategy | runs | mean last wave | max | mean points spent | ratio to best |")
@@ -564,8 +698,10 @@ def main():
 
     all_nodes, nodes_by_id = load_nodes(os.path.join(DATA, "meta_nodes.csv"))
     units_csv = read_csv(os.path.join(DATA, "units.csv"))
-    defence_ids = [r["id"] for r in units_csv
-                   if r["side"] == "defence" and r.get("behaviour", "") != "support_call"]
+    nodes_rows = read_csv(os.path.join(DATA, "meta_nodes.csv"))
+    defence_ids, unreachable = playable_units(units_csv, nodes_rows, cfg)
+    if unreachable:
+        print("units no bot can field (no base status, no unlock node, no path):", ", ".join(unreachable), flush=True)
 
     rng = random.Random(83)   # fixed seed of the search itself
     all_runs, all_units = [], []
@@ -621,7 +757,7 @@ def main():
     write_csv(os.path.join(OUTDIR, "runs.csv"), all_runs,
               list(all_runs[0].keys()))
     write_csv(os.path.join(OUTDIR, "units.csv"), all_units, list(all_units[0].keys()))
-    m = metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units_csv)
+    m = metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units_csv, unreachable)
     write_csv(os.path.join(OUTDIR, "strategy_spread.csv"), m["spread"],
               ["strategy", "runs", "mean_last_wave", "max_last_wave", "mean_cost_spent", "ratio_to_best"])
     write_csv(os.path.join(OUTDIR, "pick_rates.csv"), m["pick"], ["kind", "id", "pick_rate_top10", "flag"])
@@ -629,6 +765,8 @@ def main():
               ["node", "branch", "cost", "mean_with", "mean_without", "value_per_point", "bought_in_with_runs", "flag"])
     write_csv(os.path.join(OUTDIR, "unit_damage_per_cost.csv"), m["unit_dpc"],
               ["unit", "damage_dealt", "cost_placed", "shots_fired", "damage_per_cost", "ratio_to_median", "flag"])
+    write_csv(os.path.join(OUTDIR, "purchase_waves.csv"), m["node_pw"] + m["unit_pw"],
+              ["kind", "id", "runs_bought", "runs_total", "runs", "mean_wave", "min_wave", "max_wave"])
     write_report(cfg, m, time.time() - t0, all_runs)
     print(f"done in {time.time()-t0:.0f}s: {len(all_runs)} runs -> {OUTDIR}")
     if m["largest"]:
