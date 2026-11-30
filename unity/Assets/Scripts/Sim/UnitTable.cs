@@ -85,6 +85,9 @@ namespace Treeline.Sim
         public bool IsSupportCall => Behaviour == "support_call";
 
         public bool IsDefence => Side == "defence";
+
+        /// <summary>A copy of this row (every field is a value or a string, so a shallow copy is a full one).</summary>
+        public UnitDef Clone() => (UnitDef)MemberwiseClone();
         public bool IsJammer => Behaviour == "ew_jammer" && EwRadiusM > 0f;
         public bool RadioLink => Link == "radio";
     }
@@ -95,6 +98,19 @@ namespace Treeline.Sim
         public readonly List<UnitDef> All = new List<UnitDef>();
 
         public bool TryGet(string id, out UnitDef u) => byId.TryGetValue(id, out u);
+
+        /// <summary>A copy of the table with copies of every row (the meta layer changes the copy, not the shared table).</summary>
+        public UnitTable Copy()
+        {
+            var t = new UnitTable();
+            foreach (var u in All)
+            {
+                var c = u.Clone();
+                t.byId[c.Id] = c;
+                t.All.Add(c);
+            }
+            return t;
+        }
 
         /// <summary>Defender rows that are a next step of this one (their requires names it): the upgrade paths.</summary>
         public List<UnitDef> UpgradesOf(string id)

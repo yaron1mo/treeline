@@ -1,0 +1,32 @@
+node,branch,name,tier,requires,cost,effect,target,stat,value,notes
+a1,assault,Barracks drill,1,,1,slot,squad,,1,+1 squad slot (7 in total).
+a2,assault,Body armour,1,,1,stat_percent,rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,hp,15,Ground units get +15% HP.
+a3,assault,Range practice,1,,1,stat_percent,rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,accuracy,10,Ground units get +10% accuracy.
+a4,assault,Veteran training,2,a2 a3,2,unlock,marksman,,,Opens step 2 of the assault unit paths. Step 2 of the rifleman path.
+a5,assault,Anti-tank school,2,a1,2,unlock,igla stugna,,,Opens the Igla and Stugna paths of the grenadier.
+a6,assault,Field medicine,2,a2,2,none,,,,Ground units slowly regain HP when no enemy is near. Not in the Sim yet: needs a regeneration rule.
+a7,assault,Fire discipline,3,a4,3,stat_percent,rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,damage,15,Ground units get +15% damage.
+a8,assault,Second line,3,a4,3,slot,squad,,1,+1 squad slot (8 in total).
+a9,assault,Master training,4,a7,4,unlock,machine_gun,,,Opens step 3 of the assault unit paths. Step 3 of the rifleman path; the sniper path is i9.
+a10,assault,Robot platforms,4,a8 d4,4,unlock,ugv_mg ugv_grenade,,,Opens the machine-gun UGV and the grenade-launcher UGV.
+d1,drones,Recon optics 1,1,,1,stat_percent,recon_drone,sight_range_m,20,Recon drone sight radius +20%.
+d2,drones,Bomber racks,1,,1,stat_add,bomber_operator,drone_ammo,1,Bomber drone carries more: +1 bomb.
+d3,drones,Recon optics 2,2,d1,2,stat_percent,recon_drone,sight_range_m,20,Recon drone sight radius +20% (second level). Adds to d1: +40% in total.
+d4,drones,Operator course,2,d2,2,none,,,,Opens step 2 of the drone unit paths. Open: the drone path has no unit row for step 2 yet (FPV itself is d5). Question for Yaroslav.
+d5,drones,Improvised FPV,2,d2 a5,2,unlock,fpv_operator,,,"Unlocks the FPV drone (radio, stopped by EW)."
+d6,drones,Cheap parts,3,d5,3,stat_percent,fpv_operator fpv_fibre_operator,build_cost,-20,FPV build cost -20%.
+d7,drones,Factory FPV,3,d5,3,stat_percent,fpv_operator fpv_fibre_operator,damage,20,"Improved FPV: +20% damage, longer range."
+d7,drones,Factory FPV,3,d5,3,stat_percent,fpv_operator fpv_fibre_operator,range_m,15,"Improved FPV: +20% damage, longer range. 'Longer range': +15% is a proposal."
+d8,drones,EW station,3,d4,3,unlock,ew_station,,,Unlocks the mini EW station (support utility).
+d9,drones,Fibre-optic FPV,4,d7,4,unlock,fpv_fibre_operator,,,Top FPV: EW does not stop it.
+d10,drones,Recon slot,4,d3,4,slot,recon,,1,+1 slot only for a recon drone. Recon drones stay in the air all the time. Recon drones stay in the air all the time (decided 2026-11-30).
+i1,intelligence,Level briefing,1,,1,none,,,,"Shows the number of waves and the attacker types of the level. Briefing screen (UI), not a Sim effect."
+i2,intelligence,Wave watch,2,i1,2,none,,,,"Shows the composition of the next wave. Briefing screen (UI), not a Sim effect."
+i3,intelligence,Best route,4,i2 d1,4,none,,,,"Shows the best enemy route. Map hint (UI), not a Sim effect."
+i4,intelligence,Howitzer call,1,,1,unlock,howitzer,,,Unlocks the howitzer support call (aimed by hand).
+i5,intelligence,Rocket salvo,3,i4,3,none,,,,Unlocks the rocket salvo support call. Not in the Sim yet: no rocket salvo row.
+i6,intelligence,Air strike,4,i5,4,none,,,,Unlocks the air strike support call. Not in the Sim yet: no air strike row.
+i7,intelligence,Recon-linked call,3,i4 d1,3,none,,,,Artillery can call itself on targets that the recon drone sees. Manual aim stays. Not in the Sim yet: automatic call on recon-drone targets.
+i8,intelligence,Mortar tactics,2,i1,2,none,,,,Opens smoke and mines for the mortar. Not in the Sim yet: no smoke or mine rows for the mortar.
+i9,intelligence,Sniper school,3,a4,3,unlock,sniper,,,Opens the sniper path of the marksman.
+i10,intelligence,Orderly retreat,2,i1,2,none,,,,"Retreat from a battle keeps a part of the earned money. Meta economy (retreat keeps money), not a Sim effect."
