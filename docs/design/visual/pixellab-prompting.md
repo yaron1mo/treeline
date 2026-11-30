@@ -1,7 +1,9 @@
-# PixelLab prompting guide (the "prompt skill")
+# PixelLab prompting: project rules
 
 Written by Claude (CTO), 2026-11-30, after #79 (Yaroslav: "the prompt is very weak").
-Astra uses this file to write the "PixelLab plan" of a spec. The operator uses it for each PixelLab call.
+General prompt craft is in the vendored skills (`.claude/skills/`: `pixellab-pip`, `image-megaprompt`, `image-generation`). This file has only the Treeline rules, and they override the skills.
+Astra writes the PixelLab call (exact field values). The operator sends it to PixelLab unchanged.
+Pose decision (Yaroslav, 2026-11-30): the ready pose (stock at the right shoulder, rifle across the chest toward the lower right, held ready, not aimed at the player). pixellab-pip `weapon-firearms.md` agrees: a long gun that faces the viewer reads best diagonally across the body.
 Sources: PixelLab docs (getting started, inpaint, inpaint v3, options: guidance, init image, details).
 
 ## 1. What controls the result (strongest first)
@@ -38,7 +40,7 @@ Add the known failures of the earlier tries of the same issue.
 Weak (used in #79): "Keep the stock at the screen-left shoulder. Show a wider rifle body and a short, lighter barrel facing the viewer and slightly down. Bend the screen-right forearm naturally to the front of the rifle."
 Faults: no style, no subject, no view, no material, no negative description, no init strength, no style image.
 
-Strong (with the diagonal low-ready pose that Claude proposed on 2026-11-30; Yaroslav decides the pose):
+Strong (ready pose, decided by Yaroslav):
 - Description: `pixel art, top-down game sprite, 1 px dark outline, 2-3 tone shading, zombie pig soldier in olive camo and plate carrier, front view facing the viewer, holds a compact assault rifle in a low ready position, rifle stock against his right shoulder (left side of the image), rifle body angled diagonally across the chest toward the lower right, gunmetal grey rifle with light grey highlights and black outline, both pink hands on the rifle, left forearm in a camo sleeve, short and bent at the elbow, clear silhouette, readable at small size`
 - Negative: the template of section 3.
 - Init image: guide sketch with the rifle as a grey diagonal bar and the forearm as a camo block. Init image strength 400.

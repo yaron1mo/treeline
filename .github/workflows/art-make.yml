@@ -43,8 +43,9 @@ jobs:
             task. If there is an Astra review with REWORK, fix exactly its numbered points.
             First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
             this branch (it starts from the integration branch and has docs/design/visual/approved/).
-            Read docs/design/visual/pixellab-prompting.md first and follow it for every PixelLab call (description, negative
-            description, init image strength, style image, seeds). Use the spec's PixelLab plan word for word.
+            Send the field values of the spec's "PixelLab plan" to PixelLab UNCHANGED (do not rewrite the prompts).
+            Use .claude/skills/pixellab-pip only to find the right tool and parameter names. If a value is invalid for the
+            tool, stop and post an issue comment that asks Astra for a fix.
             Hard rules:
             1. PixelLab is the artist, not you. Draw the change with a PixelLab AI generation from the start files:
                `inpaint` (mask = only the region the spec changes) or edit-from-reference / create_character with
