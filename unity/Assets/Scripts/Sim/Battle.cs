@@ -373,6 +373,7 @@ namespace Treeline.Sim
             placed = null;
             if (!units.TryGet(unitId, out var def)) { why = "No such unit"; return false; }
             if (!def.IsDefence) { why = "Not a defender"; return false; }
+            if (def.IsSupportCall) { why = "A support call is not placed: call it on a point"; return false; }
             float cost = CostOf(unitId);
             if (cost > Budget) { why = "Not enough budget"; return false; }
             int house = HouseAt(x, y);
@@ -707,6 +708,7 @@ namespace Treeline.Sim
             if (visionTimer >= VisionInterval) { RefreshVision(); visionTimer = 0f; }
 
             FireDefenders(dt);
+            TickSupport(dt);
             LaunchDrones(dt);
             JamDrones();
             FlyDrones(dt);
@@ -752,6 +754,54 @@ namespace Treeline.Sim
                 }
             }
             return u.PathIndex >= u.Path.Count - 1;
+        }
+
+        // ---- support calls (#84) ---------------------------------------------------------------------------------
+        // A support call (behaviour support_call, e.g. the howitzer) is a units.csv row the player does not place. The
+        // player aims it at a point during a wave; after call_delay_s its rounds land one every 1/attack_speed seconds
+        // in a zone of spread_m around the point (rings: spread_ring_shares) and burst with blast_radius_m, like a mortar
+        // shell (indirect cover counts). Then it waits cooldown_s. Ready from the first wave. The shells are fired by a
+        // battery behind our line that is not on the field.
+
+        sealed class SupportState { public float CooldownLeft; public Defender Battery; }
+        readonly Dictionary<string, SupportState> support = new Dictionary<string, SupportState>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Seconds until this support call can be made again (0 = ready).</summary>
+        public float SupportCooldownLeft(string unitId) => support.TryGetValue(unitId, out var s) ? s.CooldownLeft : 0f;
+
+        public bool TryCallSupport(string unitId, float x, float y, out string why)
+        {
+            if (!units.TryGet(unitId, out var def) || !def.IsDefence || !def.IsSupportCall) { why = "Not a support call"; return false; }
+            if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) { why = "Calls only during a wave"; return false; }
+            if (x < 0f || y < 0f || x > grid.Width || y > grid.Height) { why = "Outside the field"; return false; }
+            if (!support.TryGetValue(unitId, out var s))
+            {
+                s = new SupportState { Battery = new Defender { Id = nextId++, Def = def, Hp = 1f, State = DefenderState.Standing } };
+                support[unitId] = s;
+            }
+            if (s.CooldownLeft > 0f) { why = "Not ready: " + Math.Ceiling(s.CooldownLeft) + " s"; return false; }
+            var battery = s.Battery;
+            battery.X = x;
+            battery.Y = grid.Height;   // behind our line: cover is judged from there
+            int rounds = Math.Max(1, def.Rounds);
+            float gap = def.AttackSpeed > 0f ? 1f / def.AttackSpeed : 0f;
+            for (int k = 0; k < rounds; k++)
+            {
+                float zx = 0f, zy = 0f;
+                if (def.SpreadM > 0f) Ballistics.SampleZone(rng, def.SpreadM, rules.SpreadRingShares, out zx, out zy);
+                AddShell(battery, def, x, grid.Height, x + zx, y + zy, Math.Max(0f, def.CallDelayS) + k * gap, def.Damage, false);
+            }
+            s.CooldownLeft = Math.Max(0f, def.CooldownS);
+            battery.ShotsFired += rounds;
+            battery.LastShotAt = RoundTime;
+            StatsFor(def).ShotsFired += rounds;
+            why = "";
+            return true;
+        }
+
+        void TickSupport(float dt)
+        {
+            foreach (var s in support.Values) if (s.CooldownLeft > 0f) s.CooldownLeft = Math.Max(0f, s.CooldownLeft - dt);
         }
 
         // ---- electronic warfare (#84) ---------------------------------------------------------------------------

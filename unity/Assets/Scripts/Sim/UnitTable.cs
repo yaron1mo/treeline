@@ -76,6 +76,13 @@ namespace Treeline.Sim
         public float EwRadiusM;
         /// <summary>False for units that never become veterans (UGV; units.csv veteran FALSE). Empty = true.</summary>
         public bool CanBeVeteran = true;
+        /// <summary>Support calls (behaviour support_call; #84): seconds before the call can be made again.</summary>
+        public float CooldownS;
+        /// <summary>Support calls: seconds from the call to the first round landing.</summary>
+        public float CallDelayS;
+        /// <summary>Support calls: rounds in one call, landing one every 1/attack_speed seconds.</summary>
+        public int Rounds;
+        public bool IsSupportCall => Behaviour == "support_call";
 
         public bool IsDefence => Side == "defence";
         public bool IsJammer => Behaviour == "ew_jammer" && EwRadiusM > 0f;
@@ -170,6 +177,9 @@ namespace Treeline.Sim
                     Link = Cell(col, r, "link").ToLowerInvariant(),
                     EwRadiusM = Num(col, r, "ew_radius_m"),
                     CanBeVeteran = !Cell(col, r, "veteran").Equals("FALSE", StringComparison.OrdinalIgnoreCase),
+                    CooldownS = Num(col, r, "cooldown_s"),
+                    CallDelayS = Num(col, r, "call_delay_s"),
+                    Rounds = (int)Num(col, r, "rounds"),
                 };
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");
