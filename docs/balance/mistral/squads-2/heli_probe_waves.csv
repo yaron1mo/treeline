@@ -1,0 +1,9 @@
+wave,unit,count,delay_s,interval_s,notes
+1,helicopter,1,0.0,1.0,single:helicopter:1
+2,helicopter,2,0.0,1.0,single:helicopter:2
+3,helicopter,3,0.0,1.0,single:helicopter:3
+4,helicopter,4,0.0,1.0,single:helicopter:4
+5,helicopter,5,0.0,1.0,single:helicopter:5
+6,helicopter,6,0.0,1.0,single:helicopter:6
+7,helicopter,8,0.0,1.0,single:helicopter:8
+8,helicopter,10,0.0,1.0,single:helicopter:10
