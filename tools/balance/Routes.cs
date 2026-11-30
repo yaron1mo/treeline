@@ -175,3 +175,103 @@ static class Routes
         return false;
     }
 }
+
+// Engineering structures for the bots (#90, Yaroslav: the bots must place wire and hedgehogs in every simulation, and
+// the player turns them to any angle so attackers run along them and line up at the gap). The balance harnesses
+// (EndlessModel, PlaytestRun, WaveCost) call this; it only uses Battle.TryBuild with an angle, like a player.
+static class FortBot
+{
+    /// <summary>One funnel: strips of one obstacle row laid end to end at an angle.</summary>
+    public struct Order
+    {
+        public string ObstacleId;
+        /// <summary>Positive: starts at the left edge and slopes down to the right (the gap is on the right);
+        /// negative: starts at the right edge and slopes down to the left. 0: straight across from the left.</summary>
+        public float AngleDeg;
+        /// <summary>At most this many builds (0 = until the gap or the money stops it).</summary>
+        public int Max;
+    }
+
+    /// <summary>
+    /// A fort plan: orders joined by "|", each "id@angle" or "id@angle*max", for example "wire@35|hedgehog@-35*4".
+    /// An empty plan is no forts.
+    /// </summary>
+    public static List<Order> Parse(string plan)
+    {
+        var list = new List<Order>();
+        if (string.IsNullOrWhiteSpace(plan)) return list;
+        foreach (var part in plan.Split('|'))
+        {
+            var p = part.Trim();
+            if (p.Length == 0) continue;
+            int max = 0;
+            int star = p.IndexOf('*');
+            if (star >= 0) { max = int.Parse(p.Substring(star + 1), System.Globalization.CultureInfo.InvariantCulture); p = p.Substring(0, star); }
+            int at = p.IndexOf('@');
+            float angle = at >= 0 ? float.Parse(p.Substring(at + 1), System.Globalization.CultureInfo.InvariantCulture) : 0f;
+            list.Add(new Order { ObstacleId = at >= 0 ? p.Substring(0, at) : p, AngleDeg = angle, Max = max });
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Lay one funnel at depth <paramref name="y"/> (the end it starts from): strips end to end from one open edge
+    /// towards the other, turned by the order's angle, until <paramref name="gapM"/> of open way is left on the far
+    /// side, the build is refused (the last way across) or the money runs out. Returns how many were built.
+    /// </summary>
+    public static int Funnel(Battle b, Order o, float width, float height, float edgeMarginM, float y, float gapM = 10f)
+    {
+        var shape = b.PreviewBuild(o.ObstacleId, 0f, 0f, o.AngleDeg);
+        float len = Math.Max(1f, shape.LengthM);
+        double a = Math.Abs(o.AngleDeg) * Math.PI / 180.0;
+        float dirX = (float)Math.Cos(a) * (o.AngleDeg < 0f ? -1f : 1f), dirY = (float)Math.Sin(a);
+        float left = edgeMarginM, right = width - edgeMarginM;
+        // The first strip starts at the edge (its centre half a strip in), the next ones overlap a little.
+        float step = len * 0.9f;
+        float x = (o.AngleDeg < 0f ? right : left) + dirX * len / 2f, cy = y + dirY * len / 2f;
+        int built = 0;
+        for (int k = 0; k < 200; k++)
+        {
+            if (o.Max > 0 && built >= o.Max) break;
+            float farEnd = x + dirX * len / 2f;   // where this strip ends towards the gap
+            if (dirX >= 0f ? farEnd > right - gapM : farEnd < left + gapM) break;
+            if (cy > height || cy < 0f) break;
+            if (!b.TryBuild(o.ObstacleId, x, cy, o.AngleDeg, out string why))
+            {
+                if (why == "Not enough budget" || why == "That would close the last way across") break;
+            }
+            else built++;
+            x += dirX * step;
+            cy += dirY * step;
+        }
+        return built;
+    }
+
+    /// <summary>Lay every order of a plan, each a little deeper than the last (from <paramref name="firstDepthShare"/>
+    /// of the field height, then <paramref name="depthStepShare"/> more each). Returns the builds made.</summary>
+    public static int Lay(Battle b, List<Order> plan, float width, float height, float edgeMarginM,
+        float firstDepthShare = 0.45f, float depthStepShare = 0.12f)
+    {
+        int n = 0;
+        for (int i = 0; i < plan.Count; i++)
+            n += Funnel(b, plan[i], width, height, edgeMarginM, height * (firstDepthShare + i * depthStepShare));
+        return n;
+    }
+
+    /// <summary>The most a plan can cost (for the start budget of a harness run, before the battle exists): each order's
+    /// Max builds, or as many as fit across the open way.</summary>
+    public static float MaxCost(ObstacleTable table, List<Order> plan, float width, float edgeMarginM)
+    {
+        float sum = 0f;
+        foreach (var o in plan)
+        {
+            if (!table.TryGet(o.ObstacleId, out var ob) || !ob.Buildable) continue;
+            float len = 2f * (ob.BuildRadiusM > 0f ? ob.BuildRadiusM : NavGrid.CellSize / 2f);
+            double a = Math.Abs(o.AngleDeg) * Math.PI / 180.0;
+            float across = Math.Max(0.5f, len * 0.9f * (float)Math.Cos(a));
+            int fit = (int)Math.Ceiling((width - 2f * edgeMarginM) / across);
+            sum += ob.BuildCost * (o.Max > 0 ? Math.Min(o.Max, fit) : fit);
+        }
+        return sum;
+    }
+}
