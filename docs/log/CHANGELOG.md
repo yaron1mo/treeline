@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-30 ? [codex] render ? Add pooled debris with blast motion, shadows and ground contact.
+
 - 2026-11-30 ? [codex] render/data ? Add debris settings for visual physics. This changes the data area owned by Claude.
 
 - 2026-11-30 — [claude] design — Grenadier class (RPG → Igla or Stugna; specialist +20–30% vs FPV in its field, more expensive, not affected by EW or weather), mortar kept (HE slow base; smoke and mines upgrades), balance goal of 3–4 strong strategies, weather for later (`progression.md`, board, issues #67 and #68).

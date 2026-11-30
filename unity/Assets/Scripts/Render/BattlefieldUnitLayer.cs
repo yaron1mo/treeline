@@ -67,10 +67,15 @@ namespace Treeline.Render
 
         UnitSpriteAtlas sprites;
         DebrisSettings debrisSettings;
+        DebrisLayer debris;
+        readonly Dictionary<string, Sprite[]> debrisSprites = new Dictionary<string, Sprite[]>();
+        struct Blast { public Vector2 Point; public float Radius; }
+        readonly List<Blast> impacts = new List<Blast>();
         Battle battle;
         BattlefieldEffects effects;
         readonly Dictionary<int, float> previousShotTimes = new Dictionary<int, float>();
         readonly Dictionary<int, Projectile> priorProjectiles = new Dictionary<int, Projectile>();
+        readonly Dictionary<int, Drone> priorDrones = new Dictionary<int, Drone>();
         readonly Dictionary<int, Attacker> priorAttackers = new Dictionary<int, Attacker>();
         readonly List<int> gone = new List<int>();
         float dustClock;
@@ -89,7 +94,9 @@ namespace Treeline.Render
             widthMetres = width;
             heightMetres = height;
             bloodEnabled = PlayerPrefs.GetInt(BloodSetting, 1) == 1;
+            if (debris != null) debris.Dispose();
             debrisSettings = DebrisSettings.Load();
+            debris = new DebrisLayer(transform, debrisSettings);
             if (sprites == null)
             {
                 try { sprites = new UnitSpriteAtlas(); }
@@ -113,6 +120,7 @@ namespace Treeline.Render
             ClearVisuals();
             previousShotTimes.Clear();
             priorProjectiles.Clear();
+            priorDrones.Clear();
             priorAttackers.Clear();
             dustClock = 0f;
             lastShotClock = 0f;
@@ -207,6 +215,7 @@ namespace Treeline.Render
         void Update()
         {
             if (!ready || battle == null) return;
+            debris.Tick(Time.deltaTime);
 
             for (int i = bloodMarks.Count - 1; i >= 0; i--)
             {
@@ -298,6 +307,7 @@ namespace Treeline.Render
                     effects.MuzzleFlash(new Vector2(trace.FromX, trace.FromY));
             }
 
+            impacts.Clear();
             // Shells/missiles are live projectile objects. They disappear on impact.
             gone.Clear();
             foreach (var pair in priorProjectiles) gone.Add(pair.Key);
@@ -312,7 +322,21 @@ namespace Treeline.Render
                 float radius = impact.Weapon == null ? 5f :
                     Mathf.Clamp(impact.Weapon.BlastRadiusM, 3f, 16f);
                 effects.Explosion(new Vector2(impact.X, impact.Y), radius);
+                if (!impact.Alive && impact.Shooter is Defender && impact.Weapon != null && impact.Weapon.BlastRadiusM > 0f)
+                    impacts.Add(new Blast { Point = new Vector2(impact.X, impact.Y), Radius = impact.Weapon.BlastRadiusM });
                 priorProjectiles.Remove(key);
+            }
+
+            gone.Clear();
+            foreach (var pair in priorDrones) gone.Add(pair.Key);
+            foreach (var drone in battle.Drones) { priorDrones[drone.Id] = drone; gone.Remove(drone.Id); }
+            foreach (int key in gone)
+            {
+                Drone drone = priorDrones[key];
+                if (drone.Hp > 0f && drone.Owner != null && drone.Owner.Alive && drone.Target != null &&
+                    !drone.Target.Alive && drone.Def.DropIntervalS <= 0f && drone.Def.BlastRadiusM > 0f)
+                    impacts.Add(new Blast { Point = new Vector2(drone.X, drone.Y), Radius = drone.Def.BlastRadiusM });
+                priorDrones.Remove(key);
             }
 
             // A removed vehicle only gets a wreck cloud when Sim has marked it dead.
@@ -348,10 +372,49 @@ namespace Treeline.Render
                     (fallen.UnitId == "recruit" || fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
                 {
                     fallen.BloodDirection = FindImpactDirection(former);
-                    BeginFall(fallen, key);
+                    bool blast = false;
+                    foreach (Blast impact in impacts)
+                    {
+                        Vector2 position = new Vector2(former.X, former.Y);
+                        float distance = Vector2.Distance(position, impact.Point);
+                        if (distance > impact.Radius) continue;
+                        Vector2 direction = position - impact.Point;
+                        direction.y = -direction.y;
+                        float speed = debrisSettings.BlastSpeed * Mathf.Lerp(1f, .3f, distance / impact.Radius);
+                        ThrowParts(fallen, direction, speed);
+                        if (bloodEnabled) AddBlood(fallen.Root.transform.localPosition, direction);
+                        Destroy(fallen.Root); live.Remove(key); blast = true; break;
+                    }
+                    if (!blast) BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
             }
+        }
+
+        void ThrowParts(Visual visual, Vector2 direction, float speed)
+        {
+            if (!debrisSprites.TryGetValue(visual.UnitId, out var parts))
+            {
+                Sprite source = sprites.GetInfantryFallFrame(visual.UnitId, 5);
+                Rect r = source.rect;
+                // Crop the existing corpse frame until separate part art is available.
+                Rect[] cuts = { new Rect(20, 32, 24, 22), new Rect(22, 23, 20, 16),
+                    new Rect(8, 22, 16, 18), new Rect(40, 22, 16, 18),
+                    new Rect(13, 4, 17, 20), new Rect(34, 4, 17, 20),
+                    new Rect(5, 27, 22, 10), new Rect(24, 19, 8, 8),
+                    new Rect(30, 17, 8, 8), new Rect(27, 24, 8, 8) };
+                parts = new Sprite[cuts.Length];
+                for (int i = 0; i < cuts.Length; i++)
+                {
+                    Rect c = cuts[i]; c.x += r.x; c.y += r.y;
+                    parts[i] = Sprite.Create(source.texture, c, new Vector2(.5f, .5f), source.pixelsPerUnit);
+                }
+                debrisSprites[visual.UnitId] = parts;
+            }
+            string[] kinds = { "helmet", "head", "arm", "arm", "leg", "leg", "weapon", "chunk", "chunk", "chunk" };
+            Vector2 ground = visual.Root.transform.localPosition;
+            for (int i = 0; i < parts.Length; i++)
+                if (bloodEnabled || i < 7) debris.Throw(parts[i], kinds[i], ground, direction, speed, visual.Root.transform.localScale.x);
         }
 
         void BeginFall(Visual fallen, int key)
@@ -552,6 +615,7 @@ namespace Treeline.Render
 
         void ClearVisuals()
         {
+            if (debris != null) debris.Clear();
             foreach (var pair in live) if (pair.Value.Root != null) Destroy(pair.Value.Root);
             live.Clear();
             foreach (Visual visual in showroom)
@@ -720,6 +784,9 @@ namespace Treeline.Render
             if (spiritTexture != null) Destroy(spiritTexture);
             if (muzzleSprite != null) Destroy(muzzleSprite);
             if (muzzleTexture != null) Destroy(muzzleTexture);
+            if (debris != null) debris.Dispose();
+            foreach (var parts in debrisSprites.Values) foreach (var part in parts) Destroy(part);
+            debrisSprites.Clear();
             if (sprites != null) sprites.Dispose();
         }
     }
