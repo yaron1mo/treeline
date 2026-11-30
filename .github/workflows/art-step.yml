@@ -47,6 +47,7 @@ jobs:
             "## Forbidden (numbered list; known failures from earlier rounds, for example a new character from text, the rifle held low or pointing at the ground)",
             "## Output (file paths under docs/design/visual/candidates/issue-$env:N/ ; frame size; GIF rules; one compare sheet with the start file and the result side by side at 4x)",
             "## Checks (5-10 pass/fail checks that you will use in the review; each one visible in the compare sheet)",
+            "## Appearance checks (3-5 pass/fail checks of the LOOK at 1x and 4x, as a player and as Yaroslav see it: the shape is natural for a real soldier, no bulges, no too long or too thin limbs, the weapon reads as a weapon at 1x, the pose reads at 1x. Technical checks alone are not enough: in #76 all pixel checks passed, but Yaroslav rejected the arm as a bulge.)",
             "## Budget (PixelLab generations, at most what the brief says, else 6)",
             "If the brief asks for more than one step, keep only the FIRST step and list the others under '## Later steps'. If the brief is unclear, choose the reading that keeps the approved parts and write your choice under '## Assumptions'.",
             "Measure Keep checks against the start file (same pixels, same rows), not against absolute numbers of the standard. Sizes in the standard have a tolerance of 1 px.",
