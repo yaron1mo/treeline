@@ -30,3 +30,19 @@ animate_character v3 south 4f, custom_start_frame = key frame, keep_first_frame=
 pixelart_workbench scale (review of the try) + edit patch_pixels 18 px (key frame: remove walk-hand stub at the right shoulder), free
 4 frames built by hand from the key frame (work/r3/frames.py)
 get_balance -> 1962 gen remaining (1 used in round 3)
+--- ROUND 5 (2026-11-30, fix the ready pose, budget 15) ---
+get_balance -> 1959 gen remaining
+get_upload_url x2, uploads 6 files
+edit_image_pixen south (r4 base) try 1 -> 5cf2379c, 1 gen -> USED (bent arms, grey rifle, rifle points down-right)
+edit_image_pixen south try (first wording) -> REFUSED by the client: description longer than 500 characters (not sent, 0 gen)
+edit_image_pixen south-west (A-clean diagonal-walk-01) try 1 -> 83ff113b, 1 gen -> rejected (long rifle points west)
+edit_image_pixen south try 2 -> cd3aeb91, 1 gen -> rejected (rifle across the chest points right, body wider)
+edit_image_pixen south-west try 2 -> 899a0e55, 1 gen -> rejected (rifle points west)
+edit_image_pixen south try 3 (input = try 1) -> 92636e7d, 1 gen -> rejected (no change to the rifle, face damaged)
+edit_image_pixen south-west try 3 (input = try 2) -> ed03a486, 1 gen -> USED (rifle points down-left, too long)
+pixelart_workbench edit (layer 0) -> error "Unknown layer", 0 gen
+pixelart_workbench edit patch_pixels south 57 px -> 8e166c45; south-west 50 px -> b4d76d5e; both = local fix_r5.py, 0 gen
+create_character v3 ref = wb-south, direction_images south-west = wb-sw, 8 dir -> c4923fe9-255e-4898-944d-d10c4c937a2d (recruit-ready-r5), 1 gen
+animate_character v3 walk 8f south + south-west -> group d4f52538, 2 gen
+build_r5.py: cleanup (34 colours), ready2/, GIFs, compare5.png, 0 gen
+get_balance -> 1950 gen remaining (9 used in round 5)

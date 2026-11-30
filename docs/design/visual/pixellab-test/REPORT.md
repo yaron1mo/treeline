@@ -422,3 +422,115 @@ The budget was 4. 1 generation was not used. The cost of the ready walk for 1 vi
 - The method works for the south view: draw 1 ready-pose frame by hand, give it to `create_character` v3 as the reference (1 generation), then animate the walk with v3 (1 generation a view). The model keeps a pose when the pose is already in the start image.
 - For the other views, give the hand-drawn pose also as `direction_images` (south-west, west and so on), so that the model does not draw the rifle again. Each direction you draw costs 0.25 generation.
 - Then run the A-clean cleanup on all frames.
+
+## 13. Round 5 (2026-11-30): fix the ready pose
+
+Request from Yaroslav (after `compare4.png`). Budget: at most 15 generations.
+
+1. The left arm (the right of the screen in the south view) is a long straight stick across the chest. Make a natural arm: short upper arm, bent elbow near the body, the hand under the handguard, a hand of normal size, a sleeve with camo.
+2. The rifle is a dark bar on a dark body. Give it 2 lighter gun-metal tones (at most 2 new grey colours). Keep the 1 px dark outline.
+3. South-west faces west (side view). It must face front-left (3/4 view), as the A-clean diagonal row. The rifle is at the right shoulder and points forward-left and a little down. Both hands are visible.
+
+### 13.1 Result
+
+| Path | Content |
+| --- | --- |
+| `ready2/south-walk-01.png` ... `-08.png` | South walk, 8 frames, 1x, transparent, canvas 80 x 80. Cleaned (13.4) |
+| `ready2/south-west-walk-01.png` ... `-08.png` | South-west walk, 8 frames, 1x, transparent, canvas 80 x 80. Cleaned (13.4) |
+| `ready2/south-walk.gif`, `ready2/south-west-walk.gif` | 3x, nearest neighbour, background `#6b7a4a`, 8 fps (125 ms a frame) |
+| `compare5.png` | 4x. Rows: round 4 south walk, round 5 south walk, A-clean diagonal walk, round 5 south-west walk. 8 frames each |
+| `work/r5/tries-4x.png` | South: round 4 base, pixen tries 1, 2, 3, the fixed base frame |
+| `work/r5/tries-sw-4x.png` | South-west: A-clean diagonal frame 1, pixen tries 1, 2, 3, the fixed base frame |
+| `work/r5/s-pixen*.png`, `sw-pixen*.png` | The pixen results, not edited |
+| `work/r5/fix_r5.py`, `ops-south.json`, `ops-sw.json` | The pixel fix: the calculation and the workbench operations |
+| `work/r5/wb-south.png`, `wb-sw.png` | The fixed base frames (workbench output). They are the south and south-west views of the new character |
+| `work/r5/zip/` | The PixelLab download (8 rotations, 2 walk clips, not edited) |
+| `work/r5/build_r5.py`, `palette.png` | The cleanup, the GIFs and `compare5.png`. Run it from `docs/design/visual/pixellab-test/` |
+
+Summary:
+
+- South: the 2 arms are bent and short. The upper arms have camo sleeves. The 2 pink hands are on the rifle. The rifle is gun-metal grey with 2 light tones and a black outline. It reads at 1x. The stock is at the right shoulder (the left of the screen). The rifle goes down across the body to the left hip of the pig (the right of the screen). This is a "low ready" carry, not a rifle that points straight at the viewer (13.5, item 1).
+- South-west: the pig faces front-left (3/4 view), the same as the A-clean diagonal. The rifle points forward-left and down. Both hands are on the rifle.
+- Walk: in both views the rifle and the arms stay in the pose in all 8 frames. Only the legs step.
+
+### 13.2 Process and exact prompts
+
+The tool `edit_image_pixen` costs 1 generation for each image. `inpaint_image` and `edit_image` cost 10 for an 80 x 80 canvas. Thus I used pixen for the tries and the free workbench for the fixes.
+
+**South base frame.** Input: `work/r4/base/south.png` (the round 4 rotation).
+
+- Try 1 (USED). The first wording had 534 characters. The client refused it before it was sent: `String should have at most 500 characters`. No cost. The sent wording:
+  > Fix the arms and rifle. Pig soldier holds a short assault rifle at the ready: stock at his right shoulder (image left), rifle points toward the viewer and a little down. Other arm natural: short upper arm, elbow bent close to the body, normal-size hand under the handguard, camo sleeve. Rifle is gun-metal grey with two lighter grey tones and a 1 px black outline, clearly visible on the dark body. Keep size, helmet, head, legs, palette.
+
+  Result: good arms, grey rifle, but the rifle is long and goes down-right to outside the body. The hands are large and the forearms are bare pink.
+- Try 2 (rejected):
+  > Pig soldier, front view. He holds a SHORT rifle at the ready: stock at his right shoulder (image left), rifle points straight toward the viewer and a little down, foreshortened, muzzle low near body centre. Right hand on grip below stock. Left arm: short upper arm, elbow bent close to the body, normal-size pink hand under the handguard. Rifle gun-metal grey, two lighter grey tones, 1 px black outline. Keep size, helmet, head, legs, palette.
+
+  Result: the rifle is horizontal across the chest and points to the right. The body is 4 px wider.
+- Try 3 (rejected). Input = try 1:
+  > Change only the rifle and the left hand. The rifle is shorter and points more down, toward the viewer: stock stays at his right shoulder (image left), the muzzle ends low at the centre of the body above the legs, not at the right side. His left hand (image right) is small and holds the handguard from below, elbow bent close to his side. Both hands smaller, normal size. Keep the grey rifle colours, black outline, head, helmet, legs.
+
+  Result: almost the same as try 1. The face got pink pixels above the snout.
+
+**South-west base frame.** Input: `A-clean/diagonal-walk-01.png` (the correct 3/4 view, no ready pose).
+
+- Try 1 (rejected):
+  > The pig soldier faces front-left (3/4 view). Give him a short assault rifle held at the ready: the stock at his right shoulder, both hands on the rifle (one on the grip, one under the handguard), the rifle points forward-left and a little down. The rifle is gun-metal grey with two lighter grey tones and a 1 px black outline, clearly visible against the dark camo body. Keep the same view, size, helmet, head, legs and palette.
+
+  Result: a long, light rifle that points west (horizontal).
+- Try 2 (rejected):
+  > Pig soldier, 3/4 view facing front-left toward the viewer. He holds a SHORT compact rifle at the ready: stock at his right shoulder, rifle points diagonally down-left toward the viewer at 45 degrees, foreshortened, about 12 px long. Both small pink hands on the rifle, elbows bent close to the body. Rifle gun-metal grey, two lighter grey tones, 1 px black outline. Keep view, size, helmet, head, legs, palette.
+
+  Result: the rifle points west. The body is correct.
+- Try 3 (USED). Input = try 2:
+  > Change only the rifle. Make it shorter (half the length) and tilt it so the muzzle points down-left, toward the bottom-left corner of the image, at 35 degrees below horizontal, as if aimed forward at the ground in front of him. The stock stays at his shoulder, both hands stay on the rifle. Keep the grey colours, black outline, body, head, helmet, legs.
+
+  Result: the rifle points down-left (correct). It is not shorter (it goes to x 13). The front hand is not visible.
+
+**Pixel fix (free).** `fix_r5.py` calculates the changes. `pixelart_workbench edit` (`patch_pixels`, all pixels guarded) applies them. The workbench output is pixel-identical to the local calculation (0 different pixels). The first workbench call had `"layer": 0` and failed with `Unknown layer` (no change). The correct value is `"layer": "image"`.
+
+- South (57 px): the barrel is 3 px shorter (it now ends at the body edge, x 51) with a black end. The pink forearms become camo sleeves (`#2c251b`, `#4a3e2e`, `#786348`, 3 spots `#957d61` / `#3a3426`); the hands stay pink. Screen left: the sleeve is x 27-31, the hand x 32-35. Screen right: the sleeve (elbow) is y 48-49, the hand y 50-53. The rifle greys become the 2 new gun-metal tones: light `#a2a8ad`, mid `#6d737a`.
+- South-west (50 px): the barrel is about 6 px shorter (erase x 13-18, black end at x 19). A new front hand (5 pink px and outline) under the handguard at x 24-27, y 55-57. The rifle greys become `#a2a8ad` and `#6d737a`.
+
+**Character and walk.**
+
+- `create_character`, mode `v3`, `reference_image_url` = `wb-south.png`, `direction_images` = {south-west: `wb-sw.png`}, `n_directions` 8, view low top-down, name `recruit-ready-r5`, id `c4923fe9-255e-4898-944d-d10c4c937a2d`. The south and south-west rotations are the 2 fixed frames as drawn. Description:
+  > zombie pig infantryman, satire, top-down phone game. Olive camo helmet, plate carrier, camo uniform, pink snout, brown floppy ears. Ready pose: he always holds a short grey assault rifle at the ready, the stock at his right shoulder, both hands on the rifle, the rifle points forward and a little down, camo sleeves, hands of normal size.
+- `animate_character`, mode `v3`, directions south and south-west (1 call, 2 jobs), `frame_count` 8, `keep_first_frame` false, name `ready-walk-r5`. `action_description`:
+  > soldier walks forward at a steady pace in the ready pose: the rifle stock stays at his right shoulder, both hands stay on the rifle, the rifle keeps its angle and does not move. Only the legs step; the arms, rifle and head stay still. No muzzle flash.
+- No tool refused a weapon prompt.
+
+### 13.3 Cost
+
+| Item | Calls | Generations |
+| --- | --- | --- |
+| `edit_image_pixen`, 80 x 80 (south 3, south-west 3) | 6 | 6 |
+| `create_character` v3 + reference + 1 direction image, 80 x 80, 8 directions | 1 | 1 |
+| `animate_character` v3, walk 8 frames, 80 x 80, south + south-west | 1 | 2 (1 a direction) |
+| `pixelart_workbench edit` (1 failed, 2 good) | 3 | 0 |
+| `get_balance` 2, `get_upload_url` 2, `wait_for_jobs` 6, `get_character` 1, character ZIP 1, `search_help` 1 | 13 | 0 |
+| **Total round 5** | | **9** (balance 1959 -> 1950 of 2000) |
+
+The budget was 15. 6 generations were not used. The cost of the fix itself was 6 (the pixen tries); the new character and the 2 walk clips were 3. The `create_character` receipt shows 1 generation with 2 directions given by us; the balance agrees.
+
+### 13.4 Cleanup (`build_r5.py`, the method of `tools/clean_a.py`)
+
+- 1 palette for the 16 frames: 121 colours before, 34 after. The 2 gun-metal greys and the darkest colour are fixed entries. The other 31 come from a weighted k-means. See `work/r5/palette.png`.
+- 0 islands of 1-2 px. 143 single noise pixels replaced. 40 edge pixels darkened to close the outline.
+- Size: south 35 px wide, 53-55 px high. South-west 37-40 px wide (the rifle), 50-54 px high. The round 4 south was 35 x 50-51. The new south is 2-3 px higher: pixen made the helmet top 2 px higher.
+
+### 13.5 Defects left
+
+1. **South rifle angle.** The rifle goes down-right across the body (low ready). It does not point straight at the viewer. Pixen did not draw a foreshortened rifle in 3 tries. If Yaroslav wants a rifle that points at the viewer, draw it by hand (round 3 method), but that rifle is short and reads less well at 1x.
+2. **South frames 6-8.** The stock at the right shoulder (left of the screen) becomes a larger dark block, and the head moves up by 1-3 px. The lowest pixel changes from y 65 to y 67 (2 px).
+3. **South face.** The eyes are not visible: the helmet shadow covers them (the same as round 4).
+4. **South-west walk, frames 4-6.** The rifle is 2-3 px longer than in the base frame (the muzzle moves from x 19 to x 16). The lowest pixel changes from y 66 to y 64 (2 px).
+5. **South-west front hand.** It is about 3 x 2 px of pink. At 1x it is a small dot under the handguard.
+6. **Palette.** The round 5 palette (34 colours) is not the A-clean palette (31 colours). The camo, pink and outline colours are near, but not the same. If the game uses A-clean and ready2 frames together, make 1 palette for all.
+7. **Muzzle point for the game flash** (measure per frame before use). South: about x 50-51, y 57-58 (the end of the barrel). South-west: about x 16-19, y 58-61.
+
+### 13.6 Recommendation (round 5)
+
+- `edit_image_pixen` (1 generation) is a good tool for pose fixes on 1 frame: it keeps the body, the palette and the outline. It does not follow exact angles or lengths. Do 2-3 tries, take the best, then fix the length and the colours with the workbench (free, exact).
+- Give the fixed views to `create_character` v3 as the reference and as `direction_images`. Then v3 walk keeps the pose in both views (1 generation a view).
+- For the other 6 directions: fix 1 frame for each with pixen (about 2-3 generations a direction), give them as `direction_images` (0.25 each), then animate (1 a view and animation). Estimate for 8 directions x 1 walk: about 25-30 generations.
