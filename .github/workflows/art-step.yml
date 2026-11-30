@@ -54,7 +54,7 @@ jobs:
           $out = "$env:RUNNER_TEMP\spec.md"
           ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox read-only --output-last-message $out -
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { exit 1 }
-          $body = "## Art step spec (Astra)`n`n" + (Get-Content $out -Raw)
+          $body = "## Art step spec (Astra)`n`n" + (Get-Content $out -Raw -Encoding utf8)
           [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\spec-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
           gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\spec-comment.md"
 
