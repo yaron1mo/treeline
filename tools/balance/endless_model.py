@@ -9,7 +9,8 @@ One command runs the whole model:
 What it does:
 1. Makes the endless waves with the current wave generator (tools/balance/make_waves.py), past wave 20,
    into tools/balance/endless_waves.csv (fixed seed; waves 1-20 keep the target_curve.csv ratios, waves past
-   20 grow the threat budget by target_growth_past_20 per wave).
+   20 grow the threat budget by target_growth_past_20 per wave; target_scale multiplies every wave
+   target - the model's difficulty-curve lever, tuned so the scripted strategies reach about wave 15-25).
 2. Builds the C# harness (tools/balance/EndlessModel.cs over Treeline.Sim; Mono mcs when available, else dotnet).
 3. Runs the bots on the one main map (Forest belts): 4 scripted strategies, then a random search of
    random_runs random squads + node orders (fixed seeds), then evo_generations evolutionary generations
@@ -17,9 +18,11 @@ What it does:
 4. Writes every run to CSV and the imbalance metrics + report to docs/balance/endless-model/.
 
 Rules of the model (issue #83): 1 map; endless waves, result = last wave held; base points per wave held;
-base nodes bought every 5 waves from unity/Assets/Data/meta_nodes.csv (cost = tier, costs are the balance
-parameters under test); the howitzer call from wave 1; defence units read from units.csv, so new units join
-without a code change. Model parameters live in tools/balance/endless_rules.csv. No unit value is changed.
+base nodes bought every 5 waves from unity/Assets/Data/meta_nodes.csv through the Sim's MetaTree (#85;
+cost = tier, costs are the balance parameters under test; unlock nodes gate units, stat nodes change the
+live unit table); the howitzer support call from wave 1 (not a node; Battle.TryCallSupport); engineering
+structures (trench, wire, hedgehogs) via Battle.TryBuild; defence units read from units.csv, so new units
+join without a code change. Model parameters live in tools/balance/endless_rules.csv. No unit value is changed.
 """
 
 import argparse
@@ -62,6 +65,22 @@ def reward_of(units, uid):
     return float(v) if v else float(u.get("threat_value") or 0)
 
 
+def load_nodes(path):
+    """meta_nodes.csv (#85 format): one row per effect, a node may have several rows. Returns the unique
+    node ids in file order and a dict id -> {branch, tier, requires, cost} (cost empty = tier)."""
+    nodes, by_id = [], {}
+    for r in read_csv(path):
+        nid = r["node"].strip()
+        if not nid or nid in by_id:
+            continue
+        cost = r["cost"].strip()
+        by_id[nid] = {"branch": r["branch"].strip(), "tier": int(r["tier"]),
+                      "requires": r["requires"].strip(),
+                      "cost": float(cost) if cost else float(r["tier"])}
+        nodes.append(nid)
+    return nodes, by_id
+
+
 def endless_targets(cfg):
     """Target defence cost per wave: waves 1-20 keep the target_curve.csv ratio rule (money before the wave
     over wave cost, money = start_budget + wave_income + kill_reward_share x rewards of earlier waves);
@@ -83,6 +102,7 @@ def endless_targets(cfg):
             curve.append((int(r["wave_from"]), int(r["wave_to"]), float(r["min_ratio"]), float(r["max_ratio"] or 0)))
     n = int(cfg["max_waves"])
     growth = float(cfg["target_growth_past_20"])
+    scale = float(cfg.get("target_scale", 1.0))
     targets = {}
     money = rules["start_budget"]
     for w in range(1, min(20, n) + 1):
@@ -96,6 +116,8 @@ def endless_targets(cfg):
         money += rules["wave_income"] + rules["kill_reward_share"] * rewards.get(w, 0.0)
     for w in range(21, n + 1):
         targets[w] = targets[20] * growth ** (w - 20)
+    if scale != 1.0:
+        targets = {w: t * scale for w, t in targets.items()}
     return targets
 
 
@@ -190,28 +212,28 @@ def run_harness(runner, rows, tag, cfg):
 
 SCRIPTED = {
     "infantry_fort": {
-        "squad": ["rifle_squad", "rifle_squad", "machine_gun", "machine_gun", "anti_tank", "mortar",
-                  "rifle_squad", "machine_gun"],
+        "squad": ["rifle_squad", "rifle_squad", "grenadier", "anti_tank", "mortar", "air_defence",
+                  "marksman", "stugna"],
         "fort": 3,
-        "order_head": ["a2", "a3", "a1", "a6", "a4", "a5", "a7", "a8", "a9", "a10"],
+        "order_head": ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10"],
     },
     "drones_fpv": {
-        "squad": ["recon_drone", "fpv_operator", "fpv_operator", "bomber_operator", "bomber_operator",
-                  "air_defence", "machine_gun", "recon_drone"],
+        "squad": ["bomber_operator", "recon_drone", "fpv_operator", "ew_station", "rifle_squad",
+                  "bomber_operator", "fpv_fibre_operator", "grenadier"],
         "fort": 0,
-        "order_head": ["d1", "d2", "d3", "d4", "d5", "d7", "d6", "d8", "d9", "d10"],
+        "order_head": ["d1", "d2", "a1", "a5", "d5", "d6", "d7", "d8", "d9", "d10"],
     },
     "artillery_recon": {
-        "squad": ["mortar", "mortar", "sniper", "anti_tank", "machine_gun", "recon_drone",
-                  "rifle_squad", "mortar"],
+        "squad": ["mortar", "mortar", "anti_tank", "recon_drone", "rifle_squad", "grenadier",
+                  "marksman", "sniper"],
         "fort": 1,
-        "order_head": ["i1", "i4", "i2", "i8", "i10", "i7", "i5", "i3", "i9", "i6"],
+        "order_head": ["i1", "i4", "i2", "a2", "a3", "a4", "i9", "i8", "i10", "i7"],
     },
     "mixed": {
-        "squad": ["rifle_squad", "machine_gun", "mortar", "anti_tank", "fpv_operator", "recon_drone",
-                  "bomber_operator", "sniper"],
+        "squad": ["rifle_squad", "grenadier", "mortar", "bomber_operator", "recon_drone", "anti_tank",
+                  "fpv_operator", "ew_station"],
         "fort": 1,
-        "order_head": ["a2", "d1", "i1", "a3", "d2", "a1", "i4", "a6", "d3", "a4"],
+        "order_head": ["a2", "d1", "i1", "a1", "d2", "a5", "d5", "a3", "d8", "a4"],
     },
 }
 
@@ -305,7 +327,7 @@ def ablation_rows(base_row, all_nodes, nodes_by_id, cfg, start_rid):
             if x in out:
                 continue
             out.append(x)
-            stack.extend(nodes_by_id[x]["requires"].split("|") if nodes_by_id[x]["requires"] else [])
+            stack.extend(nodes_by_id[x]["requires"].split() if nodes_by_id[x]["requires"] else [])
         return out
 
     for nid in all_nodes:
@@ -524,6 +546,7 @@ def main():
     ap.add_argument("--quick", action="store_true", help="small test run")
     ap.add_argument("--regen-waves", action="store_true", help="regenerate endless_waves.csv")
     ap.add_argument("--skip-search", action="store_true", help="only scripted strategies + ablation")
+    ap.add_argument("--scripted-only", action="store_true", help="only the 4 scripted strategies (curve tuning)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -537,10 +560,10 @@ def main():
     runner = build_harness()
     print("harness:", " ".join(runner), flush=True)
 
-    all_nodes = [r["id"] for r in read_csv(os.path.join(DATA, "meta_nodes.csv"))]
-    nodes_by_id = {r["id"]: r for r in read_csv(os.path.join(DATA, "meta_nodes.csv"))}
-    defence_ids = [r["id"] for r in read_csv(os.path.join(DATA, "units.csv")) if r["side"] == "defence"]
+    all_nodes, nodes_by_id = load_nodes(os.path.join(DATA, "meta_nodes.csv"))
     units_csv = read_csv(os.path.join(DATA, "units.csv"))
+    defence_ids = [r["id"] for r in units_csv
+                   if r["side"] == "defence" and r.get("behaviour", "") != "support_call"]
 
     rng = random.Random(83)   # fixed seed of the search itself
     all_runs, all_units = [], []
@@ -551,6 +574,17 @@ def main():
     runs, units = run_harness(runner, rows, "scripted", cfg)
     all_runs += runs
     all_units += units
+
+    if args.scripted_only:
+        write_csv(os.path.join(OUTDIR, "runs.csv"), all_runs, list(all_runs[0].keys()))
+        write_csv(os.path.join(OUTDIR, "units.csv"), all_units, list(all_units[0].keys()))
+        by = {}
+        for r in all_runs:
+            by.setdefault(r["strategy"], []).append(int(r["last_wave"]))
+        for k in sorted(by):
+            print(f"  {k}: mean last wave {mean(by[k]):.2f} max {max(by[k])} (n={len(by[k])})", flush=True)
+        print(f"done in {time.time()-t0:.0f}s: {len(all_runs)} runs -> {OUTDIR}")
+        return
 
     if not args.skip_search:
         rows = random_rows(all_nodes, defence_ids, cfg, rid, rng)
