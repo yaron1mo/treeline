@@ -1,0 +1,10 @@
+unit,damage_dealt,cost_placed,damage_per_cost,ratio_to_median,flag
+rifle_squad,13345.2,14300.0,0.933,17.6,outlier_high
+machine_gun,27053.8,28200.0,0.959,18.09,outlier_high
+sniper,18235.0,14700.0,1.24,23.4,outlier_high
+mortar,2896.8,54950.0,0.053,1.0,
+anti_tank,3538.6,67500.0,0.052,0.98,
+air_defence,0.0,11500.0,0.0,0.0,outlier_low
+fpv_operator,5897.2,68400.0,0.086,1.62,
+bomber_operator,716.3,27450.0,0.026,0.49,outlier_low
+recon_drone,0.0,11325.0,0.0,0.0,outlier_low
