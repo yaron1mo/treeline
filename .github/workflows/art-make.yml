@@ -21,7 +21,8 @@ jobs:
         with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 0 }
       - name: Branch and issue text
         run: |
-          if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD; else git checkout -q -B "$BR"; fi
+          if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD; else git checkout -q -B "$BR" && git push -q origin "$BR"; fi
+          test -d docs/design/visual/approved || { echo "approved/ missing on $BR"; exit 1; }
           gh issue view "$N" --repo "${{ github.repository }}" --comments > "$RUNNER_TEMP/issue.md"
       - run: python3 -m pip install -q pillow
       - name: MCP config
@@ -40,6 +41,8 @@ jobs:
             You are the pixel artist operator of Treeline. Attempt ${{ inputs.attempt }} of 2.
             Read the issue and all its comments in ${{ runner.temp }}/issue.md. The comment "Art step spec (Astra)" is your
             task. If there is an Astra review with REWORK, fix exactly its numbered points.
+            First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
+            this branch (it starts from the integration branch and has docs/design/visual/approved/).
             Hard rules:
             1. Start ONLY from the start files of the spec (docs/design/visual/approved/). Never create a new character from
                text. Use PixelLab edit, inpaint, pixelart_workbench and animate-from-start-frame tools.

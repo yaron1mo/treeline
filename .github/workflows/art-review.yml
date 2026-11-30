@@ -1,6 +1,10 @@
 name: Art review
 # Called by art-step.yml. Astra checks the candidates against the spec. Output: verdict ACCEPT or REWORK.
 on:
+  workflow_dispatch:
+    inputs:
+      issue: { required: true, description: 'Art issue number' }
+      attempt: { required: true, description: 'Attempt number (report file)' }
   workflow_call:
     inputs:
       issue: { required: true, type: string }
@@ -24,7 +28,12 @@ jobs:
       N: ${{ inputs.issue }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: 'art/issue-${{ inputs.issue }}', fetch-depth: 1, persist-credentials: false, clean: false, lfs: false }
+        with: { ref: 'art/issue-${{ inputs.issue }}', fetch-depth: 1, persist-credentials: true, clean: false, lfs: true }
+      - name: Approved files from the integration branch
+        run: |
+          git fetch -q --depth 1 origin codex/playable-steppe-patch-integration
+          git checkout FETCH_HEAD -- docs/design/visual/approved
+          git lfs pull --include "docs/design/visual/**"
       - id: r
         name: Astra reviews
         run: |

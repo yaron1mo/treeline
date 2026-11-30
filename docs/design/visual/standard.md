@@ -29,7 +29,7 @@ Do not make final frames with a general image generator. It does not keep the sa
 
 - Style reference: the recruit of PR #8 (`docs/design/visual/pixellab-test/reference/`). Each new unit uses it as the style reference.
 - Density: **1.0× of the PR #8 density, cleaned ("A-clean")** (Yaroslav, 2026-11-29). 1.25× was too dense; 1.1× changed the character (smaller helmet).
-- Infantry body height: **50 px** (1×), width about 35 px. Other units scale from it: see the table in section 4.
+- Infantry body height: **50 px ±1 px** (1×), width about 35 px. Other units scale from it: see the table in section 4.
 - Canvas: **80 × 80 px** for infantry animations, square, transparent. The ground point (between the feet, or the centre of the hull) is at the same canvas pixel in all frames and views.
 - Straight and diagonal views of one unit: body height and width within ±5%.
 

@@ -49,6 +49,7 @@ jobs:
             "## Checks (5-10 pass/fail checks that you will use in the review; each one visible in the compare sheet)",
             "## Budget (PixelLab generations, at most what the brief says, else 6)",
             "If the brief asks for more than one step, keep only the FIRST step and list the others under '## Later steps'. If the brief is unclear, choose the reading that keeps the approved parts and write your choice under '## Assumptions'.",
+            "Measure Keep checks against the start file (same pixels, same rows), not against absolute numbers of the standard. Sizes in the standard have a tolerance of 1 px.",
             "Do not change repo files."
           )
           $out = "$env:RUNNER_TEMP\spec.md"
