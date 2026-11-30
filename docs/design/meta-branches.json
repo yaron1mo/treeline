@@ -11,7 +11,8 @@
           "tier": 1,
           "requires": [],
           "effect": "+1 squad slot (7 in total).",
-          "why": "More types in one squad is the main way to get depth."
+          "why": "More types in one squad is the main way to get depth.",
+          "cost_points": 1
         },
         {
           "id": "a2",
@@ -19,7 +20,8 @@
           "tier": 1,
           "requires": [],
           "effect": "Ground units get +15% HP.",
-          "why": "Plates and helmets keep soldiers alive longer."
+          "why": "Plates and helmets keep soldiers alive longer.",
+          "cost_points": 1
         },
         {
           "id": "a3",
@@ -27,7 +29,8 @@
           "tier": 1,
           "requires": [],
           "effect": "Ground units get +10% accuracy.",
-          "why": "Real armies train shooting first."
+          "why": "Real armies train shooting first.",
+          "cost_points": 1
         },
         {
           "id": "a4",
@@ -38,7 +41,8 @@
             "a3"
           ],
           "effect": "Opens step 2 of the assault unit paths.",
-          "why": "Experienced soldiers learn a second role."
+          "why": "Experienced soldiers learn a second role.",
+          "cost_points": 2
         },
         {
           "id": "a5",
@@ -48,7 +52,8 @@
             "a1"
           ],
           "effect": "Opens the Igla and Stugna paths of the grenadier.",
-          "why": "This line holds the early waves; it is also the key for FPV."
+          "why": "This line holds the early waves; it is also the key for FPV.",
+          "cost_points": 2
         },
         {
           "id": "a6",
@@ -58,7 +63,9 @@
             "a2"
           ],
           "effect": "Ground units slowly regain HP when no enemy is near.",
-          "why": "Simple first aid; wounds only, no fatigue."
+          "why": "Simple first aid; wounds only, no fatigue.",
+          "cost_points": 2,
+          "cut_candidate": "Field medicine overlaps with body armour (a2); both keep soldiers alive."
         },
         {
           "id": "a7",
@@ -68,7 +75,9 @@
             "a4"
           ],
           "effect": "Ground units get +15% damage.",
-          "why": "Trained squads shoot as one."
+          "why": "Trained squads shoot as one.",
+          "cost_points": 3,
+          "cut_candidate": "Fire discipline overlaps with range practice (a3); join them as one node with 2 levels."
         },
         {
           "id": "a8",
@@ -78,7 +87,8 @@
             "a4"
           ],
           "effect": "+1 squad slot (8 in total).",
-          "why": "A deeper position holds more types."
+          "why": "A deeper position holds more types.",
+          "cost_points": 3
         },
         {
           "id": "a9",
@@ -88,7 +98,8 @@
             "a7"
           ],
           "effect": "Opens step 3 of the assault unit paths.",
-          "why": "Veterans earn their badge."
+          "why": "Veterans earn their badge.",
+          "cost_points": 4
         },
         {
           "id": "a10",
@@ -99,7 +110,8 @@
             "d4"
           ],
           "effect": "Opens the machine-gun UGV and the grenade-launcher UGV.",
-          "why": "Cheap robots replace soldiers; they need drone operators."
+          "why": "Cheap robots replace soldiers; they need drone operators.",
+          "cost_points": 4
         }
       ]
     },
@@ -114,7 +126,8 @@
           "tier": 1,
           "requires": [],
           "effect": "Recon drone sight radius +25%.",
-          "why": "Recon drone has no branch; it belongs to the drones, so its stats grow here."
+          "why": "Recon drone has no branch; it belongs to the drones, so its stats grow here.",
+          "cost_points": 1
         },
         {
           "id": "d2",
@@ -122,15 +135,17 @@
           "tier": 1,
           "requires": [],
           "effect": "Bomber drone carries more: +1 bomb.",
-          "why": "The bomber is the base of the drone line."
+          "why": "The bomber is the base of the drone line.",
+          "cost_points": 1
         },
         {
           "id": "d3",
-          "name": "Spare batteries",
+          "name": "Recon slot",
           "tier": 1,
           "requires": [],
-          "effect": "Drones stay in the air 20% longer.",
-          "why": "Battery life limits real drones."
+          "effect": "+1 slot only for a recon drone. Recon drones stay in the air all the time.",
+          "why": "Yaroslav: recon drones always hang in the air; Birds get a special slot like the Assault slots.",
+          "cost_points": 1
         },
         {
           "id": "d4",
@@ -140,7 +155,8 @@
             "d2"
           ],
           "effect": "Opens step 2 of the drone unit paths.",
-          "why": "A trained operator flies a better line."
+          "why": "A trained operator flies a better line.",
+          "cost_points": 2
         },
         {
           "id": "d5",
@@ -151,7 +167,8 @@
             "a5"
           ],
           "effect": "Unlocks the FPV drone (radio, stopped by EW).",
-          "why": "Needs the bomber line and the anti-tank line (decided rule)."
+          "why": "Needs the bomber line and the anti-tank line (decided rule).",
+          "cost_points": 2
         },
         {
           "id": "d6",
@@ -161,7 +178,9 @@
             "d5"
           ],
           "effect": "FPV build cost -20%.",
-          "why": "Scaling path: the real FPV costs a few hundred dollars."
+          "why": "Scaling path: the real FPV costs a few hundred dollars.",
+          "cost_points": 3,
+          "cut_candidate": "Cheap parts and bulk order are one scaling idea; keep one."
         },
         {
           "id": "d7",
@@ -171,7 +190,8 @@
             "d5"
           ],
           "effect": "Improved FPV: +20% damage, longer range.",
-          "why": "FPV type path: a factory makes a better drone."
+          "why": "FPV type path: a factory makes a better drone.",
+          "cost_points": 3
         },
         {
           "id": "d8",
@@ -181,7 +201,8 @@
             "d4"
           ],
           "effect": "Unlocks the mini EW station (support utility).",
-          "why": "EW belongs to the drone branch (decided)."
+          "why": "EW belongs to the drone branch (decided).",
+          "cost_points": 3
         },
         {
           "id": "d9",
@@ -191,7 +212,8 @@
             "d7"
           ],
           "effect": "Top FPV: EW does not stop it.",
-          "why": "FPV type path: a cable cannot be jammed."
+          "why": "FPV type path: a cable cannot be jammed.",
+          "cost_points": 4
         },
         {
           "id": "d10",
@@ -201,7 +223,9 @@
             "d6"
           ],
           "effect": "Each FPV slot gives +1 FPV per battle.",
-          "why": "Scaling path: more drones for the same slot."
+          "why": "Scaling path: more drones for the same slot.",
+          "cost_points": 4,
+          "cut_candidate": "Bulk order and cheap parts are one scaling idea; keep one."
         }
       ]
     },
@@ -216,7 +240,8 @@
           "tier": 1,
           "requires": [],
           "effect": "Shows the number of waves and the attacker types of the level.",
-          "why": "First forecast item (decided)."
+          "why": "First forecast item (decided).",
+          "cost_points": 1
         },
         {
           "id": "i2",
@@ -226,7 +251,9 @@
             "i1"
           ],
           "effect": "Shows the composition of the next wave.",
-          "why": "Second forecast item."
+          "why": "Second forecast item.",
+          "cost_points": 2,
+          "cut_candidate": "Wave watch can join level briefing (i1) as its second level."
         },
         {
           "id": "i3",
@@ -237,7 +264,9 @@
             "d1"
           ],
           "effect": "Shows the best enemy route.",
-          "why": "Last forecast item; the recon drone gives the data."
+          "why": "Last forecast item; the recon drone gives the data.",
+          "cost_points": 4,
+          "cut_candidate": "Best route can join the recon-linked call (i7): the same recon data."
         },
         {
           "id": "i4",
@@ -245,7 +274,8 @@
           "tier": 1,
           "requires": [],
           "effect": "Unlocks the howitzer support call (aimed by hand).",
-          "why": "First support call at release."
+          "why": "First support call at release.",
+          "cost_points": 1
         },
         {
           "id": "i5",
@@ -255,7 +285,8 @@
             "i4"
           ],
           "effect": "Unlocks the rocket salvo support call.",
-          "why": "Second support call."
+          "why": "Second support call.",
+          "cost_points": 3
         },
         {
           "id": "i6",
@@ -265,7 +296,8 @@
             "i5"
           ],
           "effect": "Unlocks the air strike support call.",
-          "why": "Third support call; strongest, longest cooldown."
+          "why": "Third support call; strongest, longest cooldown.",
+          "cost_points": 4
         },
         {
           "id": "i7",
@@ -276,7 +308,8 @@
             "d1"
           ],
           "effect": "Artillery can call itself on targets that the recon drone sees. Manual aim stays.",
-          "why": "Decided: automatic call through the recon drone."
+          "why": "Decided: automatic call through the recon drone.",
+          "cost_points": 3
         },
         {
           "id": "i8",
@@ -286,7 +319,8 @@
             "i1"
           ],
           "effect": "Opens smoke and mines for the mortar.",
-          "why": "Mortar is the fire-support base unit (decided)."
+          "why": "Mortar is the fire-support base unit (decided).",
+          "cost_points": 2
         },
         {
           "id": "i9",
@@ -296,7 +330,8 @@
             "a4"
           ],
           "effect": "Opens the sniper path of the marksman.",
-          "why": "Sniper belongs to intelligence (decided)."
+          "why": "Sniper belongs to intelligence (decided).",
+          "cost_points": 3
         },
         {
           "id": "i10",
@@ -306,9 +341,21 @@
             "i1"
           ],
           "effect": "Retreat from a battle keeps a part of the earned money.",
-          "why": "The retreat ability is upgradeable (decided)."
+          "why": "The retreat ability is upgradeable (decided).",
+          "cost_points": 2
         }
       ]
     }
-  ]
+  ],
+  "decided": {
+    "date": "2026-11-30",
+    "by": "Yaroslav",
+    "recon_drone": "Birds. Recon drones stay in the air all the time.",
+    "branch_size": "10/10/10 now; cut to 8/8/8 if a node is not needed (cut_candidate marks).",
+    "slots": "Assault gives the most (a1, a8: 6 -> 8). Birds: 1 special recon-drone slot (d3). Veteran slots: open; if yes, a separate node in Intelligence.",
+    "wave_count": "Joined with the attacker types in i1.",
+    "support_calls": "All three in Intelligence.",
+    "ew_safe_own_drones": "No.",
+    "cost": "Points per level: a finished level gives points; node cost = tier (1-4 points). No money for base nodes."
+  }
 }

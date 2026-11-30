@@ -1,6 +1,6 @@
 # Meta upgrade trees of the base
 
-Proposal by the designer agent, 2026-11-30, issue #72. Yaroslav decides. Nothing here is **Decided**.
+Proposal by the designer agent, 2026-11-30, issue #72. Yaroslav answered the open questions on 2026-11-30 (section **Decided**). The node list is a proposal until Yaroslav approves the PR.
 
 Goal: give the player upgrades of the base that make whole groups better and unlock things. Unit upgrades (paths of one unit) are not here; see [progression.md](progression.md), section "Final defence roster".
 
@@ -44,7 +44,7 @@ Everything that flies, plus EW and the recon drone. One path improves the FPV ty
 | --- | --- | --- | --- | --- | --- |
 | d1 | Recon optics | 1 | – | Recon drone sight radius +25%. | Recon drone has no branch; it belongs to the drones, so its stats grow here. |
 | d2 | Bomber racks | 1 | – | Bomber drone carries more: +1 bomb. | The bomber is the base of the drone line. |
-| d3 | Spare batteries | 1 | – | Drones stay in the air 20% longer. | Battery life limits real drones. |
+| d3 | Recon slot | 1 | – | +1 slot only for a recon drone. Recon drones stay in the air all the time. | Yaroslav: recon drones always hang in the air; Birds get a special slot like the Assault slots. |
 | d4 | Operator course | 2 | d2 | Opens step 2 of the drone unit paths. | A trained operator flies a better line. |
 | d5 | Improvised FPV | 2 | d2, a5 | Unlocks the FPV drone (radio, stopped by EW). | Needs the bomber line and the anti-tank line (decided rule). |
 | d6 | Cheap parts | 3 | d5 | FPV build cost -20%. | Scaling path: the real FPV costs a few hundred dollars. |
@@ -55,7 +55,7 @@ Everything that flies, plus EW and the recon drone. One path improves the FPV ty
 
 ## Intelligence
 
-Information first: what comes, how many, and which way. Then fire support: calls and the mortar. The recon drone is a utility of the Drones branch (see open question 1).
+Information first: what comes, how many, and which way. Then fire support: calls and the mortar. The recon drone belongs to the Birds branch (decided).
 
 | id | name | tier | requires | effect | why |
 | --- | --- | --- | --- | --- | --- |
@@ -76,12 +76,31 @@ Information first: what comes, how many, and which way. Then fire support: calls
 2. A check that each branch is used: measure how often each node is in a winning run (a dead branch is not allowed; imbalance is).
 3. Measure the smallest slot count that works (6, 7, 8) with `mistral/squads`.
 
-## Open questions for Yaroslav
+## Decided (Yaroslav, 2026-11-30)
 
-1. **Recon drone upgrades: Drones or Intelligence?** (a) Drones (recommended): the recon drone is a drone; its stats (d1) grow with the other drones; Intelligence keeps the information and the calls, and links to d1. (b) Intelligence: one branch holds all information. (c) Split: sight in Drones, the link to artillery in Intelligence (now).
-2. **Branch size:** (a) 10/10/10 (recommended: enough for a 30–50 hour counter if each node costs more than the last). (b) 8/8/8. (c) 12/12/12.
-3. **Where do the slots come from?** (a) Assault gives 2 slots (7 and 8; recommended: simple). (b) Slots also come from the chapters. (c) One slot per branch.
-4. **Is the number of waves a separate forecast item?** (a) Joined with attacker types in i1 (recommended: saves a node). (b) Separate node.
-5. **Support calls: all three in Intelligence?** (a) Yes (recommended: one category, decided). (b) Air strike goes to Drones (aircraft are "birds").
-6. **EW and fibre-optic FPV:** should the player get a node that makes own EW safe for own radio drones? (a) No (recommended: keep 10). (b) Yes, replaces d10.
-7. **Cost of nodes:** points per tier, or money? Claude proposes numbers after your choice.
+1. Recon drone: in **Birds**. Recon drones stay in the air all the time.
+2. Branch size: **10/10/10 now**. If a node is not needed, cut to **8/8/8** (Yaroslav: 8 is the optimum). Cut candidates are below.
+3. Slots: **Assault gives the most** (a1 and a8: 6 → 8). **Birds: 1 special slot for a recon drone** (d3). **Open:** separate slots for veterans; if yes, they are a separate node in Intelligence.
+4. Number of waves: **joined with the attacker types** in i1.
+5. Support calls: **all three in Intelligence**.
+6. A node that makes own EW safe for own radio drones: **no**.
+7. Cost: **points per level**. A finished level gives points. A node costs its tier in points (tier 1 = 1 point … tier 4 = 4 points). Money is not used for base nodes.
+
+## Cost (proposal, Claude)
+
+| Branch | Points for all 10 nodes |
+| --- | --- |
+| Assault | 23 |
+| Birds | 24 |
+| Intelligence | 25 |
+| Total | 72 |
+
+Level reward (proposal): 1 point for a win, +1 point for 3 stars. Mistral measures how many levels a player needs for each branch.
+
+## Cut candidates (to reach 8/8/8)
+
+| Branch | Cut | Reason |
+| --- | --- | --- |
+| Assault | a6 Field medicine, a7 Fire discipline | a6 overlaps with a2 (body armour); a7 overlaps with a3 (range practice): join as one node with 2 levels. |
+| Birds | d6 Cheap parts or d10 Bulk order | One scaling idea; keep one. |
+| Intelligence | i2 Wave watch, i3 Best route | i2 joins i1 as its second level; i3 joins i7 (the same recon data). |
