@@ -17,6 +17,6 @@ random_runs,300,"Random search: this many random squads + node orders (issue #83
 evo_generations,3,"Evolutionary step: this many generations after the random search."
 evo_keep_share,0.2,"Keep the best this share of a generation (issue #83: best 20%)."
 evo_population,300,"Runs per generation (elites + offspring)."
-ablation_seeds,5,"Seeds per ablation pair (with node / without node)."
+ablation_seeds,8,"Seeds per ablation pair (with node / without node)."
 threads,0,"Runs in parallel; 0 = all cores."
 line_health,90,"Endless run is up to max_waves long; battle_rules line_health 60 was set for a 20-wave run, so the model scales it (60/20 per wave x 30 = 90). Model parameter, battle_rules.csv unchanged."

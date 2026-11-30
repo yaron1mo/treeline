@@ -375,31 +375,37 @@ def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units
     vals = sorted(v["value_per_point"] for v in node_value)
     med = vals[len(vals) // 2] if vals else 0.0
     for v in node_value:
+        # ablation noise: at ablation_seeds seeds a difference of one wave is within noise; flag only
+        # clearly harmful (< -0.5 wave per point) or, when the median is positive, > 3x the median
         v["flag"] = ""
-        if v["value_per_point"] < 0:
+        if v["value_per_point"] < -0.5:
             v["flag"] = "too_weak_for_cost"
         elif med > 0 and v["value_per_point"] > 3 * med:
             v["flag"] = "too_strong_for_cost"
 
     # 4. unit damage per cost (all runs): damage dealt by the unit type / build cost of the units placed
-    dmg, cost = {}, {}
+    dmg, cost, shots = {}, {}, {}
     for r in all_units:
         u = r["unit"]
         if u not in build_cost:
             continue
         dmg[u] = dmg.get(u, 0.0) + float(r["damage_dealt"])
         cost[u] = cost.get(u, 0.0) + int(r["spawned"]) * build_cost[u]
+        shots[u] = shots.get(u, 0) + int(r["shots_fired"])
     dpc = []
     for u in defence_ids:
         if cost.get(u, 0) > 0:
             dpc.append({"unit": u, "damage_dealt": round(dmg[u], 1), "cost_placed": round(cost[u], 1),
+                        "shots_fired": shots.get(u, 0),
                         "damage_per_cost": round(dmg[u] / cost[u], 3)})
     dvals = sorted(d["damage_per_cost"] for d in dpc)
     dmed = dvals[len(dvals) // 2] if dvals else 0.0
     for d in dpc:
         r = d["damage_per_cost"] / dmed if dmed else 0
         d["ratio_to_median"] = round(r, 2)
-        d["flag"] = "outlier_high" if r > 2 else ("outlier_low" if r < 0.5 else "")
+        # a unit that never fired (no target in the waves reached, e.g. air defence before the first
+        # helicopter) is not an imbalance candidate, only a table row
+        d["flag"] = ("outlier_high" if r > 2 else ("outlier_low" if r < 0.5 else "")) if d["shots_fired"] > 0 else ""
 
     # 5. the ONE largest imbalance: the flagged item with the largest relative deviation
     cands = []
@@ -414,10 +420,13 @@ def metrics(cfg, all_runs, all_units, all_nodes, nodes_by_id, defence_ids, units
                           f"node {v['node']} value per point {v['value_per_point']} vs median {med} (cost {v['cost']:.0f})"))
         if v["flag"] == "too_weak_for_cost":
             cands.append(("node_weak", abs(v["value_per_point"]) + 1, v["node"],
-                          f"node {v['node']} value per point {v['value_per_point']} (below 0, cost {v['cost']:.0f})"))
+                          f"node {v['node']} value per point {v['value_per_point']} (below -0.5, cost {v['cost']:.0f})"))
     for d in dpc:
-        if d["flag"]:
-            cands.append(("unit_" + d["flag"], max(d["ratio_to_median"], 1 / max(d["ratio_to_median"], 1e-9)), d["unit"],
+        if d["flag"] == "outlier_high":
+            cands.append(("unit_high", d["ratio_to_median"], d["unit"],
+                          f"unit {d['unit']} damage per cost {d['damage_per_cost']} = {d['ratio_to_median']}x the median {dmed}"))
+        elif d["flag"] == "outlier_low":
+            cands.append(("unit_low", dmed / max(d["damage_per_cost"], 0.1 * dmed), d["unit"],
                           f"unit {d['unit']} damage per cost {d['damage_per_cost']} = {d['ratio_to_median']}x the median {dmed}"))
     largest = max(cands, key=lambda c: c[1]) if cands else None
 
@@ -433,7 +442,7 @@ def write_csv(path, rows, fields):
         w.writerows(rows)
 
 
-def write_report(cfg, m, elapsed):
+def write_report(cfg, m, elapsed, all_runs):
     os.makedirs(OUTDIR, exist_ok=True)
     L = []
     L.append("# Endless-wave balance model — first report (issue #83)\n")
@@ -442,6 +451,18 @@ def write_report(cfg, m, elapsed):
              f"Map: Forest belts. Waves: endless_waves.csv has {n_waves_file} waves (past wave 20), runs capped at "
              f"max_waves={int(cfg['max_waves'])}, fixed wave seed {int(cfg['wave_seed'])}. "
              f"Runs: see runs.csv. No unit value was changed.\n")
+
+    L.append("## 0. Search progress (mean last wave per phase)\n")
+    L.append("| phase | runs | mean last wave | max |")
+    L.append("| --- | --- | --- | --- |")
+    import collections
+    by = collections.defaultdict(list)
+    for r in all_runs:
+        if not r["phase"].startswith("abl_"):
+            by[r["phase"]].append(int(r["last_wave"]))
+    for ph in sorted(by):
+        L.append(f"| {ph} | {len(by[ph])} | {round(mean(by[ph]), 2)} | {max(by[ph])} |")
+    L.append("")
 
     L.append("## 1. Spread of the last wave between the 4 scripted strategies\n")
     L.append("| strategy | runs | mean last wave | max | mean points spent | ratio to best |")
@@ -571,8 +592,8 @@ def main():
     write_csv(os.path.join(OUTDIR, "node_value.csv"), m["node_value"],
               ["node", "branch", "cost", "mean_with", "mean_without", "value_per_point", "bought_in_with_runs", "flag"])
     write_csv(os.path.join(OUTDIR, "unit_damage_per_cost.csv"), m["unit_dpc"],
-              ["unit", "damage_dealt", "cost_placed", "damage_per_cost", "ratio_to_median", "flag"])
-    write_report(cfg, m, time.time() - t0)
+              ["unit", "damage_dealt", "cost_placed", "shots_fired", "damage_per_cost", "ratio_to_median", "flag"])
+    write_report(cfg, m, time.time() - t0, all_runs)
     print(f"done in {time.time()-t0:.0f}s: {len(all_runs)} runs -> {OUTDIR}")
     if m["largest"]:
         print("largest imbalance:", m["largest"][3])
