@@ -35,6 +35,9 @@ jobs:
           open(os.environ["RUNNER_TEMP"] + "/mcp.json", "w").write(json.dumps(cfg))
           EOF
       - uses: anthropics/claude-code-action@v1
+        env:
+          # REST v2 access for the controls that MCP does not have (init_image, init_image_strength, negative_description, color_image).
+          PIXELLAB_SECRET: ${{ secrets.PIXELLAB_API_TOKEN }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -44,7 +47,10 @@ jobs:
             First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
             this branch (it starts from the integration branch and has docs/design/visual/approved/).
             Send the field values of the spec's "PixelLab plan" to PixelLab UNCHANGED (do not rewrite the prompts).
-            Use .claude/skills/pixellab-pip only to find the right tool and parameter names. If a value is invalid for the
+            Use .claude/skills/pixellab-pip only to find the right tool and parameter names. You may use the PixelLab
+            MCP tools or the REST v2 API (https://api.pixellab.ai/v2/..., header "Authorization: Bearer $PIXELLAB_SECRET";
+            never print the token). Use REST v2 when the plan needs init_image, init_image_strength, negative_description
+            or color_image. If a value is invalid for the
             tool, stop and post an issue comment that asks Astra for a fix.
             Hard rules:
             1. PixelLab is the artist, not you. Draw the change with a PixelLab AI generation from the start files:
