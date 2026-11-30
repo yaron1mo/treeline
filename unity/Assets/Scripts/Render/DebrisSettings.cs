@@ -23,14 +23,14 @@ namespace Treeline.Render
             string path = Path.Combine(Application.dataPath, "Data");
             try
             {
-                foreach (string line in File.ReadAllLines(Path.Combine(path, "debris.csv")))
+                foreach (string line in ReadLines(path, "debris"))
                 {
                     string[] c = line.Split(',');
                     if (c.Length < 7 || c[0] == "part" || c[0].Length == 0) continue;
                     result.Parts[c[0]] = new Part { Mass = Number(c[1]), Up = Number(c[2]),
                         Spin = Number(c[3]), Drag = Number(c[4]), Bounce = Number(c[5]), Friction = Number(c[6]) };
                 }
-                foreach (string line in File.ReadAllLines(Path.Combine(path, "battle_rules.csv")))
+                foreach (string line in ReadLines(path, "battle_rules"))
                 {
                     string[] c = line.Split(',');
                     if (c.Length < 2) continue;
@@ -45,6 +45,15 @@ namespace Treeline.Render
             }
             catch (Exception e) { Debug.LogError("Debris data: " + e.Message); }
             return result;
+        }
+
+        static string[] ReadLines(string path, string name)
+        {
+            string file = Path.Combine(path, name + ".csv");
+            if (File.Exists(file)) return File.ReadAllLines(file);
+            TextAsset asset = Resources.Load<TextAsset>("Debris/" + name);
+            if (asset == null) throw new FileNotFoundException("Missing debris data: " + name);
+            return asset.text.Replace("\r", "").Split('\n');
         }
 
         static float Number(string value) => float.Parse(value, CultureInfo.InvariantCulture);
