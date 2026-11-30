@@ -348,3 +348,77 @@ The budget was 5. 4 generations were not used.
 
 - The rifle-at-the-shoulder pose is possible by hand in about 1 key frame and a script. PixelLab v3 did not keep it, also with the correct start frame. For the diagonal view and the other units, draw the shoot key frame by hand and make the 4 frames by a pixel shift (free), or animate the rifle and the recoil in code (art brief section 5).
 - If Yaroslav approves this pose, the next step: a standing leg pose, then the diagonal view by the same method.
+
+## 12. Round 4 (2026-11-30): ready pose, walk
+
+Rule from Yaroslav: one unit = one pose. The pig always holds the rifle at the ready: the stock at the right shoulder (the left of the screen in the south view), both hands on the rifle, the rifle points forward and a little down. The pig walks in this pose. Shooting = the same pose and a muzzle flash that the game draws. Budget: at most 4 generations, 1 try, no retries.
+
+### 12.1 Result
+
+| Path | Content |
+| --- | --- |
+| `ready/south-walk-01.png` ... `-08.png` | South walk, 8 frames, 1x, transparent, canvas 80 x 80. Not edited |
+| `ready/south-west-walk-01.png` ... `-08.png` | South-west walk, 8 frames, 1x, transparent, canvas 80 x 80. Fixed with the workbench (12.4) |
+| `ready/south-walk.gif`, `ready/south-west-walk.gif` | 3x, nearest neighbour, background `#6b7a4a`, 8 fps (125 ms a frame; GIF stores 120 or 130 ms) |
+| `compare4.png` | 4x. Rows: A-clean straight walk, ready south walk, A-clean diagonal walk, ready south-west walk. 8 frames each |
+| `work/r4/base/` | The 2 rotations of the new character (south, south-west) |
+| `work/r4/zip/` | The PixelLab download (8 rotations, 2 walk clips, not edited) |
+| `work/r4/fix_sw.py`, `sw_ops.py`, `sw-ops.json` | The south-west fix: the calculation and the workbench operations |
+| `work/r4/sw-workbench-frames.png` | The workbench result (frame 1 = the base, frames 2-9 = the walk) |
+| `work/r4/build_r4.py` | Makes the south PNGs, the GIFs and `compare4.png`. Run it from `docs/design/visual/pixellab-test/` |
+
+Summary:
+
+- South: good. In all 8 frames the rifle stays at the shoulder, both hands stay on it, and only the legs step. The model kept the pose of the start image.
+- South-west: the model lost the rifle in all 8 frames and added a spike above the helmet. I fixed the 8 frames with the workbench (12.4). The pig faces more to the west than to the south-west (12.5).
+
+### 12.2 Process and exact prompts
+
+1. Style and pose reference: `shoot/straight-shoot-01.png` (round 3). This is the A-clean recruit with the rifle at the right shoulder, drawn by hand. It is the ready pose. Body 35 x 51 px, canvas 80 x 80.
+   Reason: `style_image_url` is only in `pro` mode (10 generations, more than the budget). `v3` with a reference image keeps the image as the south view and costs 1 generation.
+2. `create_character`, mode `v3`, `reference_image_url` = the upload of that frame, `n_directions` 8 (the tool cannot make only south and south-west; 8 directions have the same price), `view` low top-down, name `recruit-ready-r4`, character id `0c0c5e36-b472-4ca1-9345-8c2e837fab00`. `description`:
+
+   > zombie pig infantryman, satire, top-down phone game. Olive camo helmet, plate carrier, camo uniform, pink snout, brown floppy ears. Ready pose: he always holds a short assault rifle at the ready, the stock at his right shoulder, both hands on the rifle, the rifle points forward and a little down, hands of normal size.
+
+3. `animate_character`, mode `v3`, directions `south` and `south-west` (1 call, 2 jobs), `frame_count` 8, `keep_first_frame` false, `animation_name` `ready-walk`. `action_description`:
+
+   > soldier walks forward at a steady pace in the ready pose: the rifle stock stays at his right shoulder, both hands stay on the rifle, the rifle points forward and a little down and does not move. Only the legs step; the arms, rifle and head stay still. No muzzle flash.
+
+4. No refusal.
+5. The south-west fix with `pixelart_workbench` (12.4).
+
+### 12.3 Cost
+
+| Item | Calls | Generations |
+| --- | --- | --- |
+| `create_character` v3 + reference, 80 x 80, 8 directions | 1 | 1 |
+| `animate_character` v3, walk 8 frames, 80 x 80, south + south-west | 1 | 2 (1 a direction) |
+| `pixelart_workbench` (`join`, `edit` 2 times) | 3 | 0 |
+| `get_balance` 2, `get_upload_url` 1, `wait_for_jobs` 3, `get_character` 1, character ZIP 1 | 8 | 0 |
+| **Total round 4** | | **3** (balance 1962 -> 1959 of 2000) |
+
+The budget was 4. 1 generation was not used. The cost of the ready walk for 1 view is 1 generation. A new character in the ready pose (8 rotations) is 1 generation.
+
+### 12.4 Defects and fixes
+
+| View | Defect | Fix |
+| --- | --- | --- |
+| South-west walk, all 8 frames | The rifle is not in front of the body. Only the pink hands show at the left. A thin dark spike (3-7 px, rifle colours) comes out of the top of the helmet. The model moved the rifle to the top of the head. | `pixelart_workbench join` (the south-west base rotation + the 8 walk frames = 1 clip of 9 frames), then 1 `edit` (28 operations, all guarded, all matched). For each walk frame: (a) `patch_pixels`: erase the spike above the helmet (10-27 px); (b) `copy_region`: the top row of the helmet from the base; (c) `copy_region`: the rifle and hands block (x 16-33, y 45-56) from the base, moved down 0 or 1 px with the body bob; (d) `patch_pixels`: erase the old arm outline under the block (3-6 px, 4 frames). The result is pixel-identical to the local calculation `fix_sw.py`. |
+| South-west walk, frames 2-8 | A blue eye (2-3 px, `#5276b6` and 4 dark blues). Blue is not in the A-clean palette; the base eye is cream. | `pixelart_workbench edit`, 1 `map_colors` (17 px): light blue -> `#bda692`, dark blues -> `#262017`. |
+| South walk | None found. | - |
+
+### 12.5 What still looks wrong
+
+1. **South-west direction.** The pig faces nearly west (a side view), not front-left. The rifle points to the left of the screen, not forward-left and down. Compare the A-clean diagonal row in `compare4.png`. The v3 rotation drew this from the south reference. A better south-west needs a hand-drawn south-west reference (`direction_images`, 0.25 generation) or a hand edit.
+2. **South-west rifle.** The rifle and the hands are a copy of the base rotation. The rifle is short and dark on a dark body. At 1x it is hard to see. The arms do not sway (correct for the ready pose, but the upper body looks stiff).
+3. **South-west ground point.** The lowest pixel changes from y 66 to y 70 (frames 6-7: the front foot steps down). The south clip changes only from y 66 to y 68. In the game, the south-west unit can look like it moves up and down by 4 px.
+4. **South-west size.** Height 48-53 px, width 31 px. South: 50-51 px, width 35 px. The difference is from the side view, not from the scale.
+5. **Palette.** South uses 34 colours (11 not in the A-clean palette). South-west uses 40 colours (18 not in the A-clean palette). Run the A-clean cleanup (`tools/clean_a.py`: 1 palette, noise, outline) on the ready frames before the game uses them.
+6. **South rifle (the same as round 3).** The rifle points at the viewer and is foreshortened. At 1x it is a dark bar at the left shoulder. It is readable but not strong.
+7. **The muzzle point for the game flash.** The game must know where the muzzle is in each view. South: about x 31-32, y 58-59 (the round 3 frame; the walk bob moves it by 1-2 px). South-west: the left end of the rifle, about x 21-23, y 49-51. Measure it per frame before the flash is added in code.
+
+### 12.6 Recommendation (round 4)
+
+- The method works for the south view: draw 1 ready-pose frame by hand, give it to `create_character` v3 as the reference (1 generation), then animate the walk with v3 (1 generation a view). The model keeps a pose when the pose is already in the start image.
+- For the other views, give the hand-drawn pose also as `direction_images` (south-west, west and so on), so that the model does not draw the rifle again. Each direction you draw costs 0.25 generation.
+- Then run the A-clean cleanup on all frames.

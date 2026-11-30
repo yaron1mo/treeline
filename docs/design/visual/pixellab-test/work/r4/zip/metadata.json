@@ -1,0 +1,59 @@
+{
+  "group_id": "7e70ae3b-e816-45c3-bd4d-82464e49b3e3",
+  "states": [
+    {
+      "character": {
+        "id": "0c0c5e36-b472-4ca1-9345-8c2e837fab00",
+        "name": "Idle",
+        "prompt": "zombie pig infantryman, satire, top-down phone game. Olive camo helmet, plate carrier, camo uniform, pink snout, brown floppy ears. Ready pose: he always holds a short assault rifle at the ready, the stock at his right shoulder, both hands on the rifle, the rifle points forward and a little down, hands of normal size.",
+        "size": {
+          "width": 80,
+          "height": 80
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-30T01:43:15.378005+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "ready-walk": {
+            "south-west": [
+              "Idle/animations/ready-walk/south-west/frame_000.png",
+              "Idle/animations/ready-walk/south-west/frame_001.png",
+              "Idle/animations/ready-walk/south-west/frame_002.png",
+              "Idle/animations/ready-walk/south-west/frame_003.png",
+              "Idle/animations/ready-walk/south-west/frame_004.png",
+              "Idle/animations/ready-walk/south-west/frame_005.png",
+              "Idle/animations/ready-walk/south-west/frame_006.png",
+              "Idle/animations/ready-walk/south-west/frame_007.png"
+            ],
+            "south": [
+              "Idle/animations/ready-walk/south/frame_000.png",
+              "Idle/animations/ready-walk/south/frame_001.png",
+              "Idle/animations/ready-walk/south/frame_002.png",
+              "Idle/animations/ready-walk/south/frame_003.png",
+              "Idle/animations/ready-walk/south/frame_004.png",
+              "Idle/animations/ready-walk/south/frame_005.png",
+              "Idle/animations/ready-walk/south/frame_006.png",
+              "Idle/animations/ready-walk/south/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-30T01:45:20.989965"
+}
