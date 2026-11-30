@@ -44,14 +44,22 @@ jobs:
             First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
             this branch (it starts from the integration branch and has docs/design/visual/approved/).
             Hard rules:
-            1. Start ONLY from the start files of the spec (docs/design/visual/approved/). Never create a new character from
-               text. Use PixelLab edit, inpaint, pixelart_workbench and animate-from-start-frame tools.
-            2. Do only this step. Respect the budget (get_balance before and after).
-            3. Before you push, check every frame against the spec's "Checks" yourself and write a pass/fail table.
-               If a check fails and you have budget, fix it first.
-            4. Write the output only under docs/design/visual/candidates/issue-${{ inputs.issue }}/ , plus
-               REPORT-attempt-${{ inputs.attempt }}.md there (the prompts, the cost, the pass/fail table).
-            5. Commit and push to the branch ${{ env.BR }} (git push -u origin ${{ env.BR }}). Do not open a PR.
+            1. PixelLab is the artist, not you. Draw the change with a PixelLab AI generation from the start files:
+               `inpaint` (mask = only the region the spec changes) or edit-from-reference / create_character with
+               the start file as the reference. You may make a rough guide sketch (flat colour blocks for the rifle
+               line and the arms) and give it to PixelLab as the input image or the reference, so it knows the pose.
+               Do NOT draw the final pixels yourself. Pixel edits by hand or by script are allowed only for cleanup:
+               at most 10 pixels (stray pixels, outline gaps, palette fixes).
+            2. Make 3 PixelLab variants for each try. Choose the best by the spec's Appearance checks at 1x.
+               Put all 3 in the compare sheet (start | v1 | v2 | v3), at 4x and at 1x.
+            3. The mask protects the parts outside the change. Keep checks mean "looks the same at 1x and 4x",
+               not "the same pixels" (inside the mask the pixels change).
+            4. Never create a new character from text only. Respect the budget (get_balance before and after).
+            5. In REPORT-attempt-${{ inputs.attempt }}.md write: each PixelLab call (tool, the exact prompt text,
+               the mask or reference), the cost, what PixelLab did well and what it could not do (its limits),
+               and a pass/fail table of the spec checks. Write the output only under
+               docs/design/visual/candidates/issue-${{ inputs.issue }}/.
+            6. Commit and push to the branch ${{ env.BR }}. Do not open a PR.
             Do not print the token. ASD-STE100 in the report.
           claude_args: |
             --model claude-opus-5-5
