@@ -1,0 +1,314 @@
+{
+  "branches": [
+    {
+      "id": "assault",
+      "name": "Assault",
+      "idea": "Ground units: more slots, tougher and sharper soldiers, then robots. Steps 2 and 3 of the infantry and grenadier unit paths open here.",
+      "nodes": [
+        {
+          "id": "a1",
+          "name": "Barracks drill",
+          "tier": 1,
+          "requires": [],
+          "effect": "+1 squad slot (7 in total).",
+          "why": "More types in one squad is the main way to get depth."
+        },
+        {
+          "id": "a2",
+          "name": "Body armour",
+          "tier": 1,
+          "requires": [],
+          "effect": "Ground units get +15% HP.",
+          "why": "Plates and helmets keep soldiers alive longer."
+        },
+        {
+          "id": "a3",
+          "name": "Range practice",
+          "tier": 1,
+          "requires": [],
+          "effect": "Ground units get +10% accuracy.",
+          "why": "Real armies train shooting first."
+        },
+        {
+          "id": "a4",
+          "name": "Veteran training",
+          "tier": 2,
+          "requires": [
+            "a2",
+            "a3"
+          ],
+          "effect": "Opens step 2 of the assault unit paths.",
+          "why": "Experienced soldiers learn a second role."
+        },
+        {
+          "id": "a5",
+          "name": "Anti-tank school",
+          "tier": 2,
+          "requires": [
+            "a1"
+          ],
+          "effect": "Opens the Igla and Stugna paths of the grenadier.",
+          "why": "This line holds the early waves; it is also the key for FPV."
+        },
+        {
+          "id": "a6",
+          "name": "Field medicine",
+          "tier": 2,
+          "requires": [
+            "a2"
+          ],
+          "effect": "Ground units slowly regain HP when no enemy is near.",
+          "why": "Simple first aid; wounds only, no fatigue."
+        },
+        {
+          "id": "a7",
+          "name": "Fire discipline",
+          "tier": 3,
+          "requires": [
+            "a4"
+          ],
+          "effect": "Ground units get +15% damage.",
+          "why": "Trained squads shoot as one."
+        },
+        {
+          "id": "a8",
+          "name": "Second line",
+          "tier": 3,
+          "requires": [
+            "a4"
+          ],
+          "effect": "+1 squad slot (8 in total).",
+          "why": "A deeper position holds more types."
+        },
+        {
+          "id": "a9",
+          "name": "Master training",
+          "tier": 4,
+          "requires": [
+            "a7"
+          ],
+          "effect": "Opens step 3 of the assault unit paths.",
+          "why": "Veterans earn their badge."
+        },
+        {
+          "id": "a10",
+          "name": "Robot platforms",
+          "tier": 4,
+          "requires": [
+            "a8",
+            "d4"
+          ],
+          "effect": "Opens the machine-gun UGV and the grenade-launcher UGV.",
+          "why": "Cheap robots replace soldiers; they need drone operators."
+        }
+      ]
+    },
+    {
+      "id": "drones",
+      "name": "Birds (Drone forces)",
+      "idea": "Everything that flies, plus EW and the recon drone. One path improves the FPV type. One path makes drones cheaper and more numerous.",
+      "nodes": [
+        {
+          "id": "d1",
+          "name": "Recon optics",
+          "tier": 1,
+          "requires": [],
+          "effect": "Recon drone sight radius +25%.",
+          "why": "Recon drone has no branch; it belongs to the drones, so its stats grow here."
+        },
+        {
+          "id": "d2",
+          "name": "Bomber racks",
+          "tier": 1,
+          "requires": [],
+          "effect": "Bomber drone carries more: +1 bomb.",
+          "why": "The bomber is the base of the drone line."
+        },
+        {
+          "id": "d3",
+          "name": "Spare batteries",
+          "tier": 1,
+          "requires": [],
+          "effect": "Drones stay in the air 20% longer.",
+          "why": "Battery life limits real drones."
+        },
+        {
+          "id": "d4",
+          "name": "Operator course",
+          "tier": 2,
+          "requires": [
+            "d2"
+          ],
+          "effect": "Opens step 2 of the drone unit paths.",
+          "why": "A trained operator flies a better line."
+        },
+        {
+          "id": "d5",
+          "name": "Improvised FPV",
+          "tier": 2,
+          "requires": [
+            "d2",
+            "a5"
+          ],
+          "effect": "Unlocks the FPV drone (radio, stopped by EW).",
+          "why": "Needs the bomber line and the anti-tank line (decided rule)."
+        },
+        {
+          "id": "d6",
+          "name": "Cheap parts",
+          "tier": 3,
+          "requires": [
+            "d5"
+          ],
+          "effect": "FPV build cost -20%.",
+          "why": "Scaling path: the real FPV costs a few hundred dollars."
+        },
+        {
+          "id": "d7",
+          "name": "Factory FPV",
+          "tier": 3,
+          "requires": [
+            "d5"
+          ],
+          "effect": "Improved FPV: +20% damage, longer range.",
+          "why": "FPV type path: a factory makes a better drone."
+        },
+        {
+          "id": "d8",
+          "name": "EW station",
+          "tier": 3,
+          "requires": [
+            "d4"
+          ],
+          "effect": "Unlocks the mini EW station (support utility).",
+          "why": "EW belongs to the drone branch (decided)."
+        },
+        {
+          "id": "d9",
+          "name": "Fibre-optic FPV",
+          "tier": 4,
+          "requires": [
+            "d7"
+          ],
+          "effect": "Top FPV: EW does not stop it.",
+          "why": "FPV type path: a cable cannot be jammed."
+        },
+        {
+          "id": "d10",
+          "name": "Bulk order",
+          "tier": 4,
+          "requires": [
+            "d6"
+          ],
+          "effect": "Each FPV slot gives +1 FPV per battle.",
+          "why": "Scaling path: more drones for the same slot."
+        }
+      ]
+    },
+    {
+      "id": "intelligence",
+      "name": "Intelligence",
+      "idea": "Information first: what comes, how many, and which way. Then fire support: calls and the mortar. The recon drone is a utility of the Drones branch (see open question 1).",
+      "nodes": [
+        {
+          "id": "i1",
+          "name": "Level briefing",
+          "tier": 1,
+          "requires": [],
+          "effect": "Shows the number of waves and the attacker types of the level.",
+          "why": "First forecast item (decided)."
+        },
+        {
+          "id": "i2",
+          "name": "Wave watch",
+          "tier": 2,
+          "requires": [
+            "i1"
+          ],
+          "effect": "Shows the composition of the next wave.",
+          "why": "Second forecast item."
+        },
+        {
+          "id": "i3",
+          "name": "Best route",
+          "tier": 4,
+          "requires": [
+            "i2",
+            "d1"
+          ],
+          "effect": "Shows the best enemy route.",
+          "why": "Last forecast item; the recon drone gives the data."
+        },
+        {
+          "id": "i4",
+          "name": "Howitzer call",
+          "tier": 1,
+          "requires": [],
+          "effect": "Unlocks the howitzer support call (aimed by hand).",
+          "why": "First support call at release."
+        },
+        {
+          "id": "i5",
+          "name": "Rocket salvo",
+          "tier": 3,
+          "requires": [
+            "i4"
+          ],
+          "effect": "Unlocks the rocket salvo support call.",
+          "why": "Second support call."
+        },
+        {
+          "id": "i6",
+          "name": "Air strike",
+          "tier": 4,
+          "requires": [
+            "i5"
+          ],
+          "effect": "Unlocks the air strike support call.",
+          "why": "Third support call; strongest, longest cooldown."
+        },
+        {
+          "id": "i7",
+          "name": "Recon-linked call",
+          "tier": 3,
+          "requires": [
+            "i4",
+            "d1"
+          ],
+          "effect": "Artillery can call itself on targets that the recon drone sees. Manual aim stays.",
+          "why": "Decided: automatic call through the recon drone."
+        },
+        {
+          "id": "i8",
+          "name": "Mortar tactics",
+          "tier": 2,
+          "requires": [
+            "i1"
+          ],
+          "effect": "Opens smoke and mines for the mortar.",
+          "why": "Mortar is the fire-support base unit (decided)."
+        },
+        {
+          "id": "i9",
+          "name": "Sniper school",
+          "tier": 3,
+          "requires": [
+            "a4"
+          ],
+          "effect": "Opens the sniper path of the marksman.",
+          "why": "Sniper belongs to intelligence (decided)."
+        },
+        {
+          "id": "i10",
+          "name": "Orderly retreat",
+          "tier": 2,
+          "requires": [
+            "i1"
+          ],
+          "effect": "Retreat from a battle keeps a part of the earned money.",
+          "why": "The retreat ability is upgradeable (decided)."
+        }
+      ]
+    }
+  ]
+}

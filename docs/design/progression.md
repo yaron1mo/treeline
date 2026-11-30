@@ -72,6 +72,7 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Unit upgrade trees** (designer proposal, 2026-11-28): a separate unit session (Yaroslav, Claude, Astra). [unit-progression.md](unit-progression.md), section 3.
 - **Slots:** how many at start, how they open.
 - **Veteran slots and general slots** (Yaroslav's idea, 2026-11-27): if all upgraded veterans die, where do new units come from? Separate veteran slots and general slots; effect on the weekly challenge (nothing is carried over). To design together.
+- **Meta upgrade trees of the base** (designer, 2026-11-30, issue #72): 3 branches of 10 nodes; where recon-drone upgrades go; slot sources; node costs. Options: [meta-branches.md](meta-branches.md).
 - **Weekly challenge squad:** later (separate balance).
 - **In-battle progression:** upgrades during a battle and their costs.
 - **Campaign structure:** chapters, levels per chapter, what each level introduces.
