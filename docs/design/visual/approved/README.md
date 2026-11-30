@@ -1,0 +1,18 @@
+# Approved art (locked)
+
+Rule (Yaroslav, 2026-11-30): each art step starts ONLY from files in this folder.
+Do not change these files. Do not make a new character from text. A new step makes candidates in
+`docs/design/visual/candidates/issue-<N>/`. Claude moves a candidate here only after Yaroslav says yes.
+
+## recruit
+
+| Files | Approved for | Known faults (fix in a next step, do not copy) |
+| --- | --- | --- |
+| `recruit/a-clean/straight-walk-*.png`, `diagonal-walk-*.png` | Character (face, helmet, ears, gear), density A-clean (1.0x), palette, body 50 px, canvas 80 x 80, ground point | The rifle is not in the ready pose. Do not use it as the pose reference |
+| `recruit/ready-south/south-walk-*.png` (round 4) | Ready pose in the straight (south) view: stock at the right shoulder, both hands on the rifle, the rifle forward and a little down. Walk in this pose | Left arm is a thin stick. Rifle metal is too dark at 1x. 34 colours (11 not in the A-clean palette) |
+| `palette-a-clean.png` | The shared palette (31 colours) | - |
+
+Diagonal (Yaroslav, 2026-11-30): the ready-pose diagonal starts from `recruit/a-clean/diagonal-walk-01.png`.
+
+Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/`), all shoot frames, the round 4 south-west view
+(it faces west, not front-left).

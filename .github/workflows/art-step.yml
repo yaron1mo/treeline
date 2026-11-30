@@ -1,0 +1,103 @@
+name: Art step
+run-name: "Art step: issue #${{ github.event.inputs.issue }}"
+# One art step per run (Yaroslav, 2026-11-30). Order:
+#   1. spec   - Astra turns Yaroslav's brief (the issue) into a clear, structured spec with pass/fail checks.
+#   2. make   - Claude with PixelLab does ONLY this step, starting from the APPROVED files. It never makes a new
+#               character from text. Output: candidates on the branch art/issue-<N>.
+#   3. review - Astra checks the candidates against the spec: ACCEPT or REWORK.
+#   4. On REWORK: one more make + review with Astra's notes (at most 2 tries in total).
+#   5. On ACCEPT: label art:claude-review. Claude checks and only then sends the images to Yaroslav.
+# Approved art lives in docs/design/visual/approved/. Only Claude moves files there, after Yaroslav says yes.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue with the art step brief'
+        required: true
+
+env:
+  N: ${{ github.event.inputs.issue }}
+  BR: art/issue-${{ github.event.inputs.issue }}
+
+jobs:
+  spec:
+    runs-on: [self-hosted, Windows]
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 40
+    permissions: { contents: write, issues: write }
+    defaults: { run: { shell: powershell } }
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 0, persist-credentials: false, clean: false }
+      - name: Astra writes the spec
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline. Yaroslav (CEO) writes short, loose briefs (often by voice). Your job now: turn the brief in $env:RUNNER_TEMP\issue.md into ONE clear art step spec that a pixel artist agent can follow without guessing.",
+            "Read docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md (the approved files are the only allowed start points).",
+            "Write the spec in this exact form (ASD-STE100, short lines):",
+            "## Goal (1 sentence)",
+            "## Start files (paths in docs/design/visual/approved/ ; the agent must start from them)",
+            "## Change (numbered list; only what this step changes)",
+            "## Keep (numbered list; what must not change: face, helmet, palette, size, ground point, pose parts that are approved)",
+            "## Forbidden (numbered list; known failures from earlier rounds, for example a new character from text, the rifle held low or pointing at the ground)",
+            "## Output (file paths under docs/design/visual/candidates/issue-$env:N/ ; frame size; GIF rules; one compare sheet with the start file and the result side by side at 4x)",
+            "## Checks (5-10 pass/fail checks that you will use in the review; each one visible in the compare sheet)",
+            "## Budget (PixelLab generations, at most what the brief says, else 6)",
+            "If the brief asks for more than one step, keep only the FIRST step and list the others under '## Later steps'. If the brief is unclear, choose the reading that keeps the approved parts and write your choice under '## Assumptions'.",
+            "Do not change repo files."
+          )
+          $out = "$env:RUNNER_TEMP\spec.md"
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox read-only --output-last-message $out -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { exit 1 }
+          $body = "## Art step spec (Astra)`n`n" + (Get-Content $out -Raw -Encoding utf8)
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\spec-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\spec-comment.md"
+
+  make1:
+    needs: spec
+    uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
+    secrets: inherit
+
+  review1:
+    needs: make1
+    uses: ./.github/workflows/art-review.yml
+    permissions: { contents: read, issues: write }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
+
+  make2:
+    needs: review1
+    if: needs.review1.outputs.verdict != 'ACCEPT'
+    uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
+    secrets: inherit
+
+  review2:
+    needs: make2
+    uses: ./.github/workflows/art-review.yml
+    permissions: { contents: read, issues: write }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
+
+  result:
+    needs: [review1, review2]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { issues: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - run: |
+          v1="${{ needs.review1.outputs.verdict }}"; v2="${{ needs.review2.outputs.verdict }}"
+          if [ "$v1" = "ACCEPT" ] || [ "$v2" = "ACCEPT" ]; then
+            gh issue edit "$N" --repo "${{ github.repository }}" --add-label "art:claude-review"
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Astra: ACCEPT. Claude reviews next; then the images go to Yaroslav."
+          else
+            gh issue edit "$N" --repo "${{ github.repository }}" --add-label "art:rework"
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Astra: REWORK after 2 tries. Claude decides the next step. Nothing goes to Yaroslav."
+          fi

@@ -78,6 +78,14 @@ Rules from 2026-11-27 (research: issue #44 took 5 runs and made 3 branches):
 - Codex writes a final answer only when all items are done, for a design decision, or for a broken tool.
 - Split big art tasks: one unit per issue is best.
 
+## 6c. Art steps: locked base, one step, Astra gate
+
+Rules from 2026-11-30 (Yaroslav; PixelLab rounds 1–5 did not converge):
+- Yaroslav writes the art brief in an issue, in his own words. Astra (CDO) writes the structured spec as a comment. Then Claude with PixelLab makes the step, and Astra reviews it (`ACCEPT` / `REWORK`, at most 2 tries). Workflow: `art-step.yml` (calls `art-make.yml` and `art-review.yml`).
+- A step starts only from `docs/design/visual/approved/`. Nobody changes those files. One run = one change.
+- Yaroslav gets images only after Astra ACCEPT and the Claude review. Branches `art/issue-<N>` do not go to Telegram by the push trigger.
+- Full rules: `docs/design/visual/standard.md` section 10a.
+
 ## 7. Auto-merge
 
 The `Auto-merge` workflow merges a PR when all these conditions are true:

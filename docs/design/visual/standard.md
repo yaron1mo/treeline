@@ -79,6 +79,14 @@ Special units add their own (crutch hop for the wounded recruit, reload for the 
 Each unit has separate part sprites, drawn once in each view: `helmet`, `head`, `torso`, `arm` ×2, `leg` ×2, `weapon`, plus 3–5 meat chunks and 2 blood splats. Vehicles: `turret`, `hull`, `wheel`/`track`, 4–6 pieces of metal.
 The game moves the parts with the debris physics (Claude): away from the blast point, in an arc with gravity, with spin, bounce and slide. The parts need only the sprites, not animation frames.
 
+## 8a. Phone readability (Yaroslav, Astra, Claude, 2026-11-30; issue #74)
+
+- **One pose per unit:** the unit always holds its weapon at the ready (stock at the right shoulder, weapon forward and a little down). It walks in this pose. Shooting = the same pose + the muzzle flash from the game. No raise or lower animations.
+- **Scale on screen:** infantry 1, mature tree 2, farmhouse 3 (units stay large for readability; trees and buildings get taller).
+- **Units under tree canopy:** the canopy stays solid (no fading). Our defenders under canopy show as an outline. An attacker under canopy shows as an outline only while it is spotted (Sim vision). An unspotted attacker is hidden, but the leaves above it shake a little (a hint to send the recon drone or the mortar).
+- **Camera:** default zoom = infantry body about 1 cm on the phone. Pinch zoom from the full field to 2x default; the point between the fingers stays fixed. Events outside the view show an edge marker; the camera moves only when the player taps it.
+- **Debris:** helmet about 1/3 of the body width, light rim in flight; blast flash shorter than 0.2 s; parts on the ground get lower contrast; live units always draw over debris; the oldest parts fade first.
+
 ## 9. Files and names
 
 ```
@@ -101,6 +109,19 @@ docs/design/visual/units/<unit_id>/
 4. **Yaroslav**: taste only. He gets one compare sheet and the GIFs in Telegram.
 
 A fail at step 1–3 goes back to the artist with a numbered list. Yaroslav does not see it.
+
+## 10a. Art step workflow (Yaroslav, 2026-11-30)
+
+Rounds 1–5 did not converge: each round changed approved parts, and raw results went to Yaroslav. From now on:
+
+1. **Locked base.** Approved files are in `docs/design/visual/approved/` (see its README). A step starts only from them. Nobody changes them. Claude moves a result there only after Yaroslav says yes.
+2. **One step per run.** One run changes one thing (for example: fix the left arm). The next thing is a new issue.
+3. **Brief to spec.** Yaroslav writes the brief in an issue, in his own words. Astra writes the spec as an issue comment: goal, start files, change, keep, forbidden, output, checks (pass/fail), budget, later steps, assumptions.
+4. **Make.** Claude with PixelLab does the step from the start files and writes candidates to `docs/design/visual/candidates/issue-<N>/` on the branch `art/issue-<N>`.
+5. **Astra gate.** Astra checks what she sees against the spec: `VERDICT: ACCEPT` or `REWORK` with numbered fixes. On REWORK the make step runs 1 more time with these fixes. Maximum: 2 tries.
+6. **Delivery.** Only after Astra ACCEPT and the Claude review does Yaroslav get the compare sheet and the GIFs. After 2 REWORKs Claude decides the next step; Yaroslav does not get the images.
+
+Start: Actions → **Art step** → `issue` = the issue number (workflow `.github/workflows/art-step.yml`).
 
 ## 11. Art task template
 
