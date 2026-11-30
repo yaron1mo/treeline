@@ -39,4 +39,4 @@ jobs:
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 60
-            --allowedTools "Bash(gh:*),Bash(git:*),Read,Write,Edit,Grep,Glob"
+            --allowedTools "Bash,Read,Write,Edit,Grep,Glob"
