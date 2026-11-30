@@ -73,6 +73,8 @@ namespace Treeline.Sim
         public float[] VeteranUpgradeDiscount = new float[0];
         /// <summary>Held waves a wounded veteran misses before it is back on the field (#88).</summary>
         public float VeteranWoundedRestWaves = 1f;
+        /// <summary>Wave generator: threat of n attackers of one type in a wave = threat_value × n^this (#90). 1 = linear.</summary>
+        public float GroupThreatExponent = 1f;
 
         public static BattleRules Parse(string csv)
         {
@@ -115,6 +117,7 @@ namespace Treeline.Sim
             r.XpPerThreat = Num(values, "xp_per_threat", r.XpPerThreat);
             r.XpPerWaveHeld = Num(values, "xp_per_wave_held", r.XpPerWaveHeld);
             r.VeteranWoundedRestWaves = Num(values, "veteran_wounded_rest_waves", r.VeteranWoundedRestWaves);
+            r.GroupThreatExponent = Num(values, "group_threat_exponent", r.GroupThreatExponent);
             r.SpreadRingShares = Nums(values, "spread_ring_shares", r.SpreadRingShares);
             r.VeteranXp = Nums(values, "veteran_xp", r.VeteranXp);
             r.VeteranUpgradeDiscount = Nums(values, "veteran_upgrade_discount", r.VeteranUpgradeDiscount);

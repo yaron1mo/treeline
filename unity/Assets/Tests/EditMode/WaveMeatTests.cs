@@ -55,5 +55,29 @@ namespace Treeline.Tests
             float fat = TimeToKill("armoured_recruit");
             Assert.Greater(fat, 3f * rec, "recruit " + rec + " s, armoured recruit " + fat + " s");
         }
+            [Test]
+        public void GroupThreat_IsVTimesNToTheK()
+        {
+            Assert.AreEqual(100f, WavePlan.GroupThreat(100f, 1, 0.6f), 0.01f);
+            Assert.AreEqual(1000f, WavePlan.GroupThreat(100f, 10, 1f), 0.01f, "k = 1 is linear");
+            Assert.AreEqual(398.1f, WavePlan.GroupThreat(100f, 10, 0.6f), 0.5f);
+            Assert.Less(WavePlan.GroupThreat(100f, 10, 0.6f), 10f * WavePlan.GroupThreat(100f, 1, 0.6f));
+            Assert.AreEqual(0f, WavePlan.GroupThreat(100f, 0, 0.6f), 0.001f);
+            Assert.AreEqual(0f, WavePlan.GroupThreat(float.NaN, 5, 0.6f), 0.001f);
+        }
+
+        [Test]
+        public void WaveThreat_GroupsOneTypeOverRows_AndReadsKFromTheRules()
+        {
+            var rules = BattleRules.Parse(Data("battle_rules.csv"));
+            Assert.AreEqual(0.6f, rules.GroupThreatExponent, 0.001f);
+            var u = Units();
+            var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,4,0,1\n1,recruit,6,5,1\n1,old_tank,1,0,6\n2,recruit,1,0,1\n");
+            float rec = u.Get("recruit").ThreatValue, tank = u.Get("old_tank").ThreatValue;
+            float want = rec * (float)System.Math.Pow(10, 0.6) + tank;
+            Assert.AreEqual(want, plan.WaveThreat(1, u, rules.GroupThreatExponent), 0.01f);
+            Assert.AreEqual(rec, plan.WaveThreat(2, u, rules.GroupThreatExponent), 0.01f);
+            Assert.AreEqual(0f, plan.WaveThreat(3, u, rules.GroupThreatExponent), 0.01f);
+        }
     }
 }
