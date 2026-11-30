@@ -73,8 +73,17 @@ namespace Treeline.Sim
         public int BackAfterWave;
     }
 
-    /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.</summary>
-    public struct BuiltObject { public string ObstacleId; public float X, Y, RadiusM; }
+    /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.
+    /// A strip (#90: obstacles.csv build_width_m) is LengthM long and WidthM wide, turned by AngleDeg (0 = across the
+    /// field, positive = right end further down towards our line); a round patch has WidthM 0 and LengthM = 2 × RadiusM.</summary>
+    public struct BuiltObject
+    {
+        public string ObstacleId;
+        public float X, Y, RadiusM;
+        public float AngleDeg, LengthM, WidthM;
+        /// <summary>The ground it covers.</summary>
+        public Footprint Shape => WidthM > 0f ? Footprint.Strip(X, Y, LengthM, WidthM, AngleDeg) : Footprint.Circle(X, Y, RadiusM);
+    }
 
     /// <summary>A trench the player dug: a firing position, cover for whoever stands in it (both sides).</summary>
     public struct DugTrench { public float X, Y, RadiusM; }
@@ -462,7 +471,16 @@ namespace Treeline.Sim
         /// infantry a lot and vehicles a little; hedgehogs stop vehicles and infantry walk through slowly. A build that
         /// would leave a unit class no way across the field is refused. Stays for the whole run.
         /// </summary>
-        public bool TryBuild(string obstacleId, float x, float y, out string why)
+        public bool TryBuild(string obstacleId, float x, float y, out string why) => TryBuild(obstacleId, x, y, 0f, out why);
+
+        /// <summary>
+        /// Build turned to an angle (#90, Yaroslav: wire at about 35° down the field so attackers run along it and line
+        /// up). A row with build_width_m is a strip 2 × build_radius_m long and build_width_m wide (at least 1.5 cells, so
+        /// nobody slips through diagonally between two of its cells), turned by <paramref name="angleDeg"/>: 0 = across the
+        /// field, positive = its right end further down towards our line. A row without a width is a round patch and the
+        /// angle does not matter. The last way across still cannot be closed: the player chooses where the gap is.
+        /// </summary>
+        public bool TryBuild(string obstacleId, float x, float y, float angleDeg, out string why)
         {
             if (vision == null || !vision.Table.TryGet(obstacleId, out var o) || !o.Buildable) { why = "Cannot build that"; return false; }
             if (obstacleId.Equals("trench", StringComparison.OrdinalIgnoreCase)) return TryDig(x, y, out why);
@@ -471,15 +489,35 @@ namespace Treeline.Sim
             if (y < PlacementMinY) { why = "Too close to the enemy: build in the lower part of the field"; return false; }
             int cell = grid.CellAt(x, y);
             if (float.IsPositiveInfinity(grid.Cost(UnitClass.Infantry)[cell])) { why = "Cannot build there"; return false; }
-            float r = o.BuildRadiusM > 0f ? o.BuildRadiusM : NavGrid.CellSize / 2f;
-            if (!grid.KeepsAWay(UnitClass.Vehicle, o, x, y, r) || !grid.KeepsAWay(UnitClass.Infantry, o, x, y, r))
+            var b = ShapeOf(o, x, y, angleDeg);
+            var f = b.Shape;
+            if (!grid.KeepsAWay(UnitClass.Vehicle, o, f) || !grid.KeepsAWay(UnitClass.Infantry, o, f))
             { why = "That would close the last way across"; return false; }
-            vision.PlaceObject(o, x, y, r);
-            grid.PlaceObject(o, x, y, r);
-            built.Add(new BuiltObject { ObstacleId = o.Id, X = x, Y = y, RadiusM = r });
+            vision.PlaceObject(o, f);
+            grid.PlaceObject(o, f);
+            built.Add(b);
             Budget -= o.BuildCost;
             why = "";
             return true;
+        }
+
+        /// <summary>What a build of this row here would cover (for a placement preview; nothing is built).</summary>
+        public BuiltObject PreviewBuild(string obstacleId, float x, float y, float angleDeg) =>
+            vision != null && vision.Table.TryGet(obstacleId, out var o) ? ShapeOf(o, x, y, angleDeg)
+                : new BuiltObject { ObstacleId = obstacleId, X = x, Y = y };
+
+        static BuiltObject ShapeOf(Obstacle o, float x, float y, float angleDeg)
+        {
+            float r = o.BuildRadiusM > 0f ? o.BuildRadiusM : NavGrid.CellSize / 2f;
+            var b = new BuiltObject { ObstacleId = o.Id, X = x, Y = y, RadiusM = r, LengthM = 2f * r };
+            if (o.BuildWidthM > 0f)
+            {
+                float a = angleDeg % 180f;   // a strip turned by 180° is the same strip
+                if (a > 90f) a -= 180f; else if (a <= -90f) a += 180f;
+                b.AngleDeg = a;
+                b.WidthM = Math.Max(o.BuildWidthM, NavGrid.CellSize * 1.5f);
+            }
+            return b;
         }
 
         /// <summary>Order an FPV launcher to search at this field point on future launches.

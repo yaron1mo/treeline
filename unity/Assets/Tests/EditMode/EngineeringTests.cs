@@ -115,5 +115,83 @@ namespace Treeline.Tests
             Assert.AreEqual(Run.ActKind.Build, run.Log[0].Kind);
             Assert.AreEqual("hedgehog", run.Log[0].UnitId);
         }
+            // ---- #90: strips turned to any angle ----
+
+        [Test]
+        public void Wire_IsAStripTurnedByTheAngle()
+        {
+            var b = Make(out var grid);
+            Assert.IsTrue(b.TryBuild("wire", 30f, 100f, 35f, out string why), why);
+            var w = b.Built[0];
+            Assert.AreEqual(35f, w.AngleDeg, 0.001f);
+            Assert.AreEqual(6f, w.LengthM, 0.001f);
+            Assert.AreEqual(3f, w.WidthM, 0.001f, "build_width_m 1 is made 1.5 cells wide");
+            float a = 35f * (float)System.Math.PI / 180f;
+            float cos = (float)System.Math.Cos(a), sin = (float)System.Math.Sin(a);
+            // Every cell the strip painted lies inside the turned rectangle, and a cell on its axis 2.4 m out is wire.
+            var inf = grid.Cost(UnitClass.Infantry);
+            for (int i = 0; i < grid.Count; i++)
+            {
+                if (inf[i] != 6f) continue;
+                float dx = grid.CenterX(i) - 30f, dy = grid.CenterY(i) - 100f;
+                Assert.LessOrEqual(System.Math.Abs(dx * cos + dy * sin), 3.01f, "along");
+                Assert.LessOrEqual(System.Math.Abs(-dx * sin + dy * cos), 1.51f, "across");
+            }
+            var s = w.Shape;
+            Assert.IsTrue(s.Covers(30f + 2.9f * cos, 100f + 2.9f * sin), "end of the strip");
+            Assert.IsFalse(s.Covers(30f - 2.9f * sin, 100f + 2.9f * cos), "2.9 m to the side");
+            s.Ends(out float x0, out float y0, out float x1, out float y1);
+            Assert.Greater(y1, y0, "positive angle: the right end is further down the field");
+            Assert.Greater(x1, x0);
+        }
+
+        [Test]
+        public void TheAngle_ChangesWhichCellsAreCovered()
+        {
+            var across = Make(out var g0);
+            var along = Make(out var g90);
+            // Wire: 6 m long, 3 m wide. Cell centres are at odd metres.
+            Assert.IsTrue(across.TryBuild("wire", 30f, 100f, 0f, out string why), why);
+            Assert.IsTrue(along.TryBuild("wire", 30f, 100f, 90f, out why), why);
+            int side = g0.CellAt(33f, 101f), down = g0.CellAt(31f, 103f);
+            Assert.AreEqual(6f, g0.Cost(UnitClass.Infantry)[side], 0.001f, "0° reaches 3 m to the side");
+            Assert.AreEqual(1f, g0.Cost(UnitClass.Infantry)[down], 0.001f, "0° does not reach 3 m down");
+            Assert.AreEqual(6f, g90.Cost(UnitClass.Infantry)[down], 0.001f, "90° reaches 3 m down");
+            Assert.AreEqual(1f, g90.Cost(UnitClass.Infantry)[side], 0.001f, "90° does not reach 3 m to the side");
+            Assert.AreEqual(0f, across.PreviewBuild("hedgehog", 30f, 100f, 180f).AngleDeg, 0.001f, "180° is the same strip as 0°");
+            Assert.AreEqual(0f, across.PreviewBuild("trench", 30f, 100f, 35f).WidthM, 0.001f, "a row without a width stays round");
+        }
+
+        [Test]
+        public void TurnedHedgehogs_CannotCloseTheLastWay_ThePlayerChoosesTheGap()
+        {
+            var b = Make(out var grid);
+            // A row of hedgehog strips at 35° down to the right, from the left strip edge across the open way.
+            float a = 35f * (float)System.Math.PI / 180f;
+            int refused = 0;
+            for (int k = 0; k < 14; k++)
+            {
+                float x = 11f + k * 3.3f * (float)System.Math.Cos(a), y = 80f + k * 3.3f * (float)System.Math.Sin(a);
+                if (x > 50f) break;
+                if (!b.TryBuild("hedgehog", x, y, 35f, out string why)) { Assert.AreEqual("That would close the last way across", why); refused++; }
+            }
+            Assert.GreaterOrEqual(refused, 1, "the full diagonal was refused somewhere");
+            Assert.Less(CrossingTime(b, "buggy"), 200f, "the buggy still finds the gap");
+        }
+
+        [Test]
+        public void ATurnedBuild_IsPlayedBackWithItsAngle()
+        {
+            var units = UnitTable.Parse(Data("units.csv"));
+            var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
+            var rules = BattleRules.Parse(Data("battle_rules.csv"));
+            var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,2,0,1\n2,recruit,2,0,1\n");
+            var field = new Field { Name = "t", Width = 60f, Height = 200f };
+            var run = new Run(() => new Battle(new NavGrid(field, obstacles), units, 1000f, new VisionMap(field, obstacles),
+                ArmourTable.Parse(Data("armour.csv")), -1f, 7, rules), plan, rules);
+            Assert.IsTrue(run.Build("wire", 30f, 120f, 35f, out string why), why);
+            Assert.AreEqual(35f, run.Log[0].AngleDeg, 0.001f);
+            Assert.AreEqual(35f, run.Battle.Built[0].AngleDeg, 0.001f);
+        }
     }
 }

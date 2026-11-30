@@ -25,6 +25,8 @@ namespace Treeline.Sim
             public string UnitId;
             public int DefenderId;
             public float X, Y;
+            /// <summary>Build: the angle the strip was turned to (#90).</summary>
+            public float AngleDeg;
         }
 
         readonly Func<Battle> make;
@@ -86,11 +88,14 @@ namespace Treeline.Sim
         }
 
         /// <summary>Build wire or hedgehogs (any buildable obstacle row; #84). UnitId holds the obstacle id.</summary>
-        public bool Build(string obstacleId, float x, float y, out string why)
+        public bool Build(string obstacleId, float x, float y, out string why) => Build(obstacleId, x, y, 0f, out why);
+
+        /// <summary>Build a strip of wire or hedgehogs turned to an angle (#90; see <see cref="Battle.TryBuild(string, float, float, float, out string)"/>).</summary>
+        public bool Build(string obstacleId, float x, float y, float angleDeg, out string why)
         {
             if (Over) { why = "The run is over"; return false; }
-            bool ok = Battle.TryBuild(obstacleId, x, y, out why);
-            if (ok) Record(new Act { Kind = ActKind.Build, UnitId = obstacleId, X = x, Y = y });
+            bool ok = Battle.TryBuild(obstacleId, x, y, angleDeg, out why);
+            if (ok) Record(new Act { Kind = ActKind.Build, UnitId = obstacleId, X = x, Y = y, AngleDeg = angleDeg });
             return ok;
         }
 
@@ -154,7 +159,7 @@ namespace Treeline.Sim
                 case ActKind.Move: Battle.TryMove(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.Sell: Battle.TrySell(a.DefenderId, rules.SellRefund, out _); break;
                 case ActKind.Dig: Battle.TryDig(a.X, a.Y, out _); break;
-                case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, out _); break;
+                case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, a.AngleDeg, out _); break;
                 case ActKind.Call: Battle.TryCallSupport(a.UnitId, a.X, a.Y, out _); break;
                 case ActKind.Upgrade: Battle.TryUpgrade(a.DefenderId, a.UnitId, out _); break;
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
