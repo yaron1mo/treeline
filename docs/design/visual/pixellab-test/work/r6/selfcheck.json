@@ -1,0 +1,346 @@
+{
+ "south-walk-01.png": {
+  "height": 51,
+  "width": 35,
+  "ground_y": 66,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   46
+  ],
+  "muzzle": [
+   31,
+   56
+  ],
+  "head_diff_px": 0
+ },
+ "south-west-walk-01.png": {
+  "height": 52,
+  "width": 37,
+  "ground_y": 65,
+  "palette_ok": true,
+  "greys": [
+   11,
+   6
+  ],
+  "grey_px": 17,
+  "pink_on_rifle": 5,
+  "stock": [
+   34,
+   48
+  ],
+  "muzzle": [
+   20,
+   51
+  ],
+  "head_diff_px": 40,
+  "rifle_angle_deg": 11.6
+ },
+ "south-walk-02.png": {
+  "height": 51,
+  "width": 35,
+  "ground_y": 65,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   45
+  ],
+  "muzzle": [
+   31,
+   55
+  ],
+  "head_diff_px": 21
+ },
+ "south-west-walk-02.png": {
+  "height": 52,
+  "width": 39,
+  "ground_y": 64,
+  "palette_ok": true,
+  "greys": [
+   12,
+   18
+  ],
+  "grey_px": 30,
+  "pink_on_rifle": 8,
+  "stock": [
+   35,
+   46
+  ],
+  "muzzle": [
+   19,
+   51
+  ],
+  "head_diff_px": 386,
+  "rifle_angle_deg": 16.6
+ },
+ "south-walk-03.png": {
+  "height": 51,
+  "width": 35,
+  "ground_y": 66,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   46
+  ],
+  "muzzle": [
+   31,
+   56
+  ],
+  "head_diff_px": 17
+ },
+ "south-west-walk-03.png": {
+  "height": 51,
+  "width": 39,
+  "ground_y": 64,
+  "palette_ok": true,
+  "greys": [
+   12,
+   18
+  ],
+  "grey_px": 30,
+  "pink_on_rifle": 8,
+  "stock": [
+   35,
+   46
+  ],
+  "muzzle": [
+   19,
+   51
+  ],
+  "head_diff_px": 428,
+  "rifle_angle_deg": 16.6
+ },
+ "south-walk-04.png": {
+  "height": 51,
+  "width": 35,
+  "ground_y": 67,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   47
+  ],
+  "muzzle": [
+   31,
+   57
+  ],
+  "head_diff_px": 32
+ },
+ "south-west-walk-04.png": {
+  "height": 50,
+  "width": 38,
+  "ground_y": 64,
+  "palette_ok": true,
+  "greys": [
+   12,
+   17
+  ],
+  "grey_px": 29,
+  "pink_on_rifle": 8,
+  "stock": [
+   35,
+   47
+  ],
+  "muzzle": [
+   19,
+   52
+  ],
+  "head_diff_px": 169,
+  "rifle_angle_deg": 17.0
+ },
+ "south-walk-05.png": {
+  "height": 50,
+  "width": 35,
+  "ground_y": 67,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   48
+  ],
+  "muzzle": [
+   31,
+   58
+  ],
+  "head_diff_px": 41
+ },
+ "south-west-walk-05.png": {
+  "height": 51,
+  "width": 38,
+  "ground_y": 64,
+  "palette_ok": true,
+  "greys": [
+   12,
+   17
+  ],
+  "grey_px": 29,
+  "pink_on_rifle": 8,
+  "stock": [
+   35,
+   46
+  ],
+  "muzzle": [
+   19,
+   51
+  ],
+  "head_diff_px": 46,
+  "rifle_angle_deg": 17.0
+ },
+ "south-walk-06.png": {
+  "height": 50,
+  "width": 35,
+  "ground_y": 66,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   47
+  ],
+  "muzzle": [
+   31,
+   57
+  ],
+  "head_diff_px": 14
+ },
+ "south-west-walk-06.png": {
+  "height": 53,
+  "width": 38,
+  "ground_y": 65,
+  "palette_ok": true,
+  "greys": [
+   12,
+   17
+  ],
+  "grey_px": 29,
+  "pink_on_rifle": 8,
+  "stock": [
+   35,
+   45
+  ],
+  "muzzle": [
+   19,
+   50
+  ],
+  "head_diff_px": 45,
+  "rifle_angle_deg": 17.0
+ },
+ "south-walk-07.png": {
+  "height": 50,
+  "width": 35,
+  "ground_y": 65,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   46
+  ],
+  "muzzle": [
+   31,
+   56
+  ],
+  "head_diff_px": 48
+ },
+ "south-west-walk-07.png": {
+  "height": 54,
+  "width": 37,
+  "ground_y": 66,
+  "palette_ok": true,
+  "greys": [
+   12,
+   17
+  ],
+  "grey_px": 29,
+  "pink_on_rifle": 8,
+  "stock": [
+   36,
+   45
+  ],
+  "muzzle": [
+   20,
+   50
+  ],
+  "head_diff_px": 110,
+  "rifle_angle_deg": 17.0
+ },
+ "south-walk-08.png": {
+  "height": 51,
+  "width": 35,
+  "ground_y": 65,
+  "palette_ok": true,
+  "greys": [
+   10,
+   16
+  ],
+  "grey_px": 26,
+  "pink_on_rifle": 3,
+  "stock": [
+   26,
+   45
+  ],
+  "muzzle": [
+   31,
+   55
+  ],
+  "head_diff_px": 72
+ },
+ "south-west-walk-08.png": {
+  "height": 54,
+  "width": 36,
+  "ground_y": 66,
+  "palette_ok": true,
+  "greys": [
+   12,
+   17
+  ],
+  "grey_px": 29,
+  "pink_on_rifle": 7,
+  "stock": [
+   37,
+   45
+  ],
+  "muzzle": [
+   21,
+   50
+  ],
+  "head_diff_px": 211,
+  "rifle_angle_deg": 17.0
+ }
+}

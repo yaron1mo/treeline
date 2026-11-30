@@ -534,3 +534,116 @@ The budget was 15. 6 generations were not used. The cost of the fix itself was 6
 - `edit_image_pixen` (1 generation) is a good tool for pose fixes on 1 frame: it keeps the body, the palette and the outline. It does not follow exact angles or lengths. Do 2-3 tries, take the best, then fix the length and the colours with the workbench (free, exact).
 - Give the fixed views to `create_character` v3 as the reference and as `direction_images`. Then v3 walk keeps the pose in both views (1 generation a view).
 - For the other 6 directions: fix 1 frame for each with pixen (about 2-3 generations a direction), give them as `direction_images` (0.25 each), then animate (1 a view and animation). Estimate for 8 directions x 1 walk: about 25-30 generations.
+
+## 14. Round 6 (2026-11-30): one pose at the shoulder
+
+Decision from Yaroslav (option B, 2026-11-30): one pose. The pig holds the rifle at the right shoulder, the rifle points forward and a little down, both hands are on the rifle. Budget: at most 15 generations. Rules: do not create a new character from text; do not change the face, the helmet or the palette; the style base is A-clean; the approved south pose is round 4 (`ready/south-walk-*.png`, character `recruit-ready-r4`). Do not use round 5 frames.
+
+### 14.1 Result
+
+| Path | Content |
+| --- | --- |
+| `ready3/south-walk-01.png` ... `-08.png` | South walk, 8 frames, 1x, transparent, canvas 80 x 80. Round 4 walk with a new left arm and a gun-metal rifle. Cleaned (14.5) |
+| `ready3/south-west-walk-01.png` ... `-08.png` | South-west walk, 8 frames, 1x, transparent, canvas 80 x 80. v3 walk from a hand-drawn key frame. Cleaned (14.5) |
+| `ready3/south-walk.gif`, `ready3/south-west-walk.gif` | 3x, nearest neighbour, background `#6b7a4a`, 8 fps (125 ms a frame; GIF stores 120 or 130 ms) |
+| `compare6.png` | 4x. Rows: round 4 south (approved), round 6 south, A-clean diagonal walk, round 6 south-west. 8 walk frames each |
+| `work/r6/fix_south.py`, `apply_south.py`, `ops-south.json` | The south fix: the pixel design, the 8 frames, the workbench operations |
+| `work/r6/south-key.png`, `work/r6/south/` | The fixed south frames before the cleanup |
+| `work/r6/draw_sw.py`, `sw-key.png` | The hand-drawn south-west key frame (the start frame of the v3 walk) |
+| `work/r6/dl/sw-00.png` ... `sw-08.png` | The v3 clip, not edited (frame 0 = the key frame) |
+| `work/r6/fix_sw1.py`, `ops-sw1.json` | The fix of south-west frame 1 after the cleanup |
+| `work/r6/build_r6.py`, `selfcheck.json` | The cleanup, the GIFs, `compare6.png` and the self-check. Run it from `docs/design/visual/pixellab-test/` |
+
+Summary:
+
+- South: the face, the helmet, the legs and the body bob are the round 4 pixels. Only the rifle and the left arm (the right of the screen) changed. The left arm is now short and bent: the upper arm goes down along the body, the elbow is at the hip, the forearm goes to the pink hand at the right side of the handguard. The rifle has 2 gun-metal greys (`#a2a8ad` light, `#6d737a` mid) and a black outline. The stock is at the right shoulder (the left of the screen). The rifle points at the viewer and a little down (foreshortened). The muzzle is at about x 31, y 55-58.
+- South-west: the pig faces front-left (3/4 view), the same as the A-clean diagonal. The stock is at the right shoulder, under the snout. The rifle points forward-left and a little down (11-17 degrees below the horizontal), at chest height. It does not point at the ground. The right hand is on the grip, the left hand is under the handguard. The left arm is bent (elbow at the right side of the body). In the 8 walk frames only the legs step; the rifle and the arms stay in the pose.
+
+### 14.2 Process
+
+**South (0 generations).** Re-animation was not necessary. In the round 4 walk, the upper body does not change between frames; it only moves up and down 1-2 px (the bob). Thus I fixed frame 1 and moved the same pixel changes to frames 2-8 with the bob offset (0, -1, 0, +1, +2, +1, 0, -1 px).
+
+1. `fix_south.py`: the new pixels for frame 1, drawn by hand on the round 4 frame. Erase the long straight arm (the "stick" from the right shoulder to the rifle). Draw a short upper arm (4 rows, camo sleeve `#977b62` / `#a58e78` / `#6b5343`), the elbow at the hip, a short forearm and a pink hand (`#e78f8b`, `#965e4b`, `#855849`, colours of the round 4 frame). Paint the rifle in the 2 new greys with a light top edge and a black muzzle end.
+2. `pixelart_workbench inspect character:<recruit-ready-r4>:south:ready-walk` (the 8 round 4 frames), then `pixelart_workbench edit` with `patch_pixels` on frame 1: 94 pixels, all guarded, all matched. The workbench output is pixel-identical to the local result.
+3. `apply_south.py`: the same changes on frames 2-8 with the bob offset (94-138 pixels a frame). Outside the changed area, 0-13 pixels a frame at the shoulder are different from frame 1 (small model changes); I did not touch them.
+
+**South-west (1 generation).** I did not use pro mode. v3 kept the pose when the pose was already in the start frame (the same result as rounds 4 and 5).
+
+1. `draw_sw.py`: the key frame, drawn by hand on `A-clean/diagonal-walk-01.png` (A-clean face, helmet, palette and 3/4 direction). Erase the old low rifle and the 2 walk arms. Draw: the near (left) arm, bent, from the shoulder down to the elbow and forward to the handguard; the rifle from the stock at (37, 47) to the muzzle at (20, 53), 2 gun-metal greys, black outline; the right hand on the grip and the left hand under the handguard (pink).
+2. `get_upload_url`, upload of the key frame.
+3. `animate_character`, mode `v3`, character `recruit-ready-r4` (no new character), direction `south-west`, `custom_start_frame_url` = the key frame, `frame_count` 8, `keep_first_frame` true, name `ready-walk-r6`, group `ece97ced-a1c5-4cd1-8aea-5dfb86974d7a`. `action_description`:
+
+   > soldier walks forward at a steady pace in the ready pose: the rifle stock stays at his right shoulder, both hands stay on the rifle, the rifle points forward-left and a little down and does not move. Only the legs step; the arms, rifle and head stay still. No muzzle flash.
+
+4. The clip has 9 frames: frame 0 is the key frame, frames 1-8 are the walk. I used frames 1-8 as the loop. Reason: the change from frame 8 back to frame 1 is smaller than from frame 7 back to the key frame, and all 8 frames then have the same model rendering.
+5. No tool refused a weapon prompt.
+
+### 14.3 Cost
+
+| Item | Calls | Generations |
+| --- | --- | --- |
+| `animate_character` v3, walk 8 frames, 80 x 80, south-west, custom start frame | 1 | 1 |
+| `pixelart_workbench` (`inspect` 2, `edit` 2 good, 1 failed: wrong `thread` value) | 5 | 0 |
+| `get_balance` 2, `get_upload_url` 1, `wait_for_jobs` 1 | 4 | 0 |
+| **Total round 6** | | **1** (balance 1950 -> 1949 of 2000) |
+
+The budget was 15. 14 generations were not used. Cost per view and animation in this method: south 0 (a hand fix of an existing walk), south-west 1 (a hand-drawn key frame + 1 v3 walk).
+
+Estimate for one full unit in this method (8 directions, 1 pose): about 3 hand-drawn key frames (the other diagonals and side views are mirrors or near copies), 5 v3 walks (south, south-west, west, north-west, north; east side = mirror) = about 5 generations, plus the hand work. Death and other animations are not in this estimate.
+
+### 14.4 Defects and fixes
+
+| Frame | Defect | Fix |
+| --- | --- | --- |
+| South, all 8 | Long straight left arm across the chest (round 4) | New short bent arm, by hand (14.2) |
+| South, all 8 | Rifle is a dark bar on a dark body (round 4) | 2 gun-metal greys and a black outline |
+| South-west walk frame 1 | After the cleanup, the rifle has no light top edge (only 3 light pixels; the other frames have 11-12). 1 mid-grey pixel on the helmet at (46, 43) | `fix_sw1.py`: the top mid-grey pixel of each rifle column x 24-35 -> light grey (8 px); the helmet pixel -> `#262017`. Applied with `pixelart_workbench edit` (`patch_pixels`, 9 px, all matched) on an upload of the cleaned frame. The workbench output is pixel-identical to the local result |
+
+### 14.5 Cleanup (`build_r6.py`, the method of `tools/clean_a.py`)
+
+- The palette is the A-clean palette (32 colours, `work/A-clean-palette.png`) plus the 2 gun-metal greys = 34 colours. I did not make a new palette. 52 colours before, 29 after (16 frames).
+- Islands of 1-2 px: 0. Single noise pixels replaced: 74-98 a frame. The rifle greys and the pink hands are protected. Edge pixels darkened to close the outline: 1-11 a frame.
+
+### 14.6 Self-check (all 16 frames, before the push)
+
+Rules: R1 the face and the helmet are the approved ones (south: round 4; south-west: A-clean diagonal), no dark band under the helmet. R2 the stock is at the right shoulder. R3 the rifle points forward and a little down (south: toward the viewer, the muzzle above the legs; south-west: forward-left, 5-25 degrees below the horizontal), not at the ground, not held low. R4 both hands are on the rifle. R5 the rifle has the 2 gun-metal greys. R6 all colours are in the A-clean palette + 2 greys. R7 the size is the same as round 4 south (height 50-51 px, width 35 px; south-west within 4 px, the rifle makes it wider). R8 the walk: only the legs step, the rifle and arms stay in the pose.
+
+Measured values: `work/r6/selfcheck.json`. R1, R4 and R8 are also visual checks at 4x (`compare6.png`).
+
+| Frame | H x W (px) | Ground y | Muzzle (x, y) | Angle | Greys (light, mid) | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| south-walk-01 | 51 x 35 | 66 | 31, 56 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-02 | 51 x 35 | 65 | 31, 55 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-03 | 51 x 35 | 66 | 31, 56 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-04 | 51 x 35 | 67 | 31, 57 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-05 | 50 x 35 | 67 | 31, 58 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-06 | 50 x 35 | 66 | 31, 57 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-07 | 50 x 35 | 65 | 31, 56 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-walk-08 | 51 x 35 | 65 | 31, 55 | toward viewer | 10, 16 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-01 | 52 x 37 | 65 | 20, 51 | 11.6 | 11, 6 | pass | pass | pass | pass | pass (after fix) | pass | pass | pass |
+| south-west-walk-02 | 52 x 39 | 64 | 19, 51 | 16.6 | 12, 18 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-03 | 51 x 39 | 64 | 19, 51 | 16.6 | 12, 18 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-04 | 50 x 38 | 64 | 19, 52 | 17.0 | 12, 17 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-05 | 51 x 38 | 64 | 19, 51 | 17.0 | 12, 17 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-06 | 53 x 38 | 65 | 19, 50 | 17.0 | 12, 17 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-07 | 54 x 37 | 66 | 20, 50 | 17.0 | 12, 17 | pass | pass | pass | pass | pass | pass | pass | pass |
+| south-west-walk-08 | 54 x 36 | 66 | 21, 50 | 17.0 | 12, 17 | pass | pass | pass | pass | pass | pass | pass | pass |
+
+Angle = the angle of a line fitted through all rifle-grey pixels, degrees below the horizontal toward the muzzle.
+
+Notes on R1: in the south view, the head pixels are the round 4 pixels after the palette snap (0 different pixels in frame 1; 14-72 pixels in frames 2-8 are the round 4 model changes, not new changes). In the south-west view, v3 draws the head again in each frame: 40-430 pixels are different from the key frame, but the shapes, the colours and the eye are the same at 4x. No dark band under the helmet in any frame.
+
+### 14.7 What still looks wrong
+
+1. **South-west body width.** I erased the old walk arm on the right of the body. The torso edge at the right is now a straight vertical line (x 46-47). The body looks a little thinner than the A-clean diagonal.
+2. **South-west support hand.** v3 moves the left hand 1-2 px along the handguard between frames. It always stays on the rifle.
+3. **Ground point.** South: y 65-67 (2 px, the same as round 4). South-west: y 64-66 (2 px).
+4. **South forearm.** The forearm still crosses the body to the handguard (about 9 px). It is bent and short at the elbow, but at 1x it can still look like a horizontal bar on the belly.
+5. **South grip hand.** The right hand on the grip is 1 pink pixel under the stock. At 1x it is hard to see.
+6. **Muzzle point for the game flash** (measure per frame before use): south about x 31, y 55-58; south-west about x 19-21, y 50-52 (`selfcheck.json`, field `muzzle`).
+
+### 14.8 Recommendation (round 6)
+
+- The method works: draw 1 key frame by hand in the A-clean style (free), then v3 walk from that frame on the existing character (1 generation a direction, `keep_first_frame` true). v3 keeps the pose when the pose is in the start frame. Pro mode was not necessary.
+- If a walk already exists and only the upper body is wrong, fix 1 frame and move the same pixel changes with the body bob to the other frames (0 generations).
+- Next: Yaroslav approves `compare6.png`. Then the same method for west, north-west and north (3 key frames, 3 generations).

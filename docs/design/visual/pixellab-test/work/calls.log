@@ -46,3 +46,17 @@ create_character v3 ref = wb-south, direction_images south-west = wb-sw, 8 dir -
 animate_character v3 walk 8f south + south-west -> group d4f52538, 2 gen
 build_r5.py: cleanup (34 colours), ready2/, GIFs, compare5.png, 0 gen
 get_balance -> 1950 gen remaining (9 used in round 5)
+--- ROUND 6 (2026-11-30, one pose at the shoulder, option B, budget 15) ---
+get_balance -> 1950 gen remaining
+south: arm + rifle fix drawn by hand (work/r6/fix_south.py), 0 gen
+pixelart_workbench inspect character:recruit-ready-r4:south:ready-walk -> 27f94a70 (8 frames), free
+pixelart_workbench edit 27f94a70 patch_pixels frame 1, 94 px, all matched -> a376695a = local south-key.png, free
+south frames 2-8: same pixel ops moved with the body bob (work/r6/apply_south.py), 0 gen
+south-west: key frame drawn by hand from A-clean diagonal-walk-01 (work/r6/draw_sw.py), 0 gen
+get_upload_url x1, upload 2 files
+animate_character v3 south-west, character recruit-ready-r4, custom_start_frame = sw-key, keep_first_frame true, 8 frames -> group ece97ced, 1 gen -> USED (frames 1-8)
+pixelart_workbench inspect (the new clip) -> e79783ed, free; frames.png downloaded
+build_r6.py: A-clean palette cleanup (32 + 2 greys), ready3/, GIFs, compare6.png, self-check, 0 gen
+pixelart_workbench edit (upload of cleaned SW frame 1) patch_pixels 9 px -> 5b457b8e = local fix, free
+pixelart_workbench edit with a wrong `thread` value -> error "not a piece of work of yours", 0 gen
+get_balance -> 1949 gen remaining (1 used in round 6)
