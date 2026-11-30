@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-11-30 ? [codex] render/data ? Add debris settings for visual physics. This changes the data area owned by Claude.
+
 - 2026-11-30 — [claude] design — Grenadier class (RPG → Igla or Stugna; specialist +20–30% vs FPV in its field, more expensive, not affected by EW or weather), mortar kept (HE slow base; smoke and mines upgrades), balance goal of 3–4 strong strategies, weather for later (`progression.md`, board, issues #67 and #68).
 - 2026-11-29 — [claude] design — Final defence roster decided by Yaroslav (`progression.md`; board "Treeline unit trees"): infantry, anti-tank line, UGV (2 types, no veteran), Igla, bomber → FPV (cross-branch unlock), recon drone and EW utilities, mortar with 3 shell types, artillery call with an automatic upgrade, 3 fortifications, one shared slot set (6 at start), Shahed renamed enemy UAV.
 - 2026-11-29 — [claude] art — `standard.md`: density A-clean (1.0×, cleaned palette of at most 32 colours; Yaroslav), infantry body 50 px, canvas 80 px, straight view faces the viewer. New Google Sheet "Treeline — Units and upgrade trees" (roster, 3 branch trees, meta branches, open questions) for the unit session.

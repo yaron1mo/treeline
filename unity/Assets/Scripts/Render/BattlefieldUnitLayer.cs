@@ -66,6 +66,7 @@ namespace Treeline.Render
         Sprite muzzleSprite;
 
         UnitSpriteAtlas sprites;
+        DebrisSettings debrisSettings;
         Battle battle;
         BattlefieldEffects effects;
         readonly Dictionary<int, float> previousShotTimes = new Dictionary<int, float>();
@@ -88,6 +89,7 @@ namespace Treeline.Render
             widthMetres = width;
             heightMetres = height;
             bloodEnabled = PlayerPrefs.GetInt(BloodSetting, 1) == 1;
+            debrisSettings = DebrisSettings.Load();
             if (sprites == null)
             {
                 try { sprites = new UnitSpriteAtlas(); }
