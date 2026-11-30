@@ -1,0 +1,12 @@
+unit,damage_dealt,cost_placed,shots_fired,damage_per_cost,ratio_to_median,flag
+rifle_squad,1702629.6,3407000.0,632959,0.5,1.0,
+machine_gun,14885.8,21800.0,13358,0.683,1.37,
+sniper,941053.5,626100.0,219220,1.503,3.01,outlier_high
+fpv_operator,166464.9,570400.0,37184,0.292,0.58,
+bomber_operator,41473.1,1354950.0,9204,0.031,0.06,outlier_low
+recon_drone,0.0,160875.0,0,0.0,0.0,
+marksman,1698118.4,1471800.0,541338,1.154,2.31,outlier_high
+grenadier,696171.5,2404000.0,96543,0.29,0.58,
+stugna,334152.0,531500.0,8583,0.629,1.26,
+ew_station,0.0,2400.0,0,0.0,0.0,
+ugv_grenade,1951.7,3000.0,718,0.651,1.3,

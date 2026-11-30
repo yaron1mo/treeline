@@ -20,11 +20,20 @@ a wave cheaper than twice the price of one rifle squad (100, measured)
 is counted as at least one rifle squad. The same seed always gives the same waves.
 
 Usage: make_waves.py <units.csv> <out waves.csv> [waves=30] [seed=7] [targets=250,275,...]
+       [unlock=1:recruit,6:regular,...] [exclude=fpv,one_way_drone] [min_types_from=4]
 The options can also be positional: make_waves.py <units.csv> <out> [30] [7] ["250,275,..."]
 Reads tools/balance/target_costs.csv (wave,target_cost) next to the repo root, unless
 `targets` is given: a comma-separated list of target costs for waves 1..n. With
 `targets` the file is not read and the list sets the wave count when `waves` is not
 given, so the endless mode can pass the target costs directly, without a file.
+`unlock` overrides the first-appearance wave of attacker types (default: UNLOCK below;
+the endless model of issue #83 passes Yaroslav's slow ramp, 2026-11-30); `exclude`
+overrides EXCLUDE; `min_types_from` overrides the wave from which a wave needs at
+least two attacker types (default 4; the endless ramp passes the wave its second
+type unlocks, because waves 1-5 are recruits only there); `caps` overrides per-type
+count caps as `unit:count,...` (default: cap() below; the endless ramp caps the enemy
+drone types that the cost model does not price yet, so the generator cannot add them
+for free).
 """
 import csv
 import json
@@ -73,6 +82,16 @@ EXCLUDE = {"fpv", "one_way_drone", "recon_uav"}
 UNLOCK = [(1, "recruit"), (2, "regular"), (3, "motorbike"), (4, "buggy"), (5, "van"),
           (6, "special_forces"), (7, "old_tank"), (8, "ifv"), (9, "mrap"),
           (12, "modern_tank"), (14, "helicopter")]
+MIN_TYPES_FROM = 4
+if "exclude" in kv:
+    EXCLUDE = {x.strip() for x in kv["exclude"].split(",") if x.strip()}
+if "unlock" in kv and kv["unlock"].strip():
+    UNLOCK = []
+    for pair in kv["unlock"].split(","):
+        w, u = pair.split(":", 1)
+        UNLOCK.append((int(w), u.strip()))
+if "min_types_from" in kv:
+    MIN_TYPES_FROM = int(kv["min_types_from"])
 UNLOCK = [(k, u) for (k, u) in UNLOCK if u not in EXCLUDE]
 # Feature order of the model (model.json "types"), not the unlock order: the model
 # bins and trees index the features by this list.
@@ -98,7 +117,16 @@ CURVES = {
 units = {r["id"]: r for r in csv.DictReader(open(units_path, newline="", encoding="utf-8"))}
 
 
+CAPS_OVERRIDE = {}
+if "caps" in kv and kv["caps"].strip():
+    for pair in kv["caps"].split(","):
+        u, c = pair.split(":", 1)
+        CAPS_OVERRIDE[u.strip()] = int(c)
+
+
 def cap(u):
+    if u in CAPS_OVERRIDE:
+        return CAPS_OVERRIDE[u]
     if u == "helicopter":
         return 2                     # task rule: at most 2 helicopters in any wave
     t = units[u]["type"]
@@ -180,7 +208,7 @@ def violations(comp, w, prev_pred, has_new):
         v += 1
     if w <= 3 and sum(comp.get(u, 0) for u in TYPES if units[u]["type"] == "troops") < MIN_EARLY_INFANTRY:
         v += 1
-    if w >= 4 and len([c for c in comp.values() if c > 0]) < 2:
+    if w >= MIN_TYPES_FROM and len([c for c in comp.values() if c > 0]) < 2:
         v += 1
     pred = predict(comp)
     if w >= 8:
@@ -233,7 +261,12 @@ def climb(start, target, w, prev_pred, introduced, unlock_order):
         if u == nxt and cand.get(nxt, 0) == 0:
             continue
         cnd_c = cost(cand)
-        if cnd_c < bc - 1e-9:
+        # A type the cost model does not price (not in model.json types, e.g. the enemy drones of the
+        # endless ramp) adds nothing to the prediction, so introducing it is cost-neutral. Accept a
+        # neutral candidate only when it introduces the next type in unlock order, otherwise the
+        # unlock chain blocks every later type (the endless ramp: one_way_drone at 26, helicopter at 31).
+        introduces_next = nxt is not None and cand.get(nxt, 0) > 0 and nxt not in introduced
+        if cnd_c < bc - 1e-9 or (introduces_next and cnd_c <= bc + 1e-9):
             best, bc = cand, cnd_c
             pool.append(dict(cand))
             if len(pool) > 40:
