@@ -86,6 +86,14 @@ namespace Treeline.Sim
         /// <summary>Support calls: rounds in one call, landing one every 1/attack_speed seconds.</summary>
         public int Rounds;
         public bool IsSupportCall => Behaviour == "support_call";
+        /// <summary>Commander aura (#103): other ground attackers within this radius get the bonuses below while it lives.
+        /// 0 (empty) = no aura.</summary>
+        public float AuraRadiusM;
+        /// <summary>Commander aura: accuracy bonus in percent (15 = the hit chance times 1.15).</summary>
+        public float AuraAccuracyPct;
+        /// <summary>Commander aura: speed bonus in percent (15 = speed times 1.15).</summary>
+        public float AuraSpeedPct;
+        public bool HasAura => AuraRadiusM > 0f && (AuraAccuracyPct != 0f || AuraSpeedPct != 0f);
 
         public bool IsDefence => Side == "defence";
 
@@ -200,6 +208,9 @@ namespace Treeline.Sim
                     CooldownS = Num(col, r, "cooldown_s"),
                     CallDelayS = Num(col, r, "call_delay_s"),
                     Rounds = (int)Num(col, r, "rounds"),
+                    AuraRadiusM = Num(col, r, "aura_radius_m"),
+                    AuraAccuracyPct = Num(col, r, "aura_accuracy_pct"),
+                    AuraSpeedPct = Num(col, r, "aura_speed_pct"),
                 };
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");

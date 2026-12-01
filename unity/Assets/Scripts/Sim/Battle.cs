@@ -220,6 +220,9 @@ namespace Treeline.Sim
         // Steering (#90): the point on its route (with its place in the formation) the body follows.
         internal float RouteX, RouteY;
         internal bool HasRoutePoint;
+        /// <summary>Commander aura (#103): its speed and hit chance are multiplied by these now (1 = no commander near).
+        /// Set every step; the renderer may read them to mark units under the aura.</summary>
+        public float AuraSpeedMult = 1f, AuraAccuracyMult = 1f;
     }
 
     /// <summary>Counts per unit id, for balance runs.</summary>
@@ -856,6 +859,7 @@ namespace Treeline.Sim
             RoundTime += dt;
 
             SpawnDue();
+            ApplyAuras();
             foreach (var u in attackers) { u.PrevX = u.X; u.PrevY = u.Y; }
             foreach (var u in defenders) { u.PrevX = u.X; u.PrevY = u.Y; }
             MoveDefenders(dt);
@@ -1063,7 +1067,7 @@ namespace Treeline.Sim
                 }
 
                 if (a.Stuck || a.Def.SpeedMps <= 0f) continue;
-                float speed = a.Def.SpeedMps * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                float speed = a.Def.SpeedMps * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
                 bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
                 float bodyX = a.X, bodyY = a.Y;
                 float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;
@@ -1087,6 +1091,35 @@ namespace Treeline.Sim
                     st.LineDamage += dmg;
                     a.Crossed = true;
                     a.Alive = false;   // it has crossed the line and is gone
+                }
+            }
+        }
+
+        // ---- commander aura (#103) ------------------------------------------------------------------------------
+        // A living attacker with an aura (units.csv aura_radius_m, aura_accuracy_pct, aura_speed_pct: the commander) gives
+        // every other ground attacker within the radius its bonuses. Two commanders do not stack: a unit takes the best
+        // bonus of the commanders around it. Aircraft in the air neither give nor get it; troops inside a carrier get
+        // it when they are out. Worked out once a step, before anyone moves or shoots.
+
+        void ApplyAuras()
+        {
+            bool any = false;
+            foreach (var c in attackers)
+                if (c.Alive && c.Def.HasAura && !c.InAir) { any = true; break; }
+            foreach (var a in attackers) { a.AuraSpeedMult = 1f; a.AuraAccuracyMult = 1f; }
+            if (!any) return;
+            foreach (var c in attackers)
+            {
+                if (!c.Alive || !c.Def.HasAura || c.InAir) continue;
+                float r2 = c.Def.AuraRadiusM * c.Def.AuraRadiusM;
+                float sp = 1f + c.Def.AuraSpeedPct / 100f, acc = 1f + c.Def.AuraAccuracyPct / 100f;
+                foreach (var a in attackers)
+                {
+                    if (a == c || !a.Alive || a.InAir) continue;
+                    float dx = a.X - c.X, dy = a.Y - c.Y;
+                    if (dx * dx + dy * dy > r2) continue;
+                    if (sp > a.AuraSpeedMult) a.AuraSpeedMult = sp;
+                    if (acc > a.AuraAccuracyMult) a.AuraAccuracyMult = acc;
                 }
             }
         }
@@ -1672,7 +1705,8 @@ namespace Treeline.Sim
             }
             // Accuracy is quoted at accuracy_ref_m (half the range before ranges were cut by 3, 2026-11-17), so cutting the
             // range does not make the weapon itself less accurate.
-            float sigma = Ballistics.AngularSpread(w.Accuracy, w.AccuracyRefM > 0f ? 2f * w.AccuracyRefM : w.RangeM);
+            float accuracy = s is Attacker led ? w.Accuracy * led.AuraAccuracyMult : w.Accuracy;   // commander aura (#103)
+            float sigma = Ballistics.AngularSpread(accuracy, w.AccuracyRefM > 0f ? 2f * w.AccuracyRefM : w.RangeM);
             if (moving && w.MoveAccuracyMult > 0f) sigma /= w.MoveAccuracyMult;
             double ang = Math.Atan2(py - s.Y, px - s.X) + Gauss() * sigma;
             float ux = (float)Math.Cos(ang), uy = (float)Math.Sin(ang);
