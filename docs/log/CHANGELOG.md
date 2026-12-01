@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-01 — [claude] art — #97 attempt 2 (straight view only, Astra REWORK): 3 PixMiniMax calls (seeds 9704–9706) + 3 palette calls, 3.3 generations (step total 9.8 of 20). Selected straight 9706; it still jumps to a tall front pose at fall-02 (boots 7 px up), so it fails. Diagonal 9701 from attempt 1 is kept for review; the straight view goes back to Claude for a new issue (`REPORT-attempt-2.md`). Old compare sheets renamed to `*-attempt-1*`.
 - 2026-12-01 — [claude] art — #97 attempt 1 (recruit normal death, fall + corpse): 6 PixMiniMax calls (seeds 9701–9703 per view) + 5 palette calls, 6.5 generations. Candidates in `docs/design/visual/candidates/issue-97/`; selected straight 9702, diagonal 9701. Straight has a pose and colour pop at fall-02; diagonal is usable with known faults (`REPORT-attempt-1.md`).
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit walk (straight 9604, diagonal 9606, `approved/recruit/final/walk/`). Astra's gate changed: REWORK only for faults Yaroslav would see at 1× in motion; pixel-level nits go to "known faults". PixelLab used: ~25% of the month in 2 days.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit diagonal (`approved/recruit/final/diagonal-ready-01.png`, #95 v1, seed 9504); front-right = mirror. Next: recruit walk and death animations.
