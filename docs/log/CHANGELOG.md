@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 ? [Codex] visual ? Set the armoured recruit width and use the attacker palette.
+
 2026-12-01 ? [Codex] visual ? Show the full diagonal view on each comparison sheet.
 
 2026-12-01 ? [Codex] visual ? Add comparison sheets with colour counts and head ratios.
