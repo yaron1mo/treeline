@@ -1,3 +1,5 @@
+2026-12-01 — [codex] art — Add the approved recruit frames for Unity.
+
 # Change log
 
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit death (straight 9706, diagonal 9701): the recruit base set is ready for production. The Art step now sends attempt 1 to Yaroslav after the Astra review; a second attempt runs only when he asks (Astra rejected results that he liked: walk, death).

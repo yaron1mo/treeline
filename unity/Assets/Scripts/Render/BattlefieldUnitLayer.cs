@@ -21,6 +21,8 @@ namespace Treeline.Render
             public Vector2 Previous;
             public float WalkPhase;
             public float MotionAge;
+            public bool Diagonal;
+            public bool Mirror;
             public int WalkVariant;
             public float ShotUntil;
             public SpriteRenderer MuzzleFlash;
@@ -171,7 +173,7 @@ namespace Treeline.Render
             var shape = new GameObject("Pixel-lite sprite");
             shape.transform.SetParent(root.transform, false);
             var sr = shape.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
+            sr.sprite = unitId == "recruit" ? sprites.RecruitReady(false) : sprite;
             sr.sortingOrder = 19;
             sr.color = Color.white;
 
@@ -356,6 +358,15 @@ namespace Treeline.Render
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
             fallen.DeathStarted = Time.time;
+            if (fallen.UnitId == "recruit")
+            {
+                fallen.Spirit = CreateSpirit(fallen.Root.transform);
+                UpdateFallPose(fallen, 0f);
+                if (bloodEnabled) AddBlood(fallen.Root.transform.localPosition, fallen.BloodDirection);
+                falling.Add(fallen);
+                live.Remove(key);
+                return;
+            }
             fallen.DeathVariant = (key & int.MaxValue) % 2;
             uint helmetChoice = unchecked((uint)key * 2654435761u);
             fallen.HelmetComesOff = (helmetChoice >> 16) % 5 == 0;
@@ -392,6 +403,15 @@ namespace Treeline.Render
         void UpdateFallPose(Visual fallen, float elapsed)
         {
             Transform body = fallen.Body.transform;
+            if (fallen.UnitId == "recruit")
+            {
+                int frame = Mathf.Min(5, Mathf.FloorToInt(elapsed * 8f));
+                fallen.Body.sprite = sprites.RecruitFall(fallen.Diagonal, frame);
+                float recruitRise = Mathf.Max(0f, elapsed - 0.2f);
+                fallen.Spirit.transform.localPosition = new Vector3(0f, 2f + recruitRise * 3f, 0f);
+                fallen.Spirit.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - recruitRise / 1.8f));
+                return;
+            }
             if (fallen.DeathVariant == 1)
             {
                 int frame = Mathf.Min(5, Mathf.FloorToInt(elapsed / 0.09f));
@@ -501,10 +521,25 @@ namespace Treeline.Render
             bool infantry = attacking && (type == "recruit" || type == "regular" || type == "special_forces");
             if (infantry)
             {
+                if (type == "recruit" && velocity.sqrMagnitude > 0.000001f)
+                {
+                    visual.Diagonal = Mathf.Abs(velocity.x) > Mathf.Abs(velocity.y) * 0.35f;
+                    if (visual.Diagonal) visual.Mirror = velocity.x > 0f;
+                    visual.Body.flipX = visual.Diagonal && visual.Mirror;
+                }
                 if (velocity.sqrMagnitude > 0.000001f) visual.MotionAge = 0f;
                 else visual.MotionAge += Time.deltaTime;
 
-                if (visual.MotionAge < 0.15f)
+                if (type == "recruit")
+                {
+                    visual.WalkPhase += Time.deltaTime * 8f;
+                    visual.Body.sprite = visual.MotionAge < 0.15f
+                        ? sprites.RecruitWalk(visual.Diagonal, Mathf.FloorToInt(visual.WalkPhase) % 8)
+                        : sprites.RecruitReady(visual.Diagonal);
+                    visual.Body.transform.localPosition = Vector3.zero;
+                    visual.Body.transform.localRotation = Quaternion.identity;
+                }
+                else if (visual.MotionAge < 0.15f)
                 {
                     float pace = type == "recruit" ? 4.5f : type == "regular" ? 6.5f : 10.5f;
                     if (type == "recruit") pace *= 0.85f + visual.WalkVariant * 0.075f;
@@ -531,7 +566,8 @@ namespace Treeline.Render
                 {
                     float shotElapsed = 0.3f - (visual.ShotUntil - Time.time);
                     int shotFrame = shotElapsed < 0.08f ? 0 : shotElapsed < 0.18f ? 1 : 2;
-                    visual.Body.sprite = sprites.GetInfantryShootFrame(type, shotFrame, visual.WalkVariant);
+                    visual.Body.sprite = type == "recruit" ? sprites.RecruitReady(visual.Diagonal)
+                        : sprites.GetInfantryShootFrame(type, shotFrame, visual.WalkVariant);
                     visual.Body.transform.localRotation = Quaternion.identity;
                     visual.Body.transform.localPosition = Vector3.zero;
                     if (visual.MuzzleFlash != null)

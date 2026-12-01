@@ -69,6 +69,23 @@ namespace Treeline.Render
         readonly List<Texture2D> infantryTextures = new List<Texture2D>();
         readonly Dictionary<string, Sprite[]> fallPoses = new Dictionary<string, Sprite[]>();
         Texture2D atlasTexture;
+        readonly Sprite[][] recruitReady = new Sprite[2][];
+        readonly Sprite[][] recruitWalk = new Sprite[2][];
+        readonly Sprite[][] recruitFall = new Sprite[2][];
+
+        Sprite LoadRecruitFrame(string view, string pose, int frame)
+        {
+            string path = "Art/Units/recruit-" + view + "-" + pose + "-" + frame.ToString("00");
+            var texture = Resources.Load<Texture2D>(path);
+            if (texture == null) throw new InvalidOperationException("Missing recruit art: " + path);
+            texture.filterMode = FilterMode.Point;
+            return Sprite.Create(texture, new Rect(0, 0, 80, 80),
+                new Vector2(0.5f, 0.15f), 80f / 12f, 0, SpriteMeshType.FullRect);
+        }
+
+        public Sprite RecruitReady(bool diagonal) => recruitReady[diagonal ? 1 : 0][0];
+        public Sprite RecruitWalk(bool diagonal, int frame) => recruitWalk[diagonal ? 1 : 0][frame];
+        public Sprite RecruitFall(bool diagonal, int frame) => recruitFall[diagonal ? 1 : 0][frame];
 
         public UnitSpriteAtlas()
         {
@@ -116,6 +133,16 @@ namespace Treeline.Render
                     0, SpriteMeshType.FullRect);
             }
 
+            for (int view = 0; view < 2; view++)
+            {
+                string name = view == 0 ? "straight" : "diagonal";
+                recruitReady[view] = new[] { LoadRecruitFrame(name, "ready", 1) };
+                recruitWalk[view] = new Sprite[8];
+                recruitFall[view] = new Sprite[6];
+                for (int i = 0; i < 8; i++) recruitWalk[view][i] = LoadRecruitFrame(name, "walk", i + 1);
+                for (int i = 0; i < 5; i++) recruitFall[view][i] = LoadRecruitFrame(name, "fall", i + 1);
+                recruitFall[view][5] = LoadRecruitFrame(name, "corpse", 1);
+            }
             for (int unit = 0; unit < 3; unit++)
             {
                 const int frameCount = 4;
@@ -398,6 +425,9 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            foreach (var set in recruitReady) foreach (var sprite in set) UnityEngine.Object.Destroy(sprite);
+            foreach (var set in recruitWalk) foreach (var sprite in set) UnityEngine.Object.Destroy(sprite);
+            foreach (var set in recruitFall) foreach (var sprite in set) UnityEngine.Object.Destroy(sprite);
             foreach (var frames in infantryShootFrames.Values)
                 foreach (var frame in frames) UnityEngine.Object.Destroy(frame);
             infantryShootFrames.Clear();
