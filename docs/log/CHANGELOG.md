@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-01 — [claude] art — Yaroslav approved the recruit diagonal (`approved/recruit/final/diagonal-ready-01.png`, #95 v1, seed 9504); front-right = mirror. Next: recruit walk and death animations.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit straight key frame (`approved/recruit/final/straight-ready-01.png`, #92 v2, seed 9205). It is the reference for all foot units. Next: regular and special forces through the Art step workflow.
 - 2026-11-30 — [claude] balance — Yaroslav's rules for the endless balance model (#83): start from zero base; 4 slots with base units only (rifle_squad, grenadier, bomber_operator, + recon_drone slot); advanced units only through unit upgrades, mortar/EW/UGV/slots only through base nodes; slow wave ramp (waves 1–5 recruits only, 6–10 + regular and special forces, fast vehicles from wave 16, tanks from 21, helicopter from 31), `target_scale` 1.0. Art: step budget 70 generations (Pro inpaint = 10 per image).
 - 2026-11-30 — [claude] story — #90: the new unit name "Armoured recruit" logged in `docs/story/log.md` (story area, Codex).
