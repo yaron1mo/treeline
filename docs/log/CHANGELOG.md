@@ -1,8 +1,8 @@
 # Change log
 
-2026-12-01 ? [Codex] art ? Add a scale sheet for the armoured pig concepts.
+2026-12-01 — [Codex] art — Add a scale sheet for the armoured pig concepts.
 
-2026-12-01 ? [Codex] art ? Add 3 armoured pig concepts with 2 views for size and shape review.
+2026-12-01 — [Codex] art — Add 3 armoured pig concepts with 2 views for size and shape review.
 
 - 2026-12-01 — [claude] story — #103 item 4: the new unit name "Commander" logged in `docs/story/log.md` (story area, Codex). Unity-only items left for Codex: the commander sprite (Art step workflow), a mark for units under the aura in `Render` (it can read `Attacker.AuraSpeedMult`/`AuraAccuracyMult`).
 - 2026-12-01 — [claude] balance/tools — #103 item 3: the wave generator `tools/balance/make_waves.py` (threat mode, `predict=threat`) can add the commander from wave 10, at most `commander_cap` per wave (default 1), never alone (a wave with a commander needs one other type). It is a leader, not a step in the type order, so it can join any wave from 10 even when heavier types have not appeared yet. Checked with linear and 15%-growth targets, seeds 7-9: first commander in waves 10-15, never more than 1, no rule violations. Model mode is unchanged (model.json has no commander; the next Model refit can add it). `waves.csv` not regenerated.
