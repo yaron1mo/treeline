@@ -37,3 +37,7 @@ Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/
 `regular/terra-ref/`, `special_forces/terra-ref/` — first walk frame of Terra's sprites (PR #54, branch `codex/issue-44`). Use them ONLY for what makes the unit different (helmet, gear, colour). Style, density, rifle, hands and pose come from the approved recruit (`recruit/final/`).
 - regular: smooth plain olive helmet (no camo patches), multicam uniform, slimmer gear.
 - special_forces: dark tactical helmet with night-vision goggles (green lenses), dark gear, heavier build.
+
+## armoured_recruit (fat armoured pig)
+
+**APPROVED CONCEPT (Yaroslav, 2026-12-01 22:52): Terra's "stronger zombie" variant A** (#107): `armoured_recruit/concept/straight-concept.png`, `diagonal-concept.png` (96 × 96, about 1.4× the recruit's height and 1.8× its width). Concept image from the OpenAI image generator (Terra): not yet pixel-clean (about 2 700 colours). Next: PixelLab cleans it to the grid and the attacker palette and animates the walk from it.
