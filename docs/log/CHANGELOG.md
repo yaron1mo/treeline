@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 ? [Codex] visual ? Add comparison sheets with colour counts and head ratios.
+
 2026-12-01 ? [Codex] visual ? Add 3 commander ideas with 2 views each.
 
 2026-12-01 ? [Codex] visual ? Add two views of the armoured recruit concept for the new style.
