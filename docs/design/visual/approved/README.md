@@ -27,7 +27,10 @@ Diagonal (Yaroslav, 2026-11-30): the ready-pose diagonal starts from `recruit/a-
 Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/`), all shoot frames, the round 4 south-west view
 (it faces west, not front-left).
 
-## regular, special_forces (design references, Yaroslav 2026-12-01 13:28)
+## regular, special_forces (Yaroslav 2026-12-01 13:28 and 13:34)
+
+**CURRENT VERSION:** Terra's full sets in PR #54 (branch `codex/issue-44`: `unity/Assets/Resources/Art/Units/regular_*`, `special_forces_*`; previews in `docs/design/visual/units/<unit>/`), all views and animations. Yaroslav likes how they hold the rifle. A PixelLab polish (#98, at most 20 generations) is optional.
+
 
 `regular/terra-ref/`, `special_forces/terra-ref/` — first walk frame of Terra's sprites (PR #54, branch `codex/issue-44`). Use them ONLY for what makes the unit different (helmet, gear, colour). Style, density, rifle, hands and pose come from the approved recruit (`recruit/final/`).
 - regular: smooth plain olive helmet (no camo patches), multicam uniform, slimmer gear.
