@@ -6,6 +6,8 @@ Do not change these files. Do not make a new character from text. A new step mak
 
 ## recruit
 
+**APPROVED KEY FRAME (Yaroslav, 2026-12-01 02:08): `recruit/final/straight-ready-01.png`** (#92 attempt 2, v2, PixelLab Pro seed 9205, from Yaroslav's reference). The straight view of the recruit in the ready pose: rifle toward the viewer and a little down, stock at the right shoulder, both hands. It is the style, rifle and hands reference for all foot units (regular, special forces, …). Optional cleanup (at most 10 px, Astra's list in #92): 2 cheek pixels near the stock.
+
 | Files | Approved for | Known faults (fix in a next step, do not copy) |
 | --- | --- | --- |
 | `recruit/a-clean/straight-walk-*.png`, `diagonal-walk-*.png` | Character (face, helmet, ears, gear), density A-clean (1.0x), palette, body 50 px, canvas 80 x 80, ground point | The rifle is not in the ready pose. Do not use it as the pose reference |
