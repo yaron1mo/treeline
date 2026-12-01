@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-01 — [codex] art — Add 3 field officer concepts for commander review.
+
 - 2026-12-01 — [codex] art — Add 3 commander concepts with scale views for Yaroslav to review.
 
 - 2026-12-01 — [claude] art — New unit pipeline (Yaroslav): concept by Terra (ChatGPT) → Yaroslav approves → Claude brings it to the grid → PixelLab finishes and animates (`standard.md` 10b). Concept tasks: #107 fat armoured pig, #109 commander. PixelLab key-frame runs from text/another unit stopped (#102, #106 closed).
