@@ -26,6 +26,9 @@ namespace Treeline.Sim
         }
         // AttackSpeed is shots per second; Damage is raw damage per successful shot.
         public float Damage, AttackSpeed, Accuracy, MoveAccuracyMult = 1f, LineDamage = 1f;
+        /// <summary>Ground attackers: how fast it can turn, degrees per second (#90: a turning radius of speed / turn rate,
+        /// so units do not hug obstacle contours). 0 (empty) = no limit, the unit stays on its route.</summary>
+        public float MaxTurnDegPerS;
         public bool FireOnMove;
         public string CarriesUnit = "";
         public int CarriesCount;
@@ -181,6 +184,7 @@ namespace Treeline.Sim
                     RewardValue = NumOr(col, r, "reward_value", float.NaN),
                     Hp = Num(col, r, "hp"),
                     SpeedMps = Num(col, r, "speed_mps"),
+                    MaxTurnDegPerS = Num(col, r, "max_turn_deg_per_s"),
                     SightRangeM = Num(col, r, "sight_range_m"),
                     RangeM = Num(col, r, "range_m"),
                     BuildCost = Num(col, r, "build_cost"),

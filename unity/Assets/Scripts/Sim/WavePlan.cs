@@ -63,6 +63,32 @@ namespace Treeline.Sim
             return list;
         }
 
+        /// <summary>
+        /// Threat of a group of <paramref name="count"/> attackers of one type (#90, Yaroslav 2026-11-30): not linear,
+        /// because one or two of our units kill a crowd that runs together. Threat = v × n^k, with v the unit's
+        /// threat_value and k battle_rules group_threat_exponent (1 = linear, smaller = a bigger discount for a crowd).
+        /// </summary>
+        public static float GroupThreat(float threatValue, int count, float exponent)
+        {
+            if (count <= 0 || float.IsNaN(threatValue) || threatValue <= 0f) return 0f;
+            return threatValue * (float)Math.Pow(count, exponent);
+        }
+
+        /// <summary>
+        /// Threat of one wave for the wave generator: units of the same type in the wave form one group (their counts
+        /// add up over the rows), each group counts <see cref="GroupThreat"/>, and the groups add up. Unknown units count 0.
+        /// </summary>
+        public float WaveThreat(int wave, UnitTable units, float exponent)
+        {
+            var counts = new Dictionary<string, int>();
+            foreach (var g in groups)
+                if (g.Wave == wave) counts[g.UnitId] = (counts.TryGetValue(g.UnitId, out int n) ? n : 0) + g.Count;
+            float sum = 0f;
+            foreach (var kv in counts)
+                if (units.TryGet(kv.Key, out var def)) sum += GroupThreat(def.ThreatValue, kv.Value, exponent);
+            return sum;
+        }
+
         /// <summary>Begin the next wave in the battle and queue this wave's groups into it. False if a unit is unknown.</summary>
         public bool Queue(Battle battle, int wave)
         {
