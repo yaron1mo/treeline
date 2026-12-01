@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 — [Codex] art — Add 2 zombie shades of armoured recruit variant A for review.
+
 2026-12-01 — [Codex] art — Add a scale sheet for the armoured pig concepts.
 
 2026-12-01 — [Codex] art — Add 3 armoured pig concepts with 2 views for size and shape review.
