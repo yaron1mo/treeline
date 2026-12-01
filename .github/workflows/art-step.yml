@@ -14,6 +14,10 @@ on:
       issue:
         description: 'Issue with the art step brief'
         required: true
+      auto_rework:
+        description: 'Run a 2nd PixelLab attempt automatically on REWORK (default no: Yaroslav decides after attempt 1)'
+        required: false
+        default: 'no'
 
 env:
   N: ${{ github.event.inputs.issue }}
@@ -189,7 +193,7 @@ jobs:
 
   make2:
     needs: review1
-    if: always() && needs.review1.result == 'success' && needs.review1.outputs.verdict != 'ACCEPT'
+    if: always() && github.event.inputs.auto_rework == 'yes' && needs.review1.result == 'success' && needs.review1.outputs.verdict != 'ACCEPT'
     uses: ./.github/workflows/art-make.yml
     permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
     with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
@@ -219,5 +223,5 @@ jobs:
             gh issue comment "$N" --repo "${{ github.repository }}" --body "Astra: ACCEPT. Claude reviews next; then the images go to Yaroslav."
           else
             gh issue edit "$N" --repo "${{ github.repository }}" --add-label "art:rework"
-            gh issue comment "$N" --repo "${{ github.repository }}" --body "Astra: REWORK after 2 tries. Claude decides the next step. Nothing goes to Yaroslav."
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Review: REWORK. Claude sends the result to Yaroslav with the review; he decides (approve or one more attempt)."
           fi

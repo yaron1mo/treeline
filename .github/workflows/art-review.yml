@@ -24,7 +24,7 @@ jobs:
       verdict: ${{ steps.r.outputs.verdict }}
       limited: ${{ steps.r.outputs.limited }}
     env:
-      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      ASTRA_MODEL: ${{ vars.ART_REVIEW_MODEL || vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
       GH_TOKEN: ${{ github.token }}
       N: ${{ inputs.issue }}
     steps:
