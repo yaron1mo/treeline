@@ -32,7 +32,11 @@ k = group_threat_exponent from battle_rules.csv (a crowd of one type is worth mu
 than n single units, so the search adds more cheap "meat" step by step). threat_scale
 (money per threat point, default 5) and k are levers for Mistral to measure. Every
 attacker row with a threat_value can be used in this mode (also armoured_recruit, from
-wave 5); the model mode keeps the types of model.json only.
+wave 5, and the commander, from wave 10); the model mode keeps the types of model.json only.
+
+Commander (#103, Yaroslav 2026-12-01): threat mode only (model.json has no commander yet).
+It joins from wave 10, never alone (a wave with a commander has at least one other type),
+at most commander_cap per wave (default 1).
 """
 import csv
 import json
@@ -56,6 +60,8 @@ PREDICT = kv.get("predict", "model")
 if PREDICT not in ("model", "threat"):
     sys.exit("predict must be model or threat")
 THREAT_SCALE = float(kv.get("threat_scale", 5))
+# #103 (Yaroslav 2026-12-01): the commander joins the mixed waves from wave 10, at most this many per wave.
+COMMANDER_CAP = int(kv.get("commander_cap", 1))
 rng = random.Random(SEED)
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(units_path)))))
 targets = {}
@@ -84,7 +90,7 @@ MIN_EARLY_INFANTRY = 4
 EXCLUDE = {"fpv", "one_way_drone", "recon_uav"}
 UNLOCK = [(1, "recruit"), (2, "regular"), (3, "motorbike"), (4, "buggy"), (5, "van"),
           (5, "armoured_recruit"), (6, "special_forces"), (7, "old_tank"), (8, "ifv"), (9, "mrap"),
-          (12, "modern_tank"), (14, "helicopter")]
+          (10, "commander"), (12, "modern_tank"), (14, "helicopter")]
 UNLOCK = [(k, u) for (k, u) in UNLOCK if u not in EXCLUDE]
 # Feature order of the model (model.json "types"), not the unlock order: the model
 # bins and trees index the features by this list.
@@ -136,6 +142,8 @@ def part(u, n):
 def cap(u):
     if u == "helicopter":
         return 2                     # task rule: at most 2 helicopters in any wave
+    if u == "commander":
+        return COMMANDER_CAP         # #103: one per wave at first
     t = units[u]["type"]
     if t == "troops":
         return 30
@@ -222,6 +230,8 @@ def violations(comp, w, prev_pred, has_new):
         v += 1
     if w >= 4 and len([c for c in comp.values() if c > 0]) < 2:
         v += 1
+    if comp.get("commander", 0) and len([u for u, c in comp.items() if c > 0 and u != "commander"]) < 1:
+        v += 1                       # #103: a commander leads others, never comes alone
     pred = predict(comp)
     if w >= 8:
         contrib = {u: (part(u, comp[u]) if comp.get(u) else 0.0) for u in TYPES}
@@ -239,6 +249,8 @@ def climb(start, target, w, prev_pred, introduced, unlock_order):
     unlocked = [u for k, u in UNLOCK if k <= w]
     nxt = next((u for u in unlock_order if u not in introduced), None)
     movable = [u for u in unlocked if u in introduced] + ([nxt] if nxt in unlocked else [])
+    if "commander" in unlocked and "commander" not in movable:
+        movable.append("commander")  # #103: a leader, not a step in the type order; may join any wave from wave 10
 
     def cost(comp):
         pred = predict(comp)
@@ -282,7 +294,7 @@ def climb(start, target, w, prev_pred, introduced, unlock_order):
 
 
 rows = []
-unlock_order = [u for _, u in UNLOCK]
+unlock_order = [u for _, u in UNLOCK if u != "commander"]
 introduced = set()
 comp = {}
 prev_pred = None
