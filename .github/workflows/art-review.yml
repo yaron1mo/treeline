@@ -46,7 +46,8 @@ jobs:
             "Check every item of the spec's Checks, Appearance checks, Keep and Forbidden lists against what you SEE, not what the report says.",
             "Look first as Yaroslav (CEO, strict taste): at 1x and at 4x, is the result natural and better than the start file? A bulge, an odd long limb or an unreadable weapon is REWORK even if all pixel checks pass.",
             "First line of your answer: exactly 'VERDICT: ACCEPT' or 'VERDICT: REWORK'. Then a table: check, pass/fail, what you see. For REWORK: a numbered list of exact fixes for the next attempt.",
-            "ACCEPT only if all checks pass. ASD-STE100. You may write temporary files only under build/astra/."
+            "Calibration (Yaroslav, 2026-12-01): he approved results that you had rejected for pixel-level faults (a planted boot that moves 1-2 px, 2 cheek pixels, a hand without a visible wrist). Judge as Yaroslav does: look at 1x and at 3x in motion (GIF) for animations. REWORK only for a fault that a player sees at 1x (wrong pose, unreadable weapon, broken silhouette, hopping, a limb that looks wrong). Put pixel-level faults that a player does not see under 'Known faults (not blocking)' and ACCEPT. PixelLab generations cost money: do not ask for a rework for an invisible fault.",
+            "ASD-STE100. You may write temporary files only under build/astra/."
           )
           $out = "$env:RUNNER_TEMP\review.md"
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\astra" | Out-Null
