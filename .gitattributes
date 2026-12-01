@@ -32,3 +32,7 @@ docs/design/visual/** !filter !diff !merge binary
 
 # Concept images for issue 107 use Git LFS.
 docs/design/visual/concepts/armoured-recruit-107/*.png filter=lfs diff=lfs merge=lfs -text
+
+# Zombie concepts for issue 107 use Git LFS.
+docs/design/visual/concepts/armoured_recruit/*.png filter=lfs diff=lfs merge=lfs -text
+docs/design/visual/concepts/armoured_recruit/*.md text=auto
