@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 ? [Codex] visual ? Revise the commander views and check their head ratios.
+
 2026-12-01 ? [Codex] visual ? Set the armoured recruit width and use the attacker palette.
 
 2026-12-01 ? [Codex] visual ? Show the full diagonal view on each comparison sheet.
