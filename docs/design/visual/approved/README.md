@@ -8,6 +8,8 @@ Do not change these files. Do not make a new character from text. A new step mak
 
 **APPROVED KEY FRAME (Yaroslav, 2026-12-01 02:08): `recruit/final/straight-ready-01.png`** (#92 attempt 2, v2, PixelLab Pro seed 9205, from Yaroslav's reference). The straight view of the recruit in the ready pose: rifle toward the viewer and a little down, stock at the right shoulder, both hands. It is the style, rifle and hands reference for all foot units (regular, special forces, …). Optional cleanup (at most 10 px, Astra's list in #92): 2 cheek pixels near the stock.
 
+**APPROVED DEATH (Yaroslav, 2026-12-01 14:10): `recruit/final/death/`** — fall 5 frames + corpse, straight (#97 seed 9706) and diagonal (#97 seed 9701). Yaroslav: "Мені виглядає це просто шикарно". The recruit base set is complete for production (key frames, mirror, walk, death). Fall-forward and blast break-apart (parts + physics) come later.
+
 **APPROVED WALK (Yaroslav, 2026-12-01 13:26): `recruit/final/walk/`** — straight 8 frames (#96 seed 9604) and diagonal 8 frames (#96 seed 9606), PixelLab `animate-pixminimax`. Yaroslav: "він ходить абсолютно нормально". Astra's technical notes (planted boot moves 1–2 px) are known faults, not blockers.
 
 **APPROVED DIAGONAL (Yaroslav, 2026-12-01 12:19): `recruit/final/diagonal-ready-01.png`** (#95 attempt 2, v1, PixelLab Pro seed 9504; front-left). The front-right view is its mirror (`diagonal-right-ready-01-mirror.png`, preview only; the game mirrors it). Known fault, fix later: the forward hand shows no wrist.
