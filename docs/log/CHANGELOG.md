@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-01 — [claude] art — #98 attempt 2: no PixelLab generation (0 generations; total for #98 3.1). Astra's attempt 1 review, point 1: keep Terra's frame and stop. `candidates/issue-98/straight-walk-01.png` is now Terra's prepared frame; new `compare.png` (old one kept as `compare-attempt-1.png`), `REPORT-attempt-2.md`.
 - 2026-12-01 — [claude] art — #98 attempt 1 (regular straight frame, PixelLab polish of Terra): 3 BitForge masked variants (seeds 9801–9803) + 1 reduce-colors, 3.1 generations. No variant is clearly better at 1× (rifle became olive, lower hand lost); recommendation: keep Terra. Files in `docs/design/visual/candidates/issue-98/`.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit walk (straight 9604, diagonal 9606, `approved/recruit/final/walk/`). Astra's gate changed: REWORK only for faults Yaroslav would see at 1× in motion; pixel-level nits go to "known faults". PixelLab used: ~25% of the month in 2 days.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit diagonal (`approved/recruit/final/diagonal-ready-01.png`, #95 v1, seed 9504); front-right = mirror. Next: recruit walk and death animations.
