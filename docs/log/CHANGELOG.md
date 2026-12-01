@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-01 — [claude] art — #97 attempt 1 (recruit normal death, fall + corpse): 6 PixMiniMax calls (seeds 9701–9703 per view) + 5 palette calls, 6.5 generations. Candidates in `docs/design/visual/candidates/issue-97/`; selected straight 9702, diagonal 9701. Straight has a pose and colour pop at fall-02; diagonal is usable with known faults (`REPORT-attempt-1.md`).
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit walk (straight 9604, diagonal 9606, `approved/recruit/final/walk/`). Astra's gate changed: REWORK only for faults Yaroslav would see at 1× in motion; pixel-level nits go to "known faults". PixelLab used: ~25% of the month in 2 days.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit diagonal (`approved/recruit/final/diagonal-ready-01.png`, #95 v1, seed 9504); front-right = mirror. Next: recruit walk and death animations.
 - 2026-12-01 — [claude] art — Yaroslav approved the recruit straight key frame (`approved/recruit/final/straight-ready-01.png`, #92 v2, seed 9205). It is the reference for all foot units. Next: regular and special forces through the Art step workflow.
