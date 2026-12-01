@@ -132,7 +132,8 @@ jobs:
           # Codex usage limit (Yaroslav, 2026-11-30): Claude takes over the issue until the limit resets.
           $all = ""
           if (Test-Path $f) { $all = Get-Content $f -Raw }
-          if ("$all $last" -match 'usage limit') {
+          # Only a real limit error, and only when the run did not finish with success.
+          if ('${{ job.status }}' -ne 'success' -and ("$all $last" -match "(hit your usage limit|usage_limit_reached|Usage limit reached)")) {
             gh workflow run claude-task.yml --repo ${{ github.repository }} -f issue=${{ github.event.issue.number || github.event.inputs.issue }} -f reason="Codex usage limit"
             gh issue comment ${{ github.event.issue.number || github.event.inputs.issue }} --repo ${{ github.repository }} --body "Codex hit its usage limit. Claude takes over this issue until the limit resets (claude-task.yml)."
           }
