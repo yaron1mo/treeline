@@ -13,6 +13,7 @@ Do not change these files. Do not make a new character from text. A new step mak
 | `recruit/pro-rifle/straight-rifle-wip.png` (#81 run 3, PixelLab inpaint-v3 Pro, seed 2086, A-clean palette) | Yaroslav, 2026-11-30: the RIFLE drawing is good (shape, magazine, metal). Use it as the rifle reference | NOT approved: the right arm sticks out; the rifle points at the ground (must point toward the viewer and a little down) |
 | `recruit/pro-rifle/straight-rifle-wip2.png` (#82 attempt 2, v3 seed 3182) | Yaroslav, 2026-11-30 21:37: closest to the target; the arm is clearly drawn. Start file for the next step | Muzzle must turn 15–30° more toward the viewer (to the image left); arm needs a small fix like `straight-arm-ref.png` |
 | `recruit/pro-rifle/straight-arm-ref.png` (#82 attempt 2, v2 seed 2182) | Arm reference only | Not a start file |
+| `recruit/yaroslav-ref/straight-ref-80.png` (from `reference-large.png`, given by Yaroslav 2026-12-01; downscaled by Claude: 1 source pixel = 18.2 px, 36 × 54 sprite on the 80 × 80 canvas, ground row 74) | Yaroslav's target pose: rifle toward the viewer, the muzzle under the screen-left edge of the snout, both hands, about 15–20° down. Start file for #91 | The buttstock at the right shoulder (screen left) is not straight with the receiver |
 | `palette-a-clean.png` | The shared palette (31 colours) | - |
 
 Diagonal (Yaroslav, 2026-11-30): the ready-pose diagonal starts from `recruit/a-clean/diagonal-walk-01.png`.
