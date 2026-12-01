@@ -136,7 +136,7 @@ Each art issue has these parts:
 
 PixelLab draws well only from a picture (a template). From text alone, or from another unit, it fails (rounds 1–6, #102). Every one of our good results started from an image: Yaroslav's ChatGPT reference (#92), then the approved key frames (diagonal #95, walk #96, death #97). So a new unit goes:
 
-1. **Concept — Terra (ChatGPT).** 2–3 variants, straight + diagonal, next to the approved recruit for scale. Folder `docs/design/visual/concepts/<unit>/`. Yaroslav can also give his own ChatGPT image.
+1. **Concept — Terra (ChatGPT).** Must follow `concept-style.md` (45° view, chibi proportions, native size, ≤ 24 colours, the recruit as the input image). 2–3 variants, straight + diagonal, next to the approved recruit for scale. Folder `docs/design/visual/concepts/<unit>/`. Yaroslav can also give his own ChatGPT image.
 2. **Yaroslav approves** one concept.
 3. **Claude** brings it to the game grid (downscale to the native pixels, canvas, ground point, A-clean palette) → `approved/<unit>/`.
 4. **PixelLab works from the approved picture:** clean-up, the diagonal (if the concept has none), walk and death animations (about 1 generation per animation).
