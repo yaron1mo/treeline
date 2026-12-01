@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 ? [Codex] art ? Add a scale sheet for the armoured pig concepts.
+
 2026-12-01 ? [Codex] art ? Add 3 armoured pig concepts with 2 views for size and shape review.
 
 - 2026-12-01 — [claude] story — #103 item 4: the new unit name "Commander" logged in `docs/story/log.md` (story area, Codex). Unity-only items left for Codex: the commander sprite (Art step workflow), a mark for units under the aura in `Render` (it can read `Attacker.AuraSpeedMult`/`AuraAccuracyMult`).
