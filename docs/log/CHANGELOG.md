@@ -1,5 +1,7 @@
 # Change log
 
+2026-12-01 ? [Codex] visual ? Add 3 commander ideas with 2 views each.
+
 2026-12-01 ? [Codex] visual ? Add two views of the armoured recruit concept for the new style.
 
 - 2026-12-01 — [claude] art — New `docs/design/visual/concept-style.md`: the approved recruit is the style standard for every concept (about 45° view from above, head + helmet 45–50 % of the height, native size, at most 24 colours, the recruit as the input image of the generator, a self-check sheet). Yaroslav rejected the commander revision and the fat pig look (realistic, eye level, too detailed).
