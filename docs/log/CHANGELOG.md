@@ -1,3 +1,5 @@
+2026-12-01 ? [codex] render ? Set the recruit muzzle flash at the ready pose weapon.
+
 2026-12-01 — [codex] art — Add the approved recruit frames for Unity.
 
 # Change log

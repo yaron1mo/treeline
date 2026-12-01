@@ -571,7 +571,16 @@ namespace Treeline.Render
                     visual.Body.transform.localRotation = Quaternion.identity;
                     visual.Body.transform.localPosition = Vector3.zero;
                     if (visual.MuzzleFlash != null)
+                    {
+                        if (type == "recruit")
+                        {
+                            float x = visual.Diagonal ? -2.85f : -0.75f;
+                            if (visual.Diagonal && visual.Mirror) x = -x;
+                            visual.MuzzleFlash.transform.localPosition = new Vector3(x, visual.Diagonal ? 1.65f : 0.9f, 0f);
+                            visual.MuzzleFlash.transform.localScale = Vector3.one * 0.35f;
+                        }
                         visual.MuzzleFlash.enabled = shotElapsed < 0.14f;
+                    }
                 }
                 else if (visual.MuzzleFlash != null) visual.MuzzleFlash.enabled = false;
             }
