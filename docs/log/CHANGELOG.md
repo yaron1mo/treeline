@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [claude] data — Base trees 8/8/8 (Yaroslav, debate #118): new `meta_nodes.csv` (24 nodes; mortar is a start unit, the bomber is the Birds root, Radio intercepts I–III, Mortar ammo and Mortar crew in Recon, MLRS becomes a kill milestone). Node cost = row ± 1 by strength (`docs/design/meta-costs.md`). `MetaNodeTests` updated.
+
 - 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
 
 - 2026-12-02 — [codex] art — Add a comparison sheet for the four recon concepts.
