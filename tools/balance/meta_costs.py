@@ -167,13 +167,15 @@ def median(xs):
 
 
 def requires_chain(nid, nodes_by_id):
-    out, stack = [], [nid]
-    while stack:
-        x = stack.pop()
+    """The node and all its requires, requires first (topological order)."""
+    out = []
+    def visit(x):
         if x in out:
-            continue
+            return
+        for r in (nodes_by_id[x]["requires"].split() if nodes_by_id[x]["requires"] else []):
+            visit(r)
         out.append(x)
-        stack.extend(nodes_by_id[x]["requires"].split() if nodes_by_id[x]["requires"] else [])
+    visit(nid)
     return out
 
 
@@ -202,6 +204,8 @@ def make_rows(nodes, nodes_by_id, cfg):
     # 1. node value: with the node (and its requires) first vs the reference order without it
     n_seeds = int(cfg["nodeval_seeds"])
     for nid in nodes:
+        # with: the requires chain (topological) + the node first, so it is bought as early as
+        # requires and points allow; without: the reference order without the node (the #86 ablation)
         chain = [c for c in requires_chain(nid, nodes_by_id) if c != nid]
         with_order = chain + [nid] + [x for x in ref if x not in chain and x != nid]
         without_order = [x for x in ref if x != nid]
@@ -230,7 +234,7 @@ def make_rows(nodes, nodes_by_id, cfg):
     return rows, branch_bots
 
 
-def metrics(runs, nodes, nodes_by_id, branch_bots, cfg):
+def metrics(runs, nodes, nodes_by_id, branch_bot_names, cfg):
     # ---- 1+2. node value per point -------------------------------------------------
     node_rows = []
     for nid in nodes:
@@ -239,6 +243,14 @@ def metrics(runs, nodes, nodes_by_id, branch_bots, cfg):
         sim_effect = any(k != "none" for k, _ in effects)
         withr = [int(r["last_wave"]) for r in runs if r["phase"] == f"with_{nid}"]
         without = [int(r["last_wave"]) for r in runs if r["phase"] == f"without_{nid}"]
+        # paired per-seed difference (same seeds in both runs) and its standard error
+        wmap = {int(r["seed"]): int(r["last_wave"]) for r in runs if r["phase"] == f"with_{nid}"}
+        omap = {int(r["seed"]): int(r["last_wave"]) for r in runs if r["phase"] == f"without_{nid}"}
+        seeds = sorted(set(wmap) & set(omap))
+        diffs = [wmap[s] - omap[s] for s in seeds]
+        m = sum(diffs) / len(diffs) if diffs else 0.0
+        var = sum((d - m) ** 2 for d in diffs) / (len(diffs) - 1) if len(diffs) > 1 else 0.0
+        se = (var ** 0.5) / (len(diffs) ** 0.5) if diffs else 0.0
         bought_all = mean([1 if nid in r["nodes_bought"].replace("@", "|").split("|") else 0
                            for r in runs if r["phase"] == f"with_{nid}"])
         v_mean = mean(withr) - mean(without) if withr and without else 0.0
@@ -254,29 +266,34 @@ def metrics(runs, nodes, nodes_by_id, branch_bots, cfg):
                           "median_with": median(withr), "median_without": median(without),
                           "value_mean_waves": round(v_mean, 3), "value_median_waves": round(v_med, 3),
                           "value_per_point": round(vpp, 4) if sim_effect else 0.0,
+                          "paired_se": round(se, 3),
                           "bought_in_with_runs": round(bought_all, 3)})
     sim_vals = sorted(r["value_per_point"] for r in node_rows if r["sim_effect"])
     med = median(sim_vals) if sim_vals else 0.0
+    # outlier bands of issue #121: above 1.5x / below 0.5x of the median. When the measured median is at or
+    # below zero the bands collapse onto the zero line (1.5x0 = 0.5x0 = 0): high = vpp > 0, low = vpp < 0.
+    t_high = 1.5 * med if med > 0 else 0.0
+    t_low = 0.5 * med if med > 0 else 0.0
     for r in node_rows:
         if not r["sim_effect"]:
             r["outlier"] = ""            # listed, not guessed (rule 4)
             r["proposed_cost"] = ""
             continue
         v = r["value_per_point"]
-        r["outlier"] = "high" if med > 0 and v > 1.5 * med else ("low" if med > 0 and v < 0.5 * med else "")
+        r["outlier"] = "high" if v > t_high else ("low" if v < t_low else "")
         if r["outlier"]:
-            # equalise value per point at the median: cost* = value / median = cost * vpp / med
-            if med > 0 and v > 0:
-                c = int(round(r["cost"] * v / med))
-            else:
-                c = 1 if v <= 0 else r["cost"] + 1
-            r["proposed_cost"] = max(1, min(4, c))
+            # cost rule docs/design/meta-costs.md: cost = row + modifier, modifier in -1..+1, so the proposal
+            # moves 1 point from the current cost and stays inside [tier-1, tier+1] and [1, 4]
+            # (MetaNodeTests asserts cost = tier +- 1)
+            c = r["cost"] + 1 if r["outlier"] == "high" else r["cost"] - 1
+            lo, hi = max(1, r["tier"] - 1), min(4, r["tier"] + 1)
+            r["proposed_cost"] = max(lo, min(hi, c))
         else:
             r["proposed_cost"] = ""
 
     # ---- 3. branch bots --------------------------------------------------------------
     branch_rows = []
-    for name in branch_bots:
+    for name in branch_bot_names:
         lw = [int(r["last_wave"]) for r in runs if r["phase"] == "branch" and r["strategy"] == name]
         cs = [float(r["cost_spent"]) for r in runs if r["phase"] == "branch" and r["strategy"] == name]
         branch_rows.append({"bot": name, "runs": len(lw), "mean_last_wave": round(mean(lw), 3),
@@ -309,18 +326,23 @@ def write_csv(path, rows, fields):
 
 
 def proposed_nodes_csv(nodes, nodes_by_id, node_rows, out_path):
-    """The meta_nodes.csv with the proposed cost column only (rows otherwise unchanged)."""
+    """The meta_nodes.csv with the proposed cost column only: a textual edit of the cost field of each
+    raw line, so every other byte of the file stays identical (the PR diff is the cost column only)."""
     prop = {r["node"]: r["proposed_cost"] for r in node_rows if r["proposed_cost"] != ""}
-    src = read_csv(NODES_CSV)
-    fields = list(src[0].keys())
-    with open(out_path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
-        w.writeheader()
-        for r in src:
-            nid = r["node"].strip()
-            if nid in prop:
-                r["cost"] = str(prop[nid])
-            w.writerow({k: (r.get(k) or "") for k in fields})
+    raw = open(NODES_CSV, "rb").read()
+    eol = b"\r\n" if b"\r\n" in raw else b"\n"
+    lines = raw.split(eol)
+    head = lines[0].decode("utf-8").split(",")
+    ci, ni = head.index("cost"), head.index("node")
+    out = []
+    for ln in lines:
+        if ln:
+            f = ln.decode("utf-8").split(",")   # no quoted commas in the columns before `cost`
+            if len(f) > ci and f[ni].strip() in prop:
+                f[ci] = str(prop[f[ni].strip()])
+                ln = ",".join(f).encode("utf-8")
+        out.append(ln)
+    open(out_path, "wb").write(eol.join(out))
     return prop
 
 
@@ -350,20 +372,23 @@ def write_report(cfg, node_rows, med, branch_rows, roster_rows, prop, elapsed, n
     A("Runs with the node bought as early as `requires` allows vs runs without it, same seeds "
       f"({int(cfg['nodeval_seeds'])} each, seeds 1..{int(cfg['nodeval_seeds'])}). Value = gain in mean last wave "
       "(median in brackets). Value per point = value / cost.\n")
-    A("| node | branch | name | cost | effect | mean with | mean without | value (median) | value/point | bought |")
+    A("| node | branch | name | cost | effect | mean with | mean without | value (median), +-se | value/point | bought |")
     A("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in sorted(node_rows, key=lambda x: (-x["value_per_point"], x["node"])):
         A(f"| {r['node']} | {r['branch']} | {r['name']} | {r['cost']} | {r['effects']} | {r['mean_with']} | "
-          f"{r['mean_without']} | {r['value_mean_waves']} ({r['value_median_waves']}) | {r['value_per_point']} | "
-          f"{r['bought_in_with_runs']} |")
+          f"{r['mean_without']} | {r['value_mean_waves']} ({r['value_median_waves']}), +-{r['paired_se']} | "
+          f"{r['value_per_point']} | {r['bought_in_with_runs']} |")
+    A("For `none` nodes the raw measured difference is shown, but the value counts as 0 (rule 4).\n")
     A(f"\nMedian value per point of the nodes with a Sim effect: **{round(med, 4)}**\n")
     none_nodes = [r["node"] for r in node_rows if not r["sim_effect"]]
     A(f"Nodes with effect `none` (0 value, listed not guessed): {', '.join(none_nodes)}.\n")
 
     A("## 2. Outliers and proposed costs\n")
-    A(f"Outlier rule: value per point above 1.5x or below 0.5x of the median ({round(med, 4)}) of the nodes with a "
-      "Sim effect. Proposed cost = cost x (value per point / median), rounded and clamped to 1-4. No other value "
-      "is changed.\n")
+    A(f"Outlier rule (issue #121): value per point above 1.5x or below 0.5x of the median of the nodes with a Sim "
+      f"effect. Measured median: **{round(med, 4)}**, about zero, so the bands collapse onto the zero line "
+      "(high = value per point > 0, low = value per point < 0). Proposed cost per the cost rule "
+      "(`docs/design/meta-costs.md` section 4): an outlier moves 1 point, clamped to 1-4. No other value is "
+      "changed.\n")
     A("| node | cost | value/point | ratio to median | outlier | proposed cost |")
     A("| --- | --- | --- | --- | --- | --- |")
     any_out = False
@@ -371,7 +396,7 @@ def write_report(cfg, node_rows, med, branch_rows, roster_rows, prop, elapsed, n
         if not r["sim_effect"] or not r["outlier"]:
             continue
         any_out = True
-        ratio = round(r["value_per_point"] / med, 3) if med else 0
+        ratio = round(r["value_per_point"] / med, 3) if med > 0 else "n/a (median <= 0)"
         A(f"| {r['node']} | {r['cost']} | {r['value_per_point']} | {ratio} | {r['outlier']} | {r['proposed_cost']} |")
     if not any_out:
         A("| (none) | | | | | |")
@@ -384,6 +409,13 @@ def write_report(cfg, node_rows, med, branch_rows, roster_rows, prop, elapsed, n
         for nid, c in sorted(prop.items()):
             A(f"| {nid} | {next(r['name'] for r in node_rows if r['node'] == nid)} | "
               f"{next(r['cost'] for r in node_rows if r['node'] == nid)} | {c} |")
+        clamped = [r["node"] for r in node_rows if r["outlier"] == "high" and r["proposed_cost"] != ""
+                   and r["proposed_cost"] < r["cost"] + 1]
+        if clamped:
+            A("")
+            A(f"Nodes {', '.join(clamped)} measured strong enough for a bigger rise, but the cost formula "
+              "(`cost = row +-1`, the MetaNodeTests rule) caps them at row+1; flagged for Yaroslav.")
+        A("")
     else:
         A("No node is an outlier: no cost changes proposed.\n")
 
@@ -412,8 +444,11 @@ def write_report(cfg, node_rows, med, branch_rows, roster_rows, prop, elapsed, n
     A("## Open questions\n")
     A("- The `none`-effect nodes (UI/meta only, not in the Sim) measure 0 value; their real value is not guessed. "
       "The cost rule of `docs/design/meta-costs.md` prices information lower (-1); decide after the Sim gets them.")
-    A("- Points interpretation: issue #121 rule 2 read literally (+1 point every 5 held waves, "
-      "`points_interval_waves` 5); the #83 model awarded +1 per held wave. Flagged for Yaroslav.\n")
+    A("- Points: issue #121 rule 2 says \"+1 point every 5 waves (as in #83)\". The #83 model awards +1 per held wave "
+      "and spends at every 5-wave checkpoint; that rule is used here. Measured check: with +1 per 5 waves a 40-wave "
+      "run gives at most 8 points and the greedy bot never buys a cost-3/4 node (bought rate 0 in a test run), so "
+      "their value would be pure noise; with the #83 rule the nodes are bought in the with-runs (rate 0.46-1.0). "
+      "Flagged for Yaroslav.\n")
     with open(os.path.join(OUTDIR, "report.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L))
 
@@ -421,6 +456,7 @@ def write_report(cfg, node_rows, med, branch_rows, roster_rows, prop, elapsed, n
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="smoke test: few seeds, 12 waves")
+    ap.add_argument("--analyze", action="store_true", help="recompute the metrics from the saved runs.csv, no harness run")
     args = ap.parse_args()
 
     cfg = load_config(RULES_CSV)
@@ -433,15 +469,21 @@ def main():
     runner = build_harness()
     print("harness:", " ".join(runner), flush=True)
 
-    rows, branch_bots = make_rows(nodes, nodes_by_id, cfg)
-    runs, units = run_harness(runner, rows, "all", cfg)
-    print(f"total: {len(runs)} runs in {time.time()-t0:.0f}s", flush=True)
+    if args.analyze:
+        runs = read_csv(os.path.join(OUTDIR, "runs.csv"))
+        units = read_csv(os.path.join(OUTDIR, "units.csv"))
+        branch_bots = {r["strategy"]: None for r in runs if r["phase"] == "branch"}
+        print(f"analyze only: {len(runs)} saved runs", flush=True)
+    else:
+        rows, branch_bots = make_rows(nodes, nodes_by_id, cfg)
+        runs, units = run_harness(runner, rows, "all", cfg)
+        print(f"total: {len(runs)} runs in {time.time()-t0:.0f}s", flush=True)
 
     errors = [r for r in runs if r.get("error")]
     if errors:
         print(f"WARNING: {len(errors)} runs with errors, e.g.: {errors[0]['run_id']} {errors[0]['error'][:120]}")
 
-    node_rows, med, branch_rows, roster_rows = metrics(runs, nodes, nodes_by_id, branch_bots, cfg)
+    node_rows, med, branch_rows, roster_rows = metrics(runs, nodes, nodes_by_id, list(branch_bots), cfg)
     prop = proposed_nodes_csv(nodes, nodes_by_id, node_rows, os.path.join(OUTDIR, "meta_nodes_proposed.csv"))
 
     write_csv(os.path.join(OUTDIR, "runs.csv"), runs, list(runs[0].keys()))

@@ -1,0 +1,5 @@
+bot,runs,mean_last_wave,median_last_wave,max_last_wave,mean_cost_spent,ratio_to_other_bots,flag_over_15pct
+branch_infantry,16,15.438,14.0,21,12.81,0.934,
+branch_birds,16,14.688,14.0,20,12.19,0.876,
+branch_recon,16,19.938,20.0,25,17.31,1.327,YES
+mixed,16,14.938,14.0,21,11.75,0.895,

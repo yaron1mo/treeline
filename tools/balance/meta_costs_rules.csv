@@ -13,7 +13,7 @@ economy,1,"Issue #121 rule 3: battle economy and XP on (#88: start_budget + the 
 economy_wave_income,-1,"-1 = battle_rules.csv wave_income (100)."
 paths,"marksman|machine_gun|sniper|igla|stugna|fpv_operator|fpv_fibre_operator","Preferred upgrade steps best first; only steps a bought unlock node opened are used (upgrades never bypass the meta tree)."
 upgrade_first,0,"WaveShop: fill the squad first then upgrade."
-nodeval_seeds,16,"Seeds per with/without pair per node (issue #121: at least 12)."
+nodeval_seeds,24,"Seeds per with/without pair per node (issue #121: at least 12)."
 branch_seeds,16,"Seeds per branch bot."
 roster_seeds,24,"Seeds for the start-roster hold-rate runs."
 threads,0,"0 = all cores."
