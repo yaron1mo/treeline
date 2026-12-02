@@ -1,0 +1,17 @@
+view,frame,ground_x,ground_y,head_x,head_y,muzzle_x,muzzle_y,planted_boot,body_w,body_h
+straight,1,46,84,48,11,,,R,65,75
+straight,2,46,84,48,12,,,R,64,74
+straight,3,46,84,48,12,,,R,65,74
+straight,4,46,84,49,11,,,R,65,74
+straight,5,46,84,49,11,,,L,65,74
+straight,6,46,84,49,12,,,L,65,74
+straight,7,46,84,49,12,,,L,65,74
+straight,8,46,84,48,11,,,L,65,74
+diagonal,1,46,84,48,11,,,R,65,73
+diagonal,2,46,84,47,11,,,both,65,72
+diagonal,3,46,84,47,12,,,both,65,71
+diagonal,4,46,84,47,12,,,R,65,72
+diagonal,5,46,84,48,11,,,R,65,73
+diagonal,6,46,84,48,11,,,R,65,74
+diagonal,7,46,84,48,11,,,both,65,75
+diagonal,8,46,84,48,12,,,both,65,74

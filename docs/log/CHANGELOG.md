@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-02 — [claude] art — Issue 123 attempt 1: PixelLab PixMiniMax walk for the fat armoured pig, 3 variants per view (6 generations). Straight v1 passes the checks; diagonal v2 needs a rework (boots slide, loop jump). Files in `docs/design/visual/candidates/issue-123/`.
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
 
