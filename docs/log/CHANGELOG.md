@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 ? [codex] art ? Add a comparison and source notes for the 4 style concepts (#128).
+
 - 2026-12-02 ? [codex] art ? Add the toy soldier style concept for review (#128).
 
 - 2026-12-02 ? [codex] art ? Add the bright arcade style concept for review (#128).
