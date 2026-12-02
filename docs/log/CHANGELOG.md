@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
+
 - 2026-12-02 ? [codex] art ? Add 3 pig style levels for the old tank.
 
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
