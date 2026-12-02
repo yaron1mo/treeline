@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Add a comparison of the 3 style concepts for review.
+
 - 2026-12-02 — [codex] art — Add the top-down concept to test bold shapes and zombie remains.
 
 - 2026-12-02 — [codex] art — Add the dusk concept to test glow and contrast.

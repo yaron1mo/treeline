@@ -15,3 +15,17 @@ Expected rating: 16, because the scene shows gunfire and decayed zombie remains 
 ## C — Brutal top-down
 
 Expected rating: 18, because frequent zombie dismemberment and exposed remains make the violence more explicit.
+
+## Review notes
+
+A and B use an angled camera. C tests a closer view from above.
+The dusk scene needs more contrast on defenders at phone size.
+The images need a consistent camera and pixel scale before production.
+
+## Image prompts
+
+The OpenAI image tool generated each battle and unit sheet from separate prompts.
+All prompts requested pixel art, modern cool-colour defenders, pale armed zombie pigs, upper-left light, shadows and grey-green remains.
+A requested a bleached sunlit field and dark units. B requested a dark dusk field, green glow and orange effects.
+C requested a vertical camera, flat bold colours, strong contrast and more zombie remains.
+The C battle received an image edit to change red cut surfaces to grey-green.
