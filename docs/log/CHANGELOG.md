@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.
+
 - 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
 
 - 2026-12-02 ? [codex] art ? Add 3 pig style levels for the old tank.
