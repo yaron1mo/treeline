@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 ? [codex] art ? Add the grim olive style concept for review (#128).
+
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
 
