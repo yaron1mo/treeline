@@ -38,6 +38,7 @@ static class EndlessModel
     {
         public int MaxWaves = 30;
         public int PointsPerWave = 1;
+        public int PointsIntervalWaves = 1;  // #121: >1 = award points_per_wave only every that many held waves (+1 every 5 waves)
         public int UpgradeIntervalWaves = 5;
         public int BaseSlots = 4;
         public int BaseReconSlots = 1;
@@ -176,6 +177,7 @@ static class EndlessModel
             {
                 case "max_waves": m.MaxWaves = int.Parse(v, CultureInfo.InvariantCulture); break;
                 case "points_per_wave": m.PointsPerWave = int.Parse(v, CultureInfo.InvariantCulture); break;
+                case "points_interval_waves": m.PointsIntervalWaves = int.Parse(v, CultureInfo.InvariantCulture); break;
                 case "upgrade_interval_waves": m.UpgradeIntervalWaves = int.Parse(v, CultureInfo.InvariantCulture); break;
                 case "base_slots": m.BaseSlots = int.Parse(v, CultureInfo.InvariantCulture); break;
                 case "base_recon_slots": m.BaseReconSlots = int.Parse(v, CultureInfo.InvariantCulture); break;
@@ -252,7 +254,13 @@ static class EndlessModel
         }
         // Economy on (#88): the run starts with start_budget and pays for everything (TryPlace, TryBuild, TryUpgrade
         // all take from Budget). Economy off: the harness pre-pays the squad and the fortifications (old behaviour).
-        float budget = mr.Economy ? rules.StartBudget : squadCost + fortCost;
+        // Issue #121 rule 1: the start roster (base_units: rifle_squad, grenadier, mortar, recon_drone) is placed
+        // before wave 1 for free (the game gives the 4 start units in level 1), so its build cost is added on top.
+        float startFree = 0f;
+        if (mr.Economy)
+            foreach (var id in mr.BaseUnits)
+                if (units.TryGet(id, out var bu) && !bu.IsSupportCall) startFree += bu.BuildCost;
+        float budget = mr.Economy ? rules.StartBudget + startFree : squadCost + fortCost;
         var b = new Battle(grid, units, budget, vision, armour, mr.LineHealth, spec.Seed, rules);
         b.PlacementMinY = rules.PlacementZoneStart * field.Height;
         var rng = new Random(unchecked(spec.Seed * 100003 + spec.RunId));
@@ -298,9 +306,10 @@ static class EndlessModel
         {
             plan.Queue(b, w);
             b.StartRound();
-            // The support call (the howitzer) is available from mr.HowitzerFromWave (issue #83: wave 1, not a
-            // node): call when the data cooldown is over, aimed at the attacker closest to the line.
-            bool canCall = w >= mr.HowitzerFromWave && supportCallId != null;
+            // The support call (the howitzer) is available from mr.HowitzerFromWave (issue #83 rule 6 was "wave 1,
+            // not a node"; issue #121 rule 1: everything else comes through nodes, so the call needs its unlock
+            // node i4 bought): call when the cooldown is over, aimed at the attacker closest to the line.
+            bool canCall = w >= mr.HowitzerFromWave && supportCallId != null && meta.IsAvailable(supportCallId);
             float t0 = b.RoundTime;
             while (b.Outcome == BattleOutcome.Ongoing && b.RoundTime - t0 < mr.WaveTimeCapS)
             {
@@ -315,7 +324,9 @@ static class EndlessModel
             if (b.Outcome != BattleOutcome.Won) break;   // lost, or the cap cut the wave with attackers left
             lastWave = w;
             if (mr.Economy) res.Earned += b.PayWave();   // #88: kill rewards + wave income, XP for the field
-            points += mr.PointsPerWave;
+            // Points: #83 awards points_per_wave per held wave; points_interval_waves > 1 awards the same amount
+            // only every that many held waves (issue #121 rule 2: +1 point every 5 waves).
+            if (mr.PointsIntervalWaves <= 1 || w % mr.PointsIntervalWaves == 0) points += mr.PointsPerWave;
             if (w % mr.UpgradeIntervalWaves == 0)
             {
                 points = BuyNodes(spec.NodeOrder, points, owned, w, nodeWave);
