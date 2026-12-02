@@ -1,3 +1,5 @@
+2026-12-02 — [codex] art — Add a recruit blast timing study from the approved sprite.
+
 2026-12-02 — [codex] art — Add light studies for the approved units.
 
 2026-12-02 — [Codex] visual — Add a Forest belts capture for the source-based review.
