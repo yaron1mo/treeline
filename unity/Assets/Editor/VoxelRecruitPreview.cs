@@ -1,21 +1,31 @@
-using System.Collections.Generic;
 using System.IO;
+using Treeline.Render.Voxel;
 using UnityEditor;
 using UnityEngine;
 
-// An isolated editor prototype. Coordinates are in model voxels.
+// Editor preview of the destructible voxel unit (Treeline > Art > Voxel Recruit).
+// The voxel body, the hits and the drawing are in Treeline.Render.Voxel.VoxelUnit (pure C#), so the offline
+// GIF tool (tools/art/voxel_demo.py) shows exactly the same result.
 public sealed class VoxelRecruitPreview : EditorWindow
 {
-    const int Size = 112;
-    const string Source = "../docs/design/visual/approved/recruit/final/straight-ready-01.png";
-    struct Cell { public int x, y, z; public Color color; }
-    readonly List<Cell> cells = new List<Cell>();
-    readonly Color32[] pixels = new Color32[Size * Size];
-    readonly float[] depth = new float[Size * Size];
+    const int W = 240, H = 220;
+    static readonly string[] Sources =
+    {
+        "../docs/design/visual/approved/recruit/final/straight-ready-01.png",
+        "../docs/design/visual/approved/armoured_recruit/v2/straight.png",
+        "../docs/design/visual/approved/commander/straight.png",
+    };
+    static readonly string[] SourceNames = { "Recruit", "Fat armoured pig", "Commander" };
+
+    VoxelUnit unit;
+    uint[] sprite; int sw, sh;
+    readonly uint[] buffer = new uint[W * H];
+    readonly float[] depth = new float[W * H];
+    readonly Color32[] pixels = new Color32[W * H];
     Texture2D frame;
-    double start, impact = -1;
-    int side;
-    float angle = 18;
+    double last;
+    float yaw = 20, pitch = 12, walk;
+    int source, side = 1;
     string error;
 
     [MenuItem("Treeline/Art/Voxel Recruit")]
@@ -23,99 +33,68 @@ public sealed class VoxelRecruitPreview : EditorWindow
 
     void OnEnable()
     {
-        frame = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
-        frame.filterMode = FilterMode.Point;
-        string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", Source));
-        if (!File.Exists(path)) { error = "Missing approved recruit: " + path; return; }
-        var image = new Texture2D(2, 2);
-        image.LoadImage(File.ReadAllBytes(path));
-        cells.Clear();
-        for (int y = 0; y < 54; y++)
-        for (int x = -18; x < 18; x++)
-        {
-            Color skin = image.GetPixel(40 + x, y + 6);
-            if (skin.a < .5f) continue;
-            int radius = Mathf.Max(1, Mathf.RoundToInt((y < 14 ? 4 : 8) *
-                Mathf.Sqrt(Mathf.Max(.08f, 1 - x * x / 340f))));
-            for (int z = -radius; z <= radius; z++)
-            {
-                bool inside = Mathf.Abs(z) < radius - 1 && Mathf.Abs(x) < 11 && y > 11;
-                bool bone = Mathf.Abs(x) <= 2 && Mathf.Abs(z + 1) <= 2 ||
-                    y % 6 < 2 && Mathf.Abs(x) < 8 && Mathf.Abs(z) <= 1;
-                Color material = inside ? (bone ? new Color(.78f,.72f,.55f) :
-                    x < 0 ? new Color(.32f,.34f,.23f) : new Color(.32f,.23f,.18f)) : skin;
-                cells.Add(new Cell { x=x, y=y, z=z, color=material });
-            }
-        }
-        DestroyImmediate(image);
-        ResetPose();
+        frame = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        Load();
     }
 
     void OnDisable() { if (frame) DestroyImmediate(frame); }
-    void ResetPose() { start = EditorApplication.timeSinceStartup; impact = -1; }
-    void Hit(int direction) { side = direction; impact = EditorApplication.timeSinceStartup; }
-    void OnInspectorUpdate() => Repaint();
+
+    void Load()
+    {
+        error = null;
+        string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", Sources[source]));
+        if (!File.Exists(path)) { error = "Missing approved sprite: " + path; return; }
+        var tex = new Texture2D(2, 2);
+        tex.LoadImage(File.ReadAllBytes(path));
+        sw = tex.width; sh = tex.height;
+        var px = tex.GetPixels32();                 // Unity rows start at the bottom
+        sprite = new uint[sw * sh];
+        for (int y = 0; y < sh; y++)
+            for (int x = 0; x < sw; x++)
+            {
+                var c = px[(sh - 1 - y) * sw + x];
+                sprite[y * sw + x] = (uint)(c.r | c.g << 8 | c.b << 16 | c.a << 24);
+            }
+        DestroyImmediate(tex);
+        Reset();
+    }
+
+    void Reset() { unit = new VoxelUnit(sprite, sw, sh, Random.Range(1, 9999)); last = EditorApplication.timeSinceStartup; }
+
+    void Update()
+    {
+        if (unit == null) return;
+        double now = EditorApplication.timeSinceStartup;
+        float dt = Mathf.Min(0.05f, (float)(now - last));
+        last = now; walk += dt * 18;
+        unit.Step(dt);
+        Repaint();
+    }
 
     void OnGUI()
     {
         if (error != null) { EditorGUILayout.HelpBox(error, MessageType.Error); return; }
+        int pick = EditorGUILayout.Popup("Unit", source, SourceNames);
+        if (pick != source) { source = pick; Load(); }
+        side = EditorGUILayout.Toggle("Shot from the left", side > 0) ? 1 : -1;
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("Hit from left")) Hit(1);
-        if (GUILayout.Button("Hit from right")) Hit(-1);
-        if (GUILayout.Button("Walk again")) ResetPose();
+        foreach (HitKind k in System.Enum.GetValues(typeof(HitKind)))
+            if (GUILayout.Button(k.ToString())) unit.Hit(k, side);
+        if (GUILayout.Button("Reset")) Reset();
         GUILayout.EndHorizontal();
-        angle = EditorGUILayout.Slider("View angle", angle, -70, 70);
+        yaw = EditorGUILayout.Slider("Turn (yaw)", yaw, -90, 90);
+        pitch = EditorGUILayout.Slider("Camera tilt", pitch, 0, 60);
         Rect area = GUILayoutUtility.GetRect(1, 10000, 1, 10000);
         if (Event.current.type != EventType.Repaint) return;
-        RenderPose();
-        GUI.DrawTexture(area, frame, ScaleMode.ScaleToFit);
-    }
-
-    void RenderPose()
-    {
-        double now = EditorApplication.timeSinceStartup;
-        float age = impact < 0 ? -1 : (float)(now - impact);
-        float walk = Mathf.Sin((float)((impact < 0 ? now : impact) - start) * 8);
-        float fall = age < 0 ? 0 : Mathf.Clamp01((age - .12f) / .48f);
-        float tilt = side * fall * fall * 1.48f;
-        float az = angle * Mathf.Deg2Rad;
-        float cs = Mathf.Cos(az), sn = Mathf.Sin(az), ct = Mathf.Cos(tilt), st = Mathf.Sin(tilt);
-        for (int i=0; i<pixels.Length; i++) { pixels[i]=new Color32(52,54,49,255); depth[i]=float.NegativeInfinity; }
-        foreach (Cell c in cells)
-        {
-            float x=c.x, y=c.y, z=c.z;
-            float leg = x < 0 ? -walk : walk;
-            if (y < 14) z += leg * 3 * (1-y/14);
-            float edge = 20 + side*x*.48f + 2.4f*Mathf.Sin(x*.83f + z*.61f);
-            if (age >= 0 && y > edge)
+        for (int i = 0; i < buffer.Length; i++) { buffer[i] = 0xFF84B2C4; depth[i] = float.NegativeInfinity; }
+        unit.Draw(buffer, depth, W, H, yaw, pitch, 2, walk);
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
             {
-                // Three small clusters persist briefly as debris.
-                int group = Mathf.FloorToInt((x+18)/8);
-                if (y < 31 || y > 35 || group%2 == 0 || age > .52f) continue;
-                x += side*(16+group*4)*age;
-                y = Mathf.Max(1,y+13*age-155*age*age);
+                uint c = buffer[y * W + x];
+                pixels[(H - 1 - y) * W + x] = new Color32((byte)c, (byte)(c >> 8), (byte)(c >> 16), 255);
             }
-            else
-            {
-                float oldX=x;
-                x=x*ct+y*st;
-                y=Mathf.Max(1,y*ct-oldX*st);
-            }
-            float u=x*cs+z*sn, v=z*cs-x*sn;
-            float screenY=y*.90f-v*.44f;
-            int px=Mathf.RoundToInt(54+u), py=Mathf.RoundToInt(22+screenY);
-            float d=v*.90f+y*.44f;
-            float shade=.74f+.22f*Mathf.Clamp01((z+8)/16)+.09f*Mathf.Clamp01(y/54);
-            Color col=c.color*shade; col.a=1;
-            for (int j=0;j<2;j++) for(int k=0;k<2;k++)
-            {
-                int xx=px+k, yy=py+j;
-                if(xx<0 || xx>=Size || yy<0 || yy>=Size) continue;
-                int index=yy*Size+xx;
-                if(d<=depth[index]) continue;
-                depth[index]=d; pixels[index]=col;
-            }
-        }
         frame.SetPixels32(pixels); frame.Apply(false);
+        GUI.DrawTexture(area, frame, ScaleMode.ScaleToFit);
     }
 }
