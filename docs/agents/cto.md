@@ -1,6 +1,6 @@
-# Acting CTO: playbook for any agent (Claude, Codex/Astra, …)
+# Acting CTO: playbook (Claude, and Astra as deputy)
 
-Yaroslav, 2026-12-02: the CTO role must move between agents. **The acting CTO is the agent Yaroslav writes to now.** Claude is the default. When Claude is out of tokens or busy with other projects, Yaroslav opens a Codex chat (Codex app or CLI on his computer, in this repo) and that agent is the acting CTO.
+Yaroslav, 2026-12-02: **Claude stays CTO.** Astra (Codex, Chief Design Officer) is the **deputy CTO**: when Claude is not available (out of tokens or busy with other projects), Yaroslav writes to Astra in a Codex chat (Codex app or CLI on his computer, in this repo), and Astra does the CTO work by this playbook until Claude is back. Astra keeps her CDO role too. When Claude returns, Claude reads `status.md` and takes the work back; Astra does not undo Claude's decisions, and Claude does not undo hers without telling Yaroslav.
 
 ## 1. Start of a session (every time)
 
@@ -9,7 +9,7 @@ Yaroslav, 2026-12-02: the CTO role must move between agents. **The acting CTO is
    - `gh issue list --repo yaron1mo/treeline --state all --limit 30`
    - `gh pr list --repo yaron1mo/treeline --state open`
    - `gh run list --repo yaron1mo/treeline --limit 20`
-3. Write in `status.md`: `Acting CTO: <agent> since <date time>`. Commit to the integration branch. Only one acting CTO at a time. If the line names another agent with a date from the last 2 hours, ask Yaroslav first.
+3. Write in `status.md`: `Acting CTO: <Claude | Astra (deputy)> since <date time>`. Commit to the integration branch. Only one acting CTO at a time. If the line names another agent with a date from the last 2 hours, ask Yaroslav first.
 4. Tell Yaroslav in 5 lines or fewer what is open and what waits for him.
 
 ## 2. End of a session (every time)

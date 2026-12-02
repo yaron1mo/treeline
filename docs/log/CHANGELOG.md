@@ -1,6 +1,6 @@
 # Change log
 
-- 2026-12-02 — [claude] office — Acting CTO handover (Yaroslav): new `docs/agents/cto.md` (playbook for any agent) and `docs/agents/status.md` (state file, updated at the start and end of each session); pointer in `AGENTS.md`.
+- 2026-12-02 — [claude] office — Deputy CTO (Yaroslav): Claude stays CTO, Astra replaces Claude when Claude is not available; new `docs/agents/cto.md` (playbook for any agent) and `docs/agents/status.md` (state file, updated at the start and end of each session); pointer in `AGENTS.md`.
 
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
