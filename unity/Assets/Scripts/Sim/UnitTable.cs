@@ -26,6 +26,9 @@ namespace Treeline.Sim
         }
         // AttackSpeed is shots per second; Damage is raw damage per successful shot.
         public float Damage, AttackSpeed, Accuracy, MoveAccuracyMult = 1f, LineDamage = 1f;
+        /// <summary>Ground attackers: how fast it can turn, degrees per second (#90: a turning radius of speed / turn rate,
+        /// so units do not hug obstacle contours). 0 (empty) = no limit, the unit stays on its route.</summary>
+        public float MaxTurnDegPerS;
         public bool FireOnMove;
         public string CarriesUnit = "";
         public int CarriesCount;
@@ -83,6 +86,14 @@ namespace Treeline.Sim
         /// <summary>Support calls: rounds in one call, landing one every 1/attack_speed seconds.</summary>
         public int Rounds;
         public bool IsSupportCall => Behaviour == "support_call";
+        /// <summary>Commander aura (#103): other ground attackers within this radius get the bonuses below while it lives.
+        /// 0 (empty) = no aura.</summary>
+        public float AuraRadiusM;
+        /// <summary>Commander aura: accuracy bonus in percent (15 = the hit chance times 1.15).</summary>
+        public float AuraAccuracyPct;
+        /// <summary>Commander aura: speed bonus in percent (15 = speed times 1.15).</summary>
+        public float AuraSpeedPct;
+        public bool HasAura => AuraRadiusM > 0f && (AuraAccuracyPct != 0f || AuraSpeedPct != 0f);
 
         public bool IsDefence => Side == "defence";
 
@@ -181,6 +192,7 @@ namespace Treeline.Sim
                     RewardValue = NumOr(col, r, "reward_value", float.NaN),
                     Hp = Num(col, r, "hp"),
                     SpeedMps = Num(col, r, "speed_mps"),
+                    MaxTurnDegPerS = Num(col, r, "max_turn_deg_per_s"),
                     SightRangeM = Num(col, r, "sight_range_m"),
                     RangeM = Num(col, r, "range_m"),
                     BuildCost = Num(col, r, "build_cost"),
@@ -196,6 +208,9 @@ namespace Treeline.Sim
                     CooldownS = Num(col, r, "cooldown_s"),
                     CallDelayS = Num(col, r, "call_delay_s"),
                     Rounds = (int)Num(col, r, "rounds"),
+                    AuraRadiusM = Num(col, r, "aura_radius_m"),
+                    AuraAccuracyPct = Num(col, r, "aura_accuracy_pct"),
+                    AuraSpeedPct = Num(col, r, "aura_speed_pct"),
                 };
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");

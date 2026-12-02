@@ -9,6 +9,8 @@
 // Compile: mcs -langversion:latest -out:playtest-run.exe unity/Assets/Scripts/Sim/*.cs tools/balance/Routes.cs tools/balance/PlaytestRun.cs
 // Run:     mono playtest-run.exe <data root> [seeds] [style] [stop table csv]
 //   stop table: defender,attacker,stopped (units of that attacker one defender stops in a run)
+// Env PLAYTEST_FORT (#90, optional): a FortBot plan such as "wire@35|hedgehog@-35*4" (tools/balance/Routes.cs), laid
+//   before wave 1; its most possible cost is added to the start budget (as the EndlessModel fort column does).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -52,11 +54,13 @@ static class PlaytestRun
             {
                 var grid = new NavGrid(field, obstacles);
                 var vision = new VisionMap(field, obstacles);
-                var b = new Battle(grid, units, rules.StartBudget, vision, armour,
+                var fortPlan = FortBot.Parse(Environment.GetEnvironmentVariable("PLAYTEST_FORT"));
+                var b = new Battle(grid, units, rules.StartBudget + FortBot.MaxCost(obstacles, fortPlan, field.Width, rules.EdgeMarginM), vision, armour,
                     Environment.GetEnvironmentVariable("PLAYTEST_LINE") != null ? float.Parse(Environment.GetEnvironmentVariable("PLAYTEST_LINE"), CultureInfo.InvariantCulture) : -1f, seed, rules);
                 b.PlacementMinY = rules.PlacementZoneStart * field.Height;
                 pvision = vision;
                 lanes = Routes.Of(field.Name, grid, field.Height * 0.55f, field.Height * 0.9f);
+                FortBot.Lay(b, fortPlan, field.Width, field.Height, rules.EdgeMarginM);
                 var rng = new Random(seed);
                 int heldWaves = 0;
                 float spent = 0f;

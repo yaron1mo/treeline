@@ -72,6 +72,59 @@ namespace Treeline.Sim
     }
 
     /// <summary>
+    /// The ground one placed object covers (#90): a round patch, or a strip (rectangle) turned to any angle.
+    /// Angle 0 lies across the field (left to right); a positive angle turns the right end down the field, towards our
+    /// line (field y grows towards our line), so 35 makes a strip that slopes 35° down to the right.
+    /// </summary>
+    public struct Footprint
+    {
+        public float X, Y;
+        /// <summary>Half the length of a strip, or the radius of a round patch.</summary>
+        public float HalfLength;
+        /// <summary>Half the width of a strip; 0 = a round patch.</summary>
+        public float HalfWidth;
+        public float AngleDeg;
+
+        public bool Round => HalfWidth <= 0f;
+
+        public static Footprint Circle(float x, float y, float radius) =>
+            new Footprint { X = x, Y = y, HalfLength = radius };
+
+        public static Footprint Strip(float x, float y, float length, float width, float angleDeg) =>
+            new Footprint { X = x, Y = y, HalfLength = length / 2f, HalfWidth = width / 2f, AngleDeg = angleDeg };
+
+        /// <summary>How far from the middle it can reach (for the cells to look at).</summary>
+        public float Reach => Round ? HalfLength : (float)Math.Sqrt(HalfLength * HalfLength + HalfWidth * HalfWidth);
+
+        /// <summary>The same shape, this many metres bigger on every side.</summary>
+        public Footprint Grown(float m)
+        {
+            var f = this;
+            f.HalfLength += m;
+            if (!Round) f.HalfWidth += m;
+            return f;
+        }
+
+        public bool Covers(float px, float py)
+        {
+            float dx = px - X, dy = py - Y;
+            if (Round) return dx * dx + dy * dy <= HalfLength * HalfLength;
+            double a = AngleDeg * Math.PI / 180.0;
+            float cos = (float)Math.Cos(a), sin = (float)Math.Sin(a);
+            float along = dx * cos + dy * sin, across = -dx * sin + dy * cos;
+            return Math.Abs(along) <= HalfLength && Math.Abs(across) <= HalfWidth;
+        }
+
+        /// <summary>The two ends of a strip's middle line (for drawing); a round patch gives its centre twice.</summary>
+        public void Ends(out float x0, out float y0, out float x1, out float y1)
+        {
+            double a = AngleDeg * Math.PI / 180.0;
+            float h = Round ? 0f : HalfLength, cx = (float)Math.Cos(a) * h, cy = (float)Math.Sin(a) * h;
+            x0 = X - cx; y0 = Y - cy; x1 = X + cx; y1 = Y + cy;
+        }
+    }
+
+    /// <summary>
     /// The hidden navigation grid: the free-form terrain rasterised into 2 m cells.
     /// Players never see it; units steer freely, this only feeds the path search.
     /// </summary>
@@ -216,20 +269,27 @@ namespace Treeline.Sim
         /// Put an object on the ground during a battle (a destroyed vehicle leaves a wreck): every cell whose
         /// centre is within <paramref name="radius"/> takes the object's move cost. Routes must be rebuilt after.
         /// </summary>
-        public void PlaceObject(Obstacle o, float x, float y, float radius)
+        public void PlaceObject(Obstacle o, float x, float y, float radius) => PlaceObject(o, Footprint.Circle(x, y, radius));
+
+        /// <summary>Put an object on the ground with any shape (a turned strip of wire, #90): every cell whose centre
+        /// the shape covers takes the object's move cost, and always the cell of its middle. Routes must be rebuilt after.</summary>
+        public void PlaceObject(Obstacle o, Footprint f)
         {
-            int centre = CellAt(x, y);
-            SetObject(centre, o);
-            int reach = (int)Math.Ceiling(radius / CellSize);
+            SetObject(CellAt(f.X, f.Y), o);
+            ForCells(f, i => SetObject(i, o));
+            Rebuild();
+            Version++;
+        }
+
+        /// <summary>Every cell whose centre this shape covers.</summary>
+        public void ForCells(Footprint f, Action<int> act)
+        {
+            int centre = CellAt(f.X, f.Y);
+            int reach = (int)Math.Ceiling(f.Reach / CellSize);
             int c0 = centre % Cols, r0 = centre / Cols;
             for (int r = Math.Max(0, r0 - reach); r <= Math.Min(Rows - 1, r0 + reach); r++)
                 for (int c = Math.Max(0, c0 - reach); c <= Math.Min(Cols - 1, c0 + reach); c++)
-                {
-                    float dx = (c + 0.5f) * CellSize - x, dy = (r + 0.5f) * CellSize - y;
-                    if (dx * dx + dy * dy <= radius * radius) SetObject(r * Cols + c, o);
-                }
-            Rebuild();
-            Version++;
+                    if (f.Covers((c + 0.5f) * CellSize, (r + 0.5f) * CellSize)) act(r * Cols + c);
         }
 
         /// <summary>
@@ -237,26 +297,22 @@ namespace Treeline.Sim
         /// is put here? Used before the player builds (#84: hedgehogs must not close every vehicle route). True when
         /// there was no way before either (the map decides that, not the player).
         /// </summary>
-        public bool KeepsAWay(UnitClass c, Obstacle o, float x, float y, float radius)
+        public bool KeepsAWay(UnitClass c, Obstacle o, float x, float y, float radius) =>
+            KeepsAWay(c, o, Footprint.Circle(x, y, radius));
+
+        /// <summary>The same check for any shape (a turned strip, #90): the player chooses where the gap is, but one
+        /// gap always stays.</summary>
+        public bool KeepsAWay(UnitClass c, Obstacle o, Footprint f)
         {
             float add = o.MoveCost(c) ?? 0f;
             if (!float.IsPositiveInfinity(add)) return true;
             var now = cost[(int)c];
             if (!CrossesField(now)) return true;
             var test = (float[])now.Clone();
-            int centre = CellAt(x, y);
+            test[CellAt(f.X, f.Y)] = float.PositiveInfinity;
             // Vehicles keep one cell clear of anything impassable (Clearance), so a blocked cell grows by one for them.
-            int grow = c == UnitClass.Vehicle ? 1 : 0;
-            float r = radius + grow * CellSize;
-            int reach = (int)Math.Ceiling(r / CellSize);
-            int c0 = centre % Cols, r0 = centre / Cols;
-            test[centre] = float.PositiveInfinity;
-            for (int rr = Math.Max(0, r0 - reach); rr <= Math.Min(Rows - 1, r0 + reach); rr++)
-                for (int cc = Math.Max(0, c0 - reach); cc <= Math.Min(Cols - 1, c0 + reach); cc++)
-                {
-                    float dx = (cc + 0.5f) * CellSize - x, dy = (rr + 0.5f) * CellSize - y;
-                    if (dx * dx + dy * dy <= r * r) test[rr * Cols + cc] = float.PositiveInfinity;
-                }
+            var g = c == UnitClass.Vehicle ? f.Grown(CellSize) : f;
+            ForCells(g, i => test[i] = float.PositiveInfinity);
             return CrossesField(test);
         }
 
@@ -338,6 +394,64 @@ namespace Treeline.Sim
             Clearance(src, result);
             treeProfiles[treeMoveCost] = result;
             return result;
+        }
+
+        readonly Dictionary<float[], float[]> avoidCache = new Dictionary<float[], float[]>();
+        int avoidVersion = -1;
+        float avoidM, avoidCost;
+
+        /// <summary>
+        /// Extra route cost per cell for these move costs (#90, Yaroslav: "everybody runs along the edge" kills the game
+        /// feel): a cell closer than <paramref name="withinM"/> to a field side or to a cell these costs block (closed edge
+        /// strips, rocks, ponds, hedgehogs for vehicles) costs up to <paramref name="maxCost"/> more, falling to 0 at
+        /// <paramref name="withinM"/>. Blocked cells stay blocked. Only for route finding; walking speed does not change.
+        /// </summary>
+        public float[] AvoidPenalty(float[] k, float withinM, float maxCost)
+        {
+            if (avoidVersion != Version || avoidM != withinM || avoidCost != maxCost)
+            { avoidCache.Clear(); avoidVersion = Version; avoidM = withinM; avoidCost = maxCost; }
+            if (avoidCache.TryGetValue(k, out var have)) return have;
+            int n = Count;
+            var d = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                if (float.IsPositiveInfinity(k[i])) { d[i] = 0.0; continue; }
+                float x = CenterX(i);
+                d[i] = Math.Min(x, Width - x);   // the field sides
+            }
+            // Spread the distance from every blocked cell and side (8 neighbours, 2 m and 2.83 m steps), only as far as
+            // withinM matters.
+            var queue = new SortedSet<(double, int)>();
+            for (int i = 0; i < n; i++) if (d[i] < withinM) queue.Add((d[i], i));
+            double diag = CellSize * Math.Sqrt(2.0);
+            while (queue.Count > 0)
+            {
+                var top = queue.Min;
+                queue.Remove(top);
+                int i = top.Item2;
+                if (top.Item1 > d[i]) continue;
+                int c0 = i % Cols, r0 = i / Cols;
+                for (int dr = -1; dr <= 1; dr++)
+                    for (int dc = -1; dc <= 1; dc++)
+                    {
+                        if (dr == 0 && dc == 0) continue;
+                        int c = c0 + dc, r = r0 + dr;
+                        if (c < 0 || r < 0 || c >= Cols || r >= Rows) continue;
+                        int j = r * Cols + c;
+                        double nd = d[i] + (dr != 0 && dc != 0 ? diag : CellSize);
+                        if (nd < d[j] && nd < withinM)
+                        {
+                            queue.Remove((d[j], j));
+                            d[j] = nd;
+                            queue.Add((nd, j));
+                        }
+                    }
+            }
+            var p = new float[n];
+            for (int i = 0; i < n; i++)
+                p[i] = float.IsPositiveInfinity(k[i]) || d[i] >= withinM ? 0f : maxCost * (float)(1.0 - d[i] / withinM);
+            avoidCache[k] = p;
+            return p;
         }
 
         public int CellAt(float x, float y)

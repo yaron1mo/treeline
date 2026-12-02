@@ -104,21 +104,23 @@ namespace Treeline.Sim
         }
 
         /// <summary>Put an obstacle on the map during a battle (a wreck): every cell within the radius, at least one.</summary>
-        public void PlaceObject(Obstacle o, float x, float y, float radius)
+        public void PlaceObject(Obstacle o, float x, float y, float radius) => PlaceObject(o, Footprint.Circle(x, y, radius));
+
+        /// <summary>Put an object on the map with any shape (a turned strip of wire, #90).</summary>
+        public void PlaceObject(Obstacle o, Footprint f)
         {
             int idx = used.IndexOf(o);
             if (idx < 0) { used.Add(o); idx = used.Count - 1; }
             bool coverOnly = o.Sight == SightEffect.None && !string.IsNullOrEmpty(o.CoverApplies);
-            int centre = CellOf(x, y);
+            int centre = CellOf(f.X, f.Y);
             Set(centre, o, idx);
             if (coverOnly) coverCells[centre] = (short)idx;   // a dug trench keeps its cover inside a belt
-            int reach = (int)Math.Ceiling(radius / NavGrid.CellSize);
+            int reach = (int)Math.Ceiling(f.Reach / NavGrid.CellSize);
             int c0 = centre % Cols, r0 = centre / Cols;
             for (int r = Math.Max(0, r0 - reach); r <= Math.Min(Rows - 1, r0 + reach); r++)
                 for (int c = Math.Max(0, c0 - reach); c <= Math.Min(Cols - 1, c0 + reach); c++)
                 {
-                    float dx = (c + 0.5f) * NavGrid.CellSize - x, dy = (r + 0.5f) * NavGrid.CellSize - y;
-                    if (dx * dx + dy * dy > radius * radius) continue;
+                    if (!f.Covers((c + 0.5f) * NavGrid.CellSize, (r + 0.5f) * NavGrid.CellSize)) continue;
                     Set(r * Cols + c, o, idx);
                     if (coverOnly) coverCells[r * Cols + c] = (short)idx;
                 }

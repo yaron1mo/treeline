@@ -73,8 +73,17 @@ namespace Treeline.Sim
         public int BackAfterWave;
     }
 
-    /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.</summary>
-    public struct BuiltObject { public string ObstacleId; public float X, Y, RadiusM; }
+    /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.
+    /// A strip (#90: obstacles.csv build_width_m) is LengthM long and WidthM wide, turned by AngleDeg (0 = across the
+    /// field, positive = right end further down towards our line); a round patch has WidthM 0 and LengthM = 2 × RadiusM.</summary>
+    public struct BuiltObject
+    {
+        public string ObstacleId;
+        public float X, Y, RadiusM;
+        public float AngleDeg, LengthM, WidthM;
+        /// <summary>The ground it covers.</summary>
+        public Footprint Shape => WidthM > 0f ? Footprint.Strip(X, Y, LengthM, WidthM, AngleDeg) : Footprint.Circle(X, Y, RadiusM);
+    }
 
     /// <summary>A trench the player dug: a firing position, cover for whoever stands in it (both sides).</summary>
     public struct DugTrench { public float X, Y, RadiusM; }
@@ -205,6 +214,15 @@ namespace Treeline.Sim
         /// <summary>In the air for shooting: aviation that is not landed.</summary>
         public bool InAir => Airborne && !Landed;
         internal float[] MoveCost;
+        /// <summary>Which way it faces, radians in field coordinates (0 = right, pi/2 = down the field towards our
+        /// line). Units with a turn limit (units.csv max_turn_deg_per_s) turn at most that fast (#90).</summary>
+        public float Heading = (float)(Math.PI / 2.0);
+        // Steering (#90): the point on its route (with its place in the formation) the body follows.
+        internal float RouteX, RouteY;
+        internal bool HasRoutePoint;
+        /// <summary>Commander aura (#103): its speed and hit chance are multiplied by these now (1 = no commander near).
+        /// Set every step; the renderer may read them to mark units under the aura.</summary>
+        public float AuraSpeedMult = 1f, AuraAccuracyMult = 1f;
     }
 
     /// <summary>Counts per unit id, for balance runs.</summary>
@@ -374,6 +392,40 @@ namespace Treeline.Sim
             a.CurrentOffset = 0f;
         }
 
+        /// <summary>
+        /// Smooth steering (#90, Yaroslav: units must not hug obstacle contours and the map edge). The body follows its
+        /// route point: it turns at most max_turn_deg_per_s towards it (a turning radius of speed / turn rate, so it cuts
+        /// the corners of the cell route) and moves as far as the route point moved plus a catch-up share of the gap.
+        /// It never steps onto ground it cannot cross (then it goes straight at the route point) and never falls more than
+        /// steer_leash_m behind.
+        /// </summary>
+        void Steer(Attacker a, float moved, float dt)
+        {
+            float bx = a.X, by = a.Y, cx = a.RouteX, cy = a.RouteY;
+            float dx = cx - bx, dy = cy - by, dist = (float)Math.Sqrt(dx * dx + dy * dy);
+            if (dist < 1e-4f) return;
+            float want = (float)Math.Atan2(dy, dx);
+            if (dist > rules.SteerLeashM) { a.X = cx; a.Y = cy; a.Heading = want; return; }
+            float diff = want - a.Heading;
+            while (diff > Math.PI) diff -= (float)(2.0 * Math.PI);
+            while (diff < -Math.PI) diff += (float)(2.0 * Math.PI);
+            float maxTurn = a.Def.MaxTurnDegPerS * (float)(Math.PI / 180.0) * dt;
+            a.Heading += Math.Max(-maxTurn, Math.Min(maxTurn, diff));
+            float step = Math.Min(dist, moved + rules.SteerCatchUpPerS * dist * dt);
+            float nx = bx + (float)Math.Cos(a.Heading) * step, ny = by + (float)Math.Sin(a.Heading) * step;
+            if (!CanStand(a, nx, ny))
+            {
+                nx = bx + dx / dist * step; ny = by + dy / dist * step;
+                a.Heading = want;
+                if (!CanStand(a, nx, ny)) { nx = cx; ny = cy; }
+            }
+            a.X = nx; a.Y = ny;
+        }
+
+        bool CanStand(Attacker a, float x, float y) =>
+            x >= 0f && y >= 0f && x <= grid.Width && y <= grid.Height &&
+            !float.IsPositiveInfinity(a.MoveCost != null ? a.MoveCost[grid.CellAt(x, y)] : 1f);
+
         UnitStats StatsFor(UnitDef d)
         {
             UnitStats s;
@@ -462,7 +514,16 @@ namespace Treeline.Sim
         /// infantry a lot and vehicles a little; hedgehogs stop vehicles and infantry walk through slowly. A build that
         /// would leave a unit class no way across the field is refused. Stays for the whole run.
         /// </summary>
-        public bool TryBuild(string obstacleId, float x, float y, out string why)
+        public bool TryBuild(string obstacleId, float x, float y, out string why) => TryBuild(obstacleId, x, y, 0f, out why);
+
+        /// <summary>
+        /// Build turned to an angle (#90, Yaroslav: wire at about 35° down the field so attackers run along it and line
+        /// up). A row with build_width_m is a strip 2 × build_radius_m long and build_width_m wide (at least 1.5 cells, so
+        /// nobody slips through diagonally between two of its cells), turned by <paramref name="angleDeg"/>: 0 = across the
+        /// field, positive = its right end further down towards our line. A row without a width is a round patch and the
+        /// angle does not matter. The last way across still cannot be closed: the player chooses where the gap is.
+        /// </summary>
+        public bool TryBuild(string obstacleId, float x, float y, float angleDeg, out string why)
         {
             if (vision == null || !vision.Table.TryGet(obstacleId, out var o) || !o.Buildable) { why = "Cannot build that"; return false; }
             if (obstacleId.Equals("trench", StringComparison.OrdinalIgnoreCase)) return TryDig(x, y, out why);
@@ -471,15 +532,35 @@ namespace Treeline.Sim
             if (y < PlacementMinY) { why = "Too close to the enemy: build in the lower part of the field"; return false; }
             int cell = grid.CellAt(x, y);
             if (float.IsPositiveInfinity(grid.Cost(UnitClass.Infantry)[cell])) { why = "Cannot build there"; return false; }
-            float r = o.BuildRadiusM > 0f ? o.BuildRadiusM : NavGrid.CellSize / 2f;
-            if (!grid.KeepsAWay(UnitClass.Vehicle, o, x, y, r) || !grid.KeepsAWay(UnitClass.Infantry, o, x, y, r))
+            var b = ShapeOf(o, x, y, angleDeg);
+            var f = b.Shape;
+            if (!grid.KeepsAWay(UnitClass.Vehicle, o, f) || !grid.KeepsAWay(UnitClass.Infantry, o, f))
             { why = "That would close the last way across"; return false; }
-            vision.PlaceObject(o, x, y, r);
-            grid.PlaceObject(o, x, y, r);
-            built.Add(new BuiltObject { ObstacleId = o.Id, X = x, Y = y, RadiusM = r });
+            vision.PlaceObject(o, f);
+            grid.PlaceObject(o, f);
+            built.Add(b);
             Budget -= o.BuildCost;
             why = "";
             return true;
+        }
+
+        /// <summary>What a build of this row here would cover (for a placement preview; nothing is built).</summary>
+        public BuiltObject PreviewBuild(string obstacleId, float x, float y, float angleDeg) =>
+            vision != null && vision.Table.TryGet(obstacleId, out var o) ? ShapeOf(o, x, y, angleDeg)
+                : new BuiltObject { ObstacleId = obstacleId, X = x, Y = y };
+
+        static BuiltObject ShapeOf(Obstacle o, float x, float y, float angleDeg)
+        {
+            float r = o.BuildRadiusM > 0f ? o.BuildRadiusM : NavGrid.CellSize / 2f;
+            var b = new BuiltObject { ObstacleId = o.Id, X = x, Y = y, RadiusM = r, LengthM = 2f * r };
+            if (o.BuildWidthM > 0f)
+            {
+                float a = angleDeg % 180f;   // a strip turned by 180° is the same strip
+                if (a > 90f) a -= 180f; else if (a <= -90f) a += 180f;
+                b.AngleDeg = a;
+                b.WidthM = Math.Max(o.BuildWidthM, NavGrid.CellSize * 1.5f);
+            }
+            return b;
         }
 
         /// <summary>Order an FPV launcher to search at this field point on future launches.
@@ -778,6 +859,7 @@ namespace Treeline.Sim
             RoundTime += dt;
 
             SpawnDue();
+            ApplyAuras();
             foreach (var u in attackers) { u.PrevX = u.X; u.PrevY = u.Y; }
             foreach (var u in defenders) { u.PrevX = u.X; u.PrevY = u.Y; }
             MoveDefenders(dt);
@@ -985,9 +1067,20 @@ namespace Treeline.Sim
                 }
 
                 if (a.Stuck || a.Def.SpeedMps <= 0f) continue;
-                float speed = a.Def.SpeedMps * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                float speed = a.Def.SpeedMps * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
+                float bodyX = a.X, bodyY = a.Y;
+                float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;
+                if (steer && a.HasRoutePoint) { a.X = a.RouteX; a.Y = a.RouteY; }
                 bool crossed = Walk(a, a.MoveCost, speed, dt);
                 if (!crossed) PlaceBesideRoute(a, dt);
+                if (!crossed && steer)
+                {
+                    a.RouteX = a.X; a.RouteY = a.Y; a.HasRoutePoint = true;
+                    float mx = a.X - lastX, my = a.Y - lastY;
+                    a.X = bodyX; a.Y = bodyY;
+                    Steer(a, (float)Math.Sqrt(mx * mx + my * my), dt);
+                }
                 if (crossed)
                 {
                     float dmg = a.Def.LineDamage;
@@ -998,6 +1091,35 @@ namespace Treeline.Sim
                     st.LineDamage += dmg;
                     a.Crossed = true;
                     a.Alive = false;   // it has crossed the line and is gone
+                }
+            }
+        }
+
+        // ---- commander aura (#103) ------------------------------------------------------------------------------
+        // A living attacker with an aura (units.csv aura_radius_m, aura_accuracy_pct, aura_speed_pct: the commander) gives
+        // every other ground attacker within the radius its bonuses. Two commanders do not stack: a unit takes the best
+        // bonus of the commanders around it. Aircraft in the air neither give nor get it; troops inside a carrier get
+        // it when they are out. Worked out once a step, before anyone moves or shoots.
+
+        void ApplyAuras()
+        {
+            bool any = false;
+            foreach (var c in attackers)
+                if (c.Alive && c.Def.HasAura && !c.InAir) { any = true; break; }
+            foreach (var a in attackers) { a.AuraSpeedMult = 1f; a.AuraAccuracyMult = 1f; }
+            if (!any) return;
+            foreach (var c in attackers)
+            {
+                if (!c.Alive || !c.Def.HasAura || c.InAir) continue;
+                float r2 = c.Def.AuraRadiusM * c.Def.AuraRadiusM;
+                float sp = 1f + c.Def.AuraSpeedPct / 100f, acc = 1f + c.Def.AuraAccuracyPct / 100f;
+                foreach (var a in attackers)
+                {
+                    if (a == c || !a.Alive || a.InAir) continue;
+                    float dx = a.X - c.X, dy = a.Y - c.Y;
+                    if (dx * dx + dy * dy > r2) continue;
+                    if (sp > a.AuraSpeedMult) a.AuraSpeedMult = sp;
+                    if (acc > a.AuraAccuracyMult) a.AuraAccuracyMult = acc;
                 }
             }
         }
@@ -1187,6 +1309,7 @@ namespace Treeline.Sim
             a.SegmentDone = 0f;
             SetFormation(a);
             a.CurrentOffset = 0f;   // the new route starts where it stands
+            a.HasRoutePoint = false;
         }
 
         int NearestReachable(FlowField flow, int cell)
@@ -1258,7 +1381,16 @@ namespace Treeline.Sim
             var cls = ClassOfUnit(def);
             float[] move = grid.CostFor(cls, def.TreeMoveCost);
             var route = new Route { MoveCost = move };
-            var baseFlow = new FlowField(grid, move);
+            // #90: routes keep off the field sides and obstacle contours (walking speed still uses 'move').
+            float[] avoid = rules.EdgeAvoidM > 0f && rules.EdgeAvoidCost > 0f
+                ? grid.AvoidPenalty(move, rules.EdgeAvoidM, rules.EdgeAvoidCost) : null;
+            var pathCost = move;
+            if (avoid != null)
+            {
+                pathCost = new float[move.Length];
+                for (int i = 0; i < move.Length; i++) pathCost[i] = move[i] + avoid[i];
+            }
+            var baseFlow = new FlowField(grid, pathCost);
 
             // Known defenders that can hurt this unit, and how hard (per second, before cover and sight).
             var threats = Known(wave, lag);
@@ -1308,14 +1440,14 @@ namespace Treeline.Sim
             var safeCost = new float[n];
             for (int i = 0; i < n; i++)
                 safeCost[i] = float.IsPositiveInfinity(move[i]) ? float.PositiveInfinity
-                    : 1f + rules.DangerWeight * danger[i] * move[i] / speed;
+                    : 1f + rules.DangerWeight * danger[i] * move[i] / speed + (avoid != null ? avoid[i] : 0f);
             var safest = new FlowField(grid, safeCost);
 
             // Evade: travel time plus a little per metre, threat zones closed.
             var evadeCost = new float[n];
             for (int i = 0; i < n; i++)
                 evadeCost[i] = float.IsPositiveInfinity(move[i]) || danger[i] > 0f ? float.PositiveInfinity
-                    : move[i] / speed + rules.EvadeLengthWeight;
+                    : move[i] / speed + rules.EvadeLengthWeight + (avoid != null ? avoid[i] / speed : 0f);
             var evade = new FlowField(grid, evadeCost);
 
             var evadeStarts = BestStarts(evade, move);
@@ -1573,7 +1705,8 @@ namespace Treeline.Sim
             }
             // Accuracy is quoted at accuracy_ref_m (half the range before ranges were cut by 3, 2026-11-17), so cutting the
             // range does not make the weapon itself less accurate.
-            float sigma = Ballistics.AngularSpread(w.Accuracy, w.AccuracyRefM > 0f ? 2f * w.AccuracyRefM : w.RangeM);
+            float accuracy = s is Attacker led ? w.Accuracy * led.AuraAccuracyMult : w.Accuracy;   // commander aura (#103)
+            float sigma = Ballistics.AngularSpread(accuracy, w.AccuracyRefM > 0f ? 2f * w.AccuracyRefM : w.RangeM);
             if (moving && w.MoveAccuracyMult > 0f) sigma /= w.MoveAccuracyMult;
             double ang = Math.Atan2(py - s.Y, px - s.X) + Gauss() * sigma;
             float ux = (float)Math.Cos(ang), uy = (float)Math.Sin(ang);

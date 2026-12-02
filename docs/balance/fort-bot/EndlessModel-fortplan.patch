@@ -1,0 +1,72 @@
+--- a/tools/balance/EndlessModel.cs
++++ b/tools/balance/EndlessModel.cs
+@@ -11,6 +11,8 @@
+ //            recon slots; support calls such as the howitzer are never in a squad)
+ //     node_order: meta node ids joined by ">" (bought in this order when points and requires allow)
+ //     fort: how many engineering structures (trench, wire, hedgehog, in this order) to build at the start
++//     fort_plan (optional column, #90): turned funnels of wire and hedgehogs, FortBot plan "id@angle[*max]" joined by
++//            "|", for example "wire@35|hedgehog@-35*4" (tools/balance/Routes.cs FortBot); built after the fort count
+ //   Writes <out prefix>.runs.csv (one row per run) and <out prefix>.units.csv (per-run unit stats).
+ // Model parameters (points per wave, upgrade interval, the wave cap, ...) come from the model rules csv
+ // (tools/balance/endless_rules.csv), not from code. Units, obstacles and meta nodes are read from the data
+@@ -50,6 +52,7 @@
+         public List<string> Squad = new List<string>();
+         public List<string> NodeOrder = new List<string>();
+         public int Fort;
++        public string FortPlan = "";   // #90: FortBot plan, turned wire and hedgehogs
+     }
+ 
+     sealed class RunResult
+@@ -122,15 +125,15 @@
+             catch (Exception ex) { results[i] = new RunResult { Spec = specs[i], Error = ex.GetType().Name + ": " + ex.Message }; }
+         });
+ 
+-        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error\n");
++        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,fort_plan,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error\n");
+         var units = new StringBuilder("run_id,unit,spawned,killed,crossed,line_damage,damage_dealt,damage_taken,shots_fired,shots_hit\n");
+         foreach (var r in results)
+         {
+             var s = r.Spec;
+-            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#}\n",
++            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{15},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#}\n",
+                 s.RunId, s.Phase, s.Strategy, s.Seed, string.Join("|", s.Squad), string.Join(">", s.NodeOrder), s.Fort,
+                 r.LastWave, r.PointsLeft, r.NodesBought, r.CostSpent, r.LineDamage, r.DefendersLeft, r.HowitzerDamage,
+-                r.Error.Replace(',', ';')));
++                r.Error.Replace(',', ';'), s.FortPlan));
+             if (r.Stats != null)
+                 foreach (var kv in r.Stats)
+                     units.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5:0.#},{6:0.#},{7:0.#},{8},{9}\n",
+@@ -173,6 +176,7 @@
+         var head = rows[0];
+         int cid = Col(head, "run_id"), cph = Col(head, "phase"), cst = Col(head, "strategy"), csd = Col(head, "seed"),
+             csq = Col(head, "squad"), cno = Col(head, "node_order"), cf = Col(head, "fort");
++        int cfp = Array.FindIndex(head, h => string.Equals(h.Trim(), "fort_plan", StringComparison.OrdinalIgnoreCase));
+         for (int i = 1; i < rows.Count; i++)
+         {
+             var r = rows[i];
+@@ -185,6 +189,7 @@
+                 Seed = int.Parse(r[csd].Trim(), CultureInfo.InvariantCulture),
+                 Fort = r[cf].Trim().Length > 0 ? int.Parse(r[cf].Trim(), CultureInfo.InvariantCulture) : 0,
+             };
++            if (cfp >= 0 && r.Length > cfp) s.FortPlan = r[cfp].Trim();
+             foreach (var p in r[csq].Split('|')) if (p.Trim().Length > 0) s.Squad.Add(p.Trim());
+             foreach (var p in r[cno].Split('>')) if (p.Trim().Length > 0) s.NodeOrder.Add(p.Trim());
+             list.Add(s);
+@@ -217,6 +222,8 @@
+             float c = vision.Table.TryGet(ob, out var o) && o.Buildable ? o.BuildCost : 0f;
+             fortCost += c;
+         }
++        var fortPlan = FortBot.Parse(spec.FortPlan);
++        fortCost += FortBot.MaxCost(obstacles, fortPlan, field.Width, rules.EdgeMarginM);
+         var b = new Battle(grid, units, squadCost + fortCost, vision, armour, mr.LineHealth, spec.Seed, rules);
+         b.PlacementMinY = rules.PlacementZoneStart * field.Height;
+         var rng = new Random(unchecked(spec.Seed * 100003 + spec.RunId));
+@@ -234,6 +241,8 @@
+                 Routes.Near(lanes[rng.Next(lanes.Count)], rng, field.Width, field.Height * 0.55f, field.Height * 0.9f, out float fx, out float fy);
+                 if (b.TryBuild(FortCycle[i % FortCycle.Length], fx, fy, out _)) break;
+             }
++        // #90: turned funnels (wire and hedgehogs at an angle, the gap on the far side).
++        FortBot.Lay(b, fortPlan, field.Width, field.Height, rules.EdgeMarginM);
+         foreach (var id in spec.Squad)
+         {
+             if (placed >= slots) break;
