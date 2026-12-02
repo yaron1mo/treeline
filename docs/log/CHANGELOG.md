@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Add fog and thermal recon concepts to compare vision cues.
+
 - 2026-12-01 — [claude] art — New `docs/design/visual/concept-style.md`: the approved recruit is the style standard for every concept (about 45° view from above, head + helmet 45–50 % of the height, native size, at most 24 colours, the recruit as the input image of the generator, a self-check sheet). Yaroslav rejected the commander revision and the fat pig look (realistic, eye level, too detailed).
 - 2026-12-01 — [claude] art — New unit pipeline (Yaroslav): concept by Terra (ChatGPT) → Yaroslav approves → Claude brings it to the grid → PixelLab finishes and animates (`standard.md` 10b). Concept tasks: #107 fat armoured pig, #109 commander. PixelLab key-frame runs from text/another unit stopped (#102, #106 closed).
 - 2026-12-01 — [claude] story — #103 item 4: the new unit name "Commander" logged in `docs/story/log.md` (story area, Codex). Unity-only items left for Codex: the commander sprite (Art step workflow), a mark for units under the aura in `Render` (it can read `Attacker.AuraSpeedMult`/`AuraAccuracyMult`).
