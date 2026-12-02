@@ -20,6 +20,7 @@ a wave cheaper than twice the price of one rifle squad (100, measured)
 is counted as at least one rifle squad. The same seed always gives the same waves.
 
 Usage: make_waves.py <units.csv> <out waves.csv> [waves=30] [seed=7] [targets=250,275,...]
+       [predict=model|threat] [count_target=auto|1:6,10:25,...]
 The options can also be positional: make_waves.py <units.csv> <out> [30] [7] ["250,275,..."]
 Reads tools/balance/target_costs.csv (wave,target_cost) next to the repo root, unless
 `targets` is given: a comma-separated list of target costs for waves 1..n. With
@@ -37,6 +38,15 @@ wave 5, and the commander, from wave 10); the model mode keeps the types of mode
 Commander (#103, Yaroslav 2026-12-01): threat mode only (model.json has no commander yet).
 It joins from wave 10, never alone (a wave with a commander has at least one other type),
 at most commander_cap per wave (default 1).
+
+Horde waves (#136, Yaroslav 2026-12-02): count_target adds a smooth count curve on top of the
+same target cost. "auto" is the proposal curve through (1,6), (10,25), (20,60), (40,150)
+attackers; "1:6,10:25,..." gives the points directly. Between the points the curve is
+log-log interpolated (smooth in log space); past the last point it keeps the last slope.
+The extra count is filled with the cheapest units (recruits first, then regulars; the group
+threat discount n^k makes many cheap units worth little), and a wave may not predict more
+than 110% of its target cost, so the total difficulty rises by at most 10%. Troop caps are
+raised to the count target in this mode (waves.csv rows only; no unit value changes).
 """
 import csv
 import json
@@ -62,6 +72,13 @@ if PREDICT not in ("model", "threat"):
 THREAT_SCALE = float(kv.get("threat_scale", 5))
 # #103 (Yaroslav 2026-12-01): the commander joins the mixed waves from wave 10, at most this many per wave.
 COMMANDER_CAP = int(kv.get("commander_cap", 1))
+# #136 (Yaroslav 2026-12-02): horde waves, a smooth attacker-count curve on top of the same cost target.
+COUNT_TARGET_ARG = kv.get("count_target", "")
+COUNT_POINTS = [(1, 6.0), (10, 25.0), (20, 60.0), (40, 150.0)]
+if COUNT_TARGET_ARG and COUNT_TARGET_ARG != "auto":
+    COUNT_POINTS = sorted((int(w), float(c)) for w, c in
+                          (pair.split(":", 1) for pair in COUNT_TARGET_ARG.split(",")))
+COUNT_CAP = 0          # per-wave troop cap when count_target is on; set in the wave loop
 rng = random.Random(SEED)
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(units_path)))))
 targets = {}
@@ -139,6 +156,22 @@ def part(u, n):
     return group_threat(u, n) if PREDICT == "threat" else interp(CURVES[u], n)
 
 
+def count_target(w):
+    """Attacker count of wave w on the count curve (#136); 0 when count_target is off."""
+    if not COUNT_TARGET_ARG:
+        return 0.0
+    pts = COUNT_POINTS
+    if w <= pts[0][0]:
+        return pts[0][1]
+    for (w0, c0), (w1, c1) in zip(pts, pts[1:]):
+        if w0 <= w <= w1:
+            t = (math.log(w) - math.log(w0)) / (math.log(w1) - math.log(w0))
+            return math.exp(math.log(c0) + t * (math.log(c1) - math.log(c0)))
+    (w0, c0), (w1, c1) = pts[-2], pts[-1]
+    t = (math.log(w) - math.log(w0)) / (math.log(w1) - math.log(w0))
+    return math.exp(math.log(c0) + t * (math.log(c1) - math.log(c0)))
+
+
 def cap(u):
     if u == "helicopter":
         return 2                     # task rule: at most 2 helicopters in any wave
@@ -146,6 +179,8 @@ def cap(u):
         return COMMANDER_CAP         # #103: one per wave at first
     t = units[u]["type"]
     if t == "troops":
+        if u in ("recruit", "regular"):
+            return max(30, COUNT_CAP)    # #136: the cheap fill of the horde count
         return 30
     return 8 if units[u]["armour"] in ("medium", "high") else 10
 
@@ -219,20 +254,25 @@ def predict(comp):
     return p
 
 
-def violations(comp, w, prev_pred, has_new):
+def violations(comp, w, prev_pred, has_new, target=0.0):
     """Count the broken rules of the task spec for wave w (0 when all rules hold)."""
     v = 0
     if sum(comp.values()) == 0:
         return 1
     if any(comp.get(u, 0) > cap(u) for u in TYPES):
         v += 1
+    pred = predict(comp)
+    if COUNT_TARGET_ARG:
+        if sum(comp.values()) < count_target(w):
+            v += 1                   # #136: a horde wave holds at least the count target
+        if target and pred > 1.10 * target:
+            v += 1                   # #136: at most +10% difficulty over the cost target
     if w <= 3 and sum(comp.get(u, 0) for u in TYPES if units[u]["type"] == "troops") < MIN_EARLY_INFANTRY:
         v += 1
     if w >= 4 and len([c for c in comp.values() if c > 0]) < 2:
         v += 1
     if comp.get("commander", 0) and len([u for u, c in comp.items() if c > 0 and u != "commander"]) < 1:
         v += 1                       # #103: a commander leads others, never comes alone
-    pred = predict(comp)
     if w >= 8:
         contrib = {u: (part(u, comp[u]) if comp.get(u) else 0.0) for u in TYPES}
         v += sum(1 for c in contrib.values() if c > 0.7 * pred)
@@ -255,7 +295,12 @@ def climb(start, target, w, prev_pred, introduced, unlock_order):
     def cost(comp):
         pred = predict(comp)
         has_new = any(u not in introduced for u in comp)
-        return abs(pred - target) + 1e7 * violations(comp, w, prev_pred, has_new)
+        c = abs(pred - target) + 1e7 * violations(comp, w, prev_pred, has_new, target)
+        if COUNT_TARGET_ARG:
+            # #136: land the count near the curve, not far above it (cheap units are almost
+            # threat-free, so without this pull the search piles them on past the target)
+            c += 10.0 * abs(sum(comp.values()) - count_target(w))
+        return c
 
     def random_comp():
         c = {}
@@ -302,10 +347,11 @@ for w in range(1, N + 1):
     target = targets.get(w)
     if target is None:
         sys.exit(f"target_costs.csv has no target for wave {w}")
+    COUNT_CAP = math.ceil(count_target(w)) if COUNT_TARGET_ARG else 0
     comp = climb(dict(comp), target, w, prev_pred, set(introduced), unlock_order)
     fresh = [u for u in comp if u not in introduced]
     has_new = bool(fresh)
-    bad = violations(comp, w, prev_pred, has_new)
+    bad = violations(comp, w, prev_pred, has_new, target)
     if bad:
         print(f"wave {w:2}: RULE VIOLATIONS ({bad})")
     introduced.update(comp)
@@ -320,8 +366,9 @@ for w in range(1, N + 1):
         rows.append([w, u, n, round(delay, 1), interval(u), note])
         delay += min(12.0, 4.0 + n * interval(u) * 0.5)
     prev_pred = pred
+    ct = f", count {sum(comp.values())}/{math.ceil(count_target(w))}" if COUNT_TARGET_ARG else ""
     print(f"wave {w:2}: target {target:6.0f}, predicted {pred:6.0f} "
-          f"({100 * (pred - target) / target:+5.1f}%): " +
+          f"({100 * (pred - target) / target:+5.1f}%){ct}: " +
           ", ".join(f"{n} {u}" for u, n in comp.items()))
 
 with open(out, "w", newline="", encoding="utf-8") as fh:
