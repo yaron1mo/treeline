@@ -74,9 +74,9 @@ Write all text in ASD-STE100. Mark each item as **Decided** (with date and who) 
 - **Veteran slots and general slots** (Yaroslav's idea, 2026-11-27): if all upgraded veterans die, where do new units come from? Separate veteran slots and general slots; effect on the weekly challenge (nothing is carried over). To design together.
 - **Weekly challenge squad:** later (separate balance).
 - **In-battle progression:** upgrades during a battle and their costs.
-- **Campaign structure:** chapters, levels per chapter, what each level introduces.
+- **Campaign structure:** chapters, levels per chapter, what each level introduces. Proposal (5 chapters, 60 levels, table of the first 15 levels, 4 modifiers) and 8 questions: [campaign.md](campaign.md).
 - **Monetisation model** (Yaroslav, 2026-11-25, not decided): (a) free first chapters + one purchase of the full campaign, (b) paid game, (c) free with rewarded ads and purchases.
-- **Campaign length for release:** proposal 10–15 hours, the rest as updates.
+- **Campaign length for release:** proposal 10–15 hours, the rest as updates. Options for the number of levels: [campaign.md](campaign.md), question 1.
 - **Story:** the tutorial character, advisors, the ending.
 - **Map concept sheets** (designer, 2026-11-27, issue #48): 22 maps in [maps/README.md](maps/README.md). Open: which maps stay (goal 20); whether crop rows count as "filled"; five new Sim rows (`stack`, `shed`, `silo`, `camo_net`, `dugout`); how the designed maps relate to the real-terrain maps; campaign order of the maps.
 
