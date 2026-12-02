@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [astra] art — Replaced the diagonal slice brief in #132 with one redrawn recruit pose.
+
 - 2026-12-02 — [astra] art — Revised #132 to show a bloodless diagonal break and a weighted fall.
 
 - 2026-12-02 — [astra] art — Corrected #132 to use approved sprites and the Forest belts field.
