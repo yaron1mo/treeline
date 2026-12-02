@@ -1,5 +1,6 @@
 # Change log
 
+- 2026-12-02 — [claude] art — Issue #124 attempt 1: PixelLab PixMiniMax made the 8-frame commander walk (straight and front-left, 2 generations) from the approved files. Candidates, GIFs, compare sheet and report are in `docs/design/visual/candidates/issue-124/`.
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
 
