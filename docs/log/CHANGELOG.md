@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [astra] art — Corrected #132 to use approved sprites and the Forest belts field.
+
 - 2026-12-02 — [astra] art — Sent three battle mood studies to Terra in #132 at Yaroslav's request.
 
 - 2026-12-02 — [astra] office — Checked the CTO handover and recorded the balance decisions from PR #127.
