@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Add a spot pin concept for recon and defender bonuses.
+
 - 2026-12-02 — [codex] art — Add fog and thermal recon concepts to compare vision cues.
 
 - 2026-12-01 — [claude] art — New `docs/design/visual/concept-style.md`: the approved recruit is the style standard for every concept (about 45° view from above, head + helmet 45–50 % of the height, native size, at most 24 colours, the recruit as the input image of the generator, a self-check sheet). Yaroslav rejected the commander revision and the fat pig look (realistic, eye level, too detailed).
