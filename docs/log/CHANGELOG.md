@@ -1,3 +1,5 @@
+2026-12-02 — [codex] art — Add a separate Forest belts light study.
+
 2026-12-02 — [codex] art — Test unit and debris visibility at phone scale.
 
 2026-12-02 — [codex] art — Add a recruit blast timing study from the approved sprite.
