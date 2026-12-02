@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] Editor — Added the Treeline > Art > Voxel Recruit preview window (isolated prototype, scripted motion, reads the approved recruit PNG). Not tested in Unity. Yaroslav allowed the merge (Claude added this log line).
+
 - 2026-12-02 — [astra] art — Added an isolated Unity Editor voxel recruit preview in PR #134 for #132.
 
 - 2026-12-02 — [astra] art — Explored a larger skeleton and layered pixel volumes for the recruit in #132.
