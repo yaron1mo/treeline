@@ -1,6 +1,6 @@
 # Status (handover file)
 
-Acting CTO: Astra (deputy) since 2026-12-02 15:47 UTC
+Acting CTO: none
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
@@ -19,7 +19,7 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
 ## Visual concept handover
 
-Yaroslav requested new concept art. Astra opened #132 with `agent:codex` for Terra and showed a first mood board in chat. The three directions are Black Frost, Last Bus and Ash Harvest. Check the three phone frames and the loop when Terra posts them. Production art stays on hold until Yaroslav chooses. The previous request to hold all art is superseded for these concept studies only.
+Yaroslav rejected the invented scenes. Astra replaced the scope in #132: use the approved recruit, armoured recruit and commander PNGs and the real Forest belts map. A source-based unit study was shown in chat. Next: review Terra's map capture and blast timing at phone size. No new style has approval.
 
 ## Waiting for Yaroslav
 
