@@ -41,3 +41,9 @@ Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/
 ## armoured_recruit (fat armoured pig)
 
 **APPROVED CONCEPT (Yaroslav, 2026-12-01 22:52): Terra's "stronger zombie" variant A** (#107): `armoured_recruit/concept/straight-concept.png`, `diagonal-concept.png` (96 × 96, about 1.4× the recruit's height and 1.8× its width). Concept image from the OpenAI image generator (Terra): not yet pixel-clean (about 2 700 colours). Next: PixelLab cleans it to the grid and the attacker palette and animates the walk from it.
+
+**APPROVED CONCEPT v2 (Yaroslav, 2026-12-02 05:00): `armoured_recruit/v2/straight.png`, `diagonal.png`** (#112, PR #113; 96 × 96, recruit style, 12 colours). Claude made them a little lighter (value ×1.15, outline kept), as Yaroslav asked. This replaces the first concept as the start file for PixelLab (clean-up, walk, death).
+
+## commander (pig commander)
+
+**APPROVED CONCEPT (Yaroslav, 2026-12-02 05:00): `commander/straight.png`, `diagonal.png`** (#112 "radio" variant, PR #113; 80 × 80, 23 colours): helmet, radio backpack with a tall antenna and a small flag, no weapon. Claude made it a little lighter (value ×1.15, outline kept). The flag is a plain cloth with no symbols. Start file for PixelLab (clean-up, walk, death).

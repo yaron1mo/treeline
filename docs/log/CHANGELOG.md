@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
+
 - 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
 
 - 2026-12-02 — [codex] art — Add a comparison sheet for the four recon concepts.
