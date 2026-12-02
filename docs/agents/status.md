@@ -33,6 +33,10 @@ Yaroslav rejected the redesigned recruit and the cutout effect. #132 now uses th
 
 Yaroslav rejected the invented scenes. Astra replaced the scope in #132: use the approved recruit, armoured recruit and commander PNGs and the real Forest belts map. A source-based unit study was shown in chat. Next: review Terra's map capture and blast timing at phone size. No new style has approval.
 
+## Voxel units (Yaroslav likes this direction, 2026-12-02 18:01)
+
+Claude made voxel unit v2 (round body, parts, 5 hit kinds, rigid helmet and weapon; see CHANGELOG). Next: **#135** v3 = skeleton inside, torn not cut edges, bones as pieces. Yaroslav continues this with Codex/Astra. Production art stays on hold until the style is final.
+
 ## Waiting for Yaroslav
 
 1. **Art style (production art is on hold).** Round 1 (#128, PR #129) too cartoon. Round 2 (#130, PR #131): A sunlit steppe (16+), B dusk glow (16+), C brutal top-down (18+). Claude recommends A, made vertical, our unit size, semi-realistic proportions, less horror. Yaroslav liked the look of the game STILL (3D, one low light, long shadows, near-monochrome palette, snow, real post-Soviet objects). Ideas not started: Unity 2D lights test on the current scene; Terra round 3 = A + STILL atmosphere (winter village). Yaroslav said "do not start" (15:28).
