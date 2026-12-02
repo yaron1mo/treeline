@@ -1,6 +1,6 @@
 # Status (handover file)
 
-Acting CTO: none (Claude ended the session 2026-12-02 15:30 UTC)
+Acting CTO: Astra (deputy) since 2026-12-02 15:34 UTC
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
