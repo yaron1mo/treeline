@@ -11,6 +11,17 @@
 2026-12-01 ? [Codex] visual ? Add 3 commander ideas with 2 views each.
 
 2026-12-01 ? [Codex] visual ? Add two views of the armoured recruit concept for the new style.
+- 2026-12-02 — [claude] data — Base trees 8/8/8 (Yaroslav, debate #118): new `meta_nodes.csv` (24 nodes; mortar is a start unit, the bomber is the Birds root, Radio intercepts I–III, Mortar ammo and Mortar crew in Recon, MLRS becomes a kill milestone). Node cost = row ± 1 by strength (`docs/design/meta-costs.md`). `MetaNodeTests` updated.
+
+- 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
+
+- 2026-12-02 — [codex] art — Add a comparison sheet for the four recon concepts.
+
+- 2026-12-02 — [codex] art — Add a drone feed concept for recon.
+
+- 2026-12-02 — [codex] art — Add a spot pin concept for recon and defender bonuses.
+
+- 2026-12-02 — [codex] art — Add fog and thermal recon concepts to compare vision cues.
 
 - 2026-12-01 — [claude] art — New `docs/design/visual/concept-style.md`: the approved recruit is the style standard for every concept (about 45° view from above, head + helmet 45–50 % of the height, native size, at most 24 colours, the recruit as the input image of the generator, a self-check sheet). Yaroslav rejected the commander revision and the fat pig look (realistic, eye level, too detailed).
 - 2026-12-01 — [claude] art — New unit pipeline (Yaroslav): concept by Terra (ChatGPT) → Yaroslav approves → Claude brings it to the grid → PixelLab finishes and animates (`standard.md` 10b). Concept tasks: #107 fat armoured pig, #109 commander. PixelLab key-frame runs from text/another unit stopped (#102, #106 closed).
