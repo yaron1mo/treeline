@@ -1,5 +1,13 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Add a comparison of the 3 style concepts for review.
+
+- 2026-12-02 — [codex] art — Add the top-down concept to test bold shapes and zombie remains.
+
+- 2026-12-02 — [codex] art — Add the dusk concept to test glow and contrast.
+
+- 2026-12-02 — [codex] art — Add the sunlit steppe concept to test unit contrast.
+
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
 
