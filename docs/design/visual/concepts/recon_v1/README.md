@@ -22,3 +22,10 @@ Learn: Red outlines and markers show which attackers the drone has spotted.
 
 Play: Send the drone to check a question mark. Diamonds mark spotted attackers.
 Learn: A reticle by a defender shows a proposed range or accuracy bonus.
+
+## 4. Drone feed
+
+![Drone feed](04-feed.png)
+
+Play: Watch the drone camera while the main field marks spotted attackers.
+Learn: White shapes in the feed show heat in the area below the drone.

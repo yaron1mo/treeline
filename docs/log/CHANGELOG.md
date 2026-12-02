@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Add a drone feed concept for recon.
+
 - 2026-12-02 — [codex] art — Add a spot pin concept for recon and defender bonuses.
 
 - 2026-12-02 — [codex] art — Add fog and thermal recon concepts to compare vision cues.
