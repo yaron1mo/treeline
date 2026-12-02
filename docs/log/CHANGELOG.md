@@ -1,6 +1,7 @@
 # Change log
 
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
+- 2026-12-02 — [claude] data — Base trees 8/8/8 (Yaroslav, debate #118): new `meta_nodes.csv` (24 nodes; mortar is a start unit, the bomber is the Birds root, Radio intercepts I–III, Mortar ammo and Mortar crew in Recon, MLRS becomes a kill milestone). Node cost = row ± 1 by strength (`docs/design/meta-costs.md`). `MetaNodeTests` updated.
 
 - 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
 
