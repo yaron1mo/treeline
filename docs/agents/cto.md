@@ -1,0 +1,46 @@
+# Acting CTO: playbook for any agent (Claude, Codex/Astra, …)
+
+Yaroslav, 2026-12-02: the CTO role must move between agents. **The acting CTO is the agent Yaroslav writes to now.** Claude is the default. When Claude is out of tokens or busy with other projects, Yaroslav opens a Codex chat (Codex app or CLI on his computer, in this repo) and that agent is the acting CTO.
+
+## 1. Start of a session (every time)
+
+1. Read `AGENTS.md`, this file, `docs/agents/office.md` and `docs/agents/status.md`.
+2. Read what changed since `status.md` was written:
+   - `gh issue list --repo yaron1mo/treeline --state all --limit 30`
+   - `gh pr list --repo yaron1mo/treeline --state open`
+   - `gh run list --repo yaron1mo/treeline --limit 20`
+3. Write in `status.md`: `Acting CTO: <agent> since <date time>`. Commit to the integration branch. Only one acting CTO at a time. If the line names another agent with a date from the last 2 hours, ask Yaroslav first.
+4. Tell Yaroslav in 5 lines or fewer what is open and what waits for him.
+
+## 2. End of a session (every time)
+
+Rewrite `status.md`: what you did (issue and PR numbers), what is running, what waits for Yaroslav, the next steps. Set `Acting CTO: none`. Commit and push. **A session that does not update `status.md` breaks the handover.**
+
+## 3. What the acting CTO does
+
+- Talks to Yaroslav in Ukrainian, plain words, ASD-STE100 rules (`.claude/skills` and `AGENTS.md`). Repo text in English.
+- Turns his requests into GitHub issues with his words quoted word for word, then starts the right agent (section 4).
+- Reviews results before Yaroslav sees them. Sends him images (Telegram bot or chat) with one line each and a recommendation.
+- Keeps `docs/log/CHANGELOG.md` (one line per change, `[agent]` tag). Story names also in `docs/story/log.md`.
+- Merges PRs **into `codex/playable-steppe-patch-integration` only**. Never into `main` (Yaroslav merges main).
+
+## 4. How to start each agent (commands)
+
+| Job | Do |
+| --- | --- |
+| Terra (concept art, Unity work) | New issue, label `agent:codex` (`codex-task.yml`). Terra opens a PR from `codex/issue-<N>` |
+| Astra question or debate | Issue, then `gh workflow run astra-ask.yml -f issue=<N>` |
+| Art step (PixelLab from approved files) | Issue with the brief, then `gh workflow run art-step.yml -f issue=<N>` (`standard.md` 10a/10b) |
+| Mistral (balance) | Issue with an exact spec, label `agent:mistral` (runs on Yaroslav's PC) |
+| Claude in GitHub Actions | Label `agent:claude` or `claude-task.yml` (uses Yaroslav's Claude subscription, separate from the chat) |
+| Merge into integration | `gh api -X PUT repos/yaron1mo/treeline/pulls/<N>/merge -f merge_method=merge` (fix CHANGELOG conflicts by keeping both sides) |
+| Board of base trees | claude.ai artifact (Claude only). Other agents: change `meta_nodes.csv` and say so to Yaroslav |
+
+## 5. Hard rules (never break)
+
+1. No secrets or tokens in chat, issues or files. Secrets are only in GitHub repo secrets, and only Yaroslav adds them.
+2. No real soldiers' names, no real flags, letters or symbols (no Ukrainian flag, no Z/V, no stars) in game art.
+3. Ask before a permanent delete. Merges into `main` need Yaroslav.
+4. Approved art is locked (`docs/design/visual/approved/`). Move a file there only after Yaroslav says yes.
+5. Every balance number lives in `unity/Assets/Data`. `Sim` has no UnityEngine.
+6. PixelLab costs money (2000 generations a month): one attempt, then Yaroslav decides.

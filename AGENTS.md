@@ -46,6 +46,8 @@ Read this file first. It applies to Claude, Codex, Mistral and any other agent. 
 
 Ownership is a default, not a wall. Either agent may edit anything, but **say so in the log** when touching the other's area.
 
+**Acting CTO (decided 2026-12-02, Yaroslav).** The CTO role moves between agents: the acting CTO is the agent Yaroslav writes to now (Claude by default, Codex/Astra when Claude is out). Every acting CTO follows `docs/agents/cto.md` and starts and ends each session with `docs/agents/status.md`.
+
 ## The contract between layers
 
 - `Sim` knows nothing about Unity, rendering or UI. It takes data and time steps, and exposes state and events.
