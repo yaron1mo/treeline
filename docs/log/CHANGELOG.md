@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
+
 - 2026-12-02 — [codex] art — Add a comparison sheet for the four recon concepts.
 
 - 2026-12-02 — [codex] art — Add a drone feed concept for recon.
