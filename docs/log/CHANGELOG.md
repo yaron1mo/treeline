@@ -1,3 +1,5 @@
+2026-12-02 — [codex] art — Add light studies for the approved units.
+
 2026-12-02 — [Codex] visual — Add a Forest belts capture for the source-based review.
 
 2026-12-02 — [codex] art — Add a Last bus loop and audio cues for issue #132.
