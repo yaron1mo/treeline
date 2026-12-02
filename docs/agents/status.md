@@ -1,6 +1,6 @@
 # Status (handover file)
 
-Acting CTO: Astra (deputy) since 2026-12-02 16:01 UTC
+Acting CTO: none
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
@@ -19,7 +19,7 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
 ## Recruit impact study
 
-Astra updated #132 and showed four recruit poses from the approved sprite. Yaroslav asked for less cartoon styling and a bloodless diagonal break. Next: test the fall at phone size on Forest belts. The study has no approval yet.
+Yaroslav rejected the redesigned recruit and the cutout effect. #132 now uses the approved recruit and a newly drawn irregular lower remnant. Astra showed a single pose. Check the original boot shapes, native pixel size and loss of balance before animation. Waiting for art feedback.
 
 ## Visual concept handover
 
