@@ -7,3 +7,7 @@ The final rating depends on the full game and the rating authority.
 ## A — Sunlit steppe, gritty
 
 Expected rating: 16, because the scene shows armed combat and zombie remains without red blood.
+
+## B — Dusk, zombie glow
+
+Expected rating: 16, because the scene shows gunfire and decayed zombie remains without red blood.
