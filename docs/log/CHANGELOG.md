@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-02 — [astra] art — Explored a larger skeleton and layered pixel volumes for the recruit in #132.
+
 - 2026-12-02 — [astra] art — Replaced the diagonal slice brief in #132 with one redrawn recruit pose.
 
 - 2026-12-02 — [astra] art — Revised #132 to show a bloodless diagonal break and a weighted fall.
