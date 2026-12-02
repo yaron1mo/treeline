@@ -1,3 +1,21 @@
+2026-12-02 — [codex] art — Add a separate Forest belts light study.
+
+2026-12-02 — [codex] art — Test unit and debris visibility at phone scale.
+
+2026-12-02 — [codex] art — Add a recruit blast timing study from the approved sprite.
+
+2026-12-02 — [codex] art — Add light studies for the approved units.
+
+2026-12-02 — [Codex] visual — Add a Forest belts capture for the source-based review.
+
+2026-12-02 — [codex] art — Add a Last bus loop and audio cues for issue #132.
+
+2026-12-02 — [codex] art — Add the Ash harvest concept for issue #132.
+
+2026-12-02 — [codex] art — Add the Last bus concept for issue #132.
+
+2026-12-02 — [codex] art — Add the Black frost concept for issue #132.
+
 # Change log
 
 - 2026-12-02 — [astra] art — Replaced the diagonal slice brief in #132 with one redrawn recruit pose.
