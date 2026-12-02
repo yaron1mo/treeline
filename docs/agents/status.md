@@ -1,6 +1,6 @@
 # Status (handover file)
 
-Acting CTO: Astra (deputy) since 2026-12-02 15:56 UTC
+Acting CTO: none
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
@@ -16,6 +16,10 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session.
 - Checked PR runs for #126, #127, #129 and #131. No PR-triggered run was listed for #127. The full list of the last 20 repository runs was unavailable. Check it at the next session. No new job was started.
 - #121 has a result in open PR #127 (1,240 model runs). Recon-first reached 19.9 waves, 33% above the other paths. The target is at most 15%. The starting roster passed.
 - Yaroslav: choose the point rate (one per wave, spent every five waves, or one per five waves). Decide whether strong nodes can cost two points above the row. Then test the prices again. Defer the price of information-only nodes until the model can measure them.
+
+## Recruit impact study
+
+Astra updated #132 and showed four recruit poses from the approved sprite. Yaroslav asked for less cartoon styling and a bloodless diagonal break. Next: test the fall at phone size on Forest belts. The study has no approval yet.
 
 ## Visual concept handover
 
