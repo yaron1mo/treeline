@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-03 — [claude] data — Yaroslav: all foot attackers +2 m/s in `units.csv` `speed_mps` (recruit and regular 4.5→6.5, armoured recruit 3→5, special forces 6→8, commander 3.5→5.5). Vehicles, aircraft and defenders unchanged. Faster horde, shorter waves; balance runs after this point use the new speeds. EditMode: 0 failed.
+
 - 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.
 
 - 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
