@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Make blast edges uneven and leave loose voxels.
+
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
 
 # Change log

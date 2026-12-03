@@ -207,16 +207,20 @@ namespace Treeline.Render.Voxel
         void Explode(float s)
         {
             float cut = Height(body) * Rnd(0.28f, 0.42f);
-            Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.7f + v.Z * 0.5f) + s * v.X * 0.25f;
+            Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.45f + v.Z * 0.36f) + 2f * (float)Math.Sin(v.X * 1.3f - v.Z * 0.8f) + s * v.X * 0.25f;
             var upper = new Piece(); var upper2 = new Piece();
             bool split = rng.NextDouble() < 0.6;
             var keep = new List<Vox>();
             foreach (var v in body.V)
             {
                 float e = edge(v);
-                if (Math.Abs(v.Y - e) < 1.6f) { if (rng.NextDouble() < 0.25) Spray(v.X, v.Y, v.Z, Rnd(-70, 70), Rnd(40, 150), Rnd(-50, 50), rng.NextDouble() < 0.5 ? Goo : v.Color); continue; }
+                if (Math.Abs(v.Y - e) < 1.6f && rng.NextDouble() < 0.55)
+                {
+                    if (rng.NextDouble() < 0.22) Spray(v.X, v.Y, v.Z, Rnd(-70, 70), Rnd(40, 150), Rnd(-50, 50), rng.NextDouble() < 0.5 ? Goo : v.Color);
+                    continue;
+                }
                 if (v.Y < e) { keep.Add(v); continue; }
-                (split && v.X * s > 2 ? upper2 : upper).V.Add(v);
+                (split && v.X * s > 2 + 3 * Math.Sin(v.Y * 0.45f + v.Z * 0.6f) ? upper2 : upper).V.Add(v);
             }
             body.V.Clear(); body.V.AddRange(keep);
             Fall(body, s, 0.25f);
