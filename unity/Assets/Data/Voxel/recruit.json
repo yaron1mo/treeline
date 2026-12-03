@@ -286,6 +286,698 @@
         4,
         8
       ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        0,
+        20,
+        0
+      ],
+      "size": [
+        2,
+        14,
+        2
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        8,
+        3,
+        6
+      ],
+      "shell": 1
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "head",
+      "material": "bone",
+      "position": [
+        0,
+        31,
+        0
+      ],
+      "size": [
+        8,
+        6,
+        7
+      ],
+      "shell": 2
+    },
+    {
+      "shape": "box",
+      "part": "head",
+      "material": "bone",
+      "position": [
+        0,
+        28,
+        2
+      ],
+      "size": [
+        6,
+        2,
+        4
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "leg_l",
+      "material": "bone",
+      "position": [
+        -4,
+        7,
+        0
+      ],
+      "size": [
+        2,
+        10,
+        2
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "leg_r",
+      "material": "bone",
+      "position": [
+        4,
+        7,
+        0
+      ],
+      "size": [
+        2,
+        10,
+        2
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -1.5,
+        16,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.0,
+        16,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        -45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.5,
+        16,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        1.5,
+        16,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.0,
+        16,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.5,
+        16,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        -26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -1.5,
+        18,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.0,
+        18,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        -45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.5,
+        18,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        1.5,
+        18,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.0,
+        18,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.5,
+        18,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        -26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -1.5,
+        20,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.0,
+        20,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        -45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.5,
+        20,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        1.5,
+        20,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.0,
+        20,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.5,
+        20,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        -26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -1.5,
+        22,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.0,
+        22,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        -45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.5,
+        22,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        1.5,
+        22,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.0,
+        22,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.5,
+        22,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        -26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -1.5,
+        24,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.0,
+        24,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        -45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        -4.5,
+        24,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        26.57,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        1.5,
+        24,
+        -2.0
+      ],
+      "size": [
+        2,
+        5.0,
+        2
+      ],
+      "rotation": [
+        90,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.0,
+        24,
+        -1.0
+      ],
+      "size": [
+        2,
+        4.83,
+        2
+      ],
+      "rotation": [
+        90,
+        45.0,
+        0
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "torso",
+      "material": "bone",
+      "position": [
+        4.5,
+        24,
+        1.0
+      ],
+      "size": [
+        2,
+        4.24,
+        2
+      ],
+      "rotation": [
+        90,
+        -26.57,
+        0
+      ]
     }
   ]
 }

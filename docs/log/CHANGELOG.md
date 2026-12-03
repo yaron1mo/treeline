@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render and Data ? Add flesh tones and bone shapes to the first recipes.
+
 2026-12-03 ? [codex] Render and Data ? Add first voxel recipes and connect them to the preview and hit code.
 
 2026-12-03 ? [codex] Render ? Add a shape rasterizer for voxel recipes.

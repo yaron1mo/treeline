@@ -121,9 +121,15 @@ namespace Treeline.Render.Voxel
             var helmet = new Piece { AttachedTo = body };
             var weapon = new Piece { AttachedTo = body };
             pieces.Add(body); pieces.Add(helmet); pieces.Add(weapon);
-            var voxels = VoxelRecipe.Rasterize(VoxelRecipe.Parse(recipe));
+            var shapes = VoxelRecipe.Parse(recipe);
+            var outerShapes = new List<RecipeShape>();
+            var boneShapes = new List<RecipeShape>();
+            foreach (var shape in shapes) (shape.material == "bone" ? boneShapes : outerShapes).Add(shape);
+            var voxels = VoxelRecipe.Rasterize(outerShapes);
             var occupied = new HashSet<long>();
             foreach (var v in voxels) occupied.Add(Key(v.X, v.Y, v.Z));
+            var bones = new HashSet<long>();
+            foreach (var v in VoxelRecipe.Rasterize(boneShapes)) bones.Add(Key(v.X, v.Y, v.Z));
             foreach (var v in voxels)
             {
                 Part part = RecipePart(v.Part);
@@ -131,7 +137,8 @@ namespace Treeline.Render.Voxel
                     !occupied.Contains(Key(v.X,v.Y+1,v.Z)) || !occupied.Contains(Key(v.X,v.Y-1,v.Z)) ||
                     !occupied.Contains(Key(v.X,v.Y,v.Z+1)) || !occupied.Contains(Key(v.X,v.Y,v.Z-1));
                 uint color = surface || part == Part.Helmet || part == Part.Weapon || defender
-                    ? RecipeColor(v.Material, v.X, v.Y, v.Z) : Inside(part, v.X, v.Y, v.Z, 40);
+                    ? RecipeColor(v.Material, v.X, v.Y, v.Z)
+                    : bones.Contains(Key(v.X, v.Y, v.Z)) ? 0xFFB7C4C5 : FleshColor(v.X, v.Y, v.Z);
                 var voxel = new Vox { X = v.X, Y = v.Y, Z = v.Z, Part = part, Color = color };
                 (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(voxel);
             }
@@ -148,6 +155,22 @@ namespace Treeline.Render.Voxel
                 case "leg_l": return Part.LegLeft;
                 case "leg_r": return Part.LegRight;
                 default: return Part.Body;
+            }
+        }
+
+        static uint FleshColor(int x, int y, int z)
+        {
+            unchecked
+            {
+                int hash = (x / 2) * 73856093 ^ (y / 2) * 19349663 ^ (z / 2) * 83492791;
+                hash ^= hash >> 13; hash *= 1274126177;
+                switch (hash & 15)
+                {
+                    case 0: return 0xFF222D29;
+                    case 1: case 2: return 0xFF657D81;
+                    case 3: case 4: case 5: return 0xFF607D6D;
+                    default: return 0xFF40574B;
+                }
             }
         }
 
