@@ -145,6 +145,36 @@ namespace Treeline.Render.Voxel
             return result;
         }
 
+        public struct PiecePose
+        {
+            public float X, Y, Z;
+            public float R00, R01, R02, R10, R11, R12, R20, R21, R22;
+        }
+
+        public struct ParticleData
+        {
+            public float X, Y, Z;
+            public uint Color;
+        }
+
+        public int PieceCount => pieces.Count;
+        public int ParticleCount => particles.Count;
+
+        public PiecePose GetPiecePose(int index)
+        {
+            var p = pieces[index].AttachedTo ?? pieces[index];
+            var r = p.R;
+            return new PiecePose { X = p.Px, Y = p.Py, Z = p.Pz,
+                R00 = r[0], R01 = r[1], R02 = r[2], R10 = r[3], R11 = r[4], R12 = r[5],
+                R20 = r[6], R21 = r[7], R22 = r[8] };
+        }
+
+        public ParticleData GetParticle(int index)
+        {
+            var p = particles[index];
+            return new ParticleData { X = p.X, Y = p.Y, Z = p.Z, Color = p.Color };
+        }
+
         // ---------- hits ----------
 
         /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>

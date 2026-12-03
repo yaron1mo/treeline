@@ -1,5 +1,5 @@
 Shader "Treeline/VoxelSlice" {
- Properties { _MainTex ("Texture", 2D) = "white" {} _Color ("Color", Color) = (1,1,1,1) }
+ Properties { _MainTex ("Texture", 2D) = "white" {} _Color ("Color", Color) = (1,1,1,1) _Fade ("Fade", Range(0,1)) = 1 }
  SubShader {
   Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
   Pass {
@@ -13,11 +13,11 @@ Shader "Treeline/VoxelSlice" {
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
-   CBUFFER_START(UnityPerMaterial) float4 _Color; CBUFFER_END
+   CBUFFER_START(UnityPerMaterial) float4 _Color; float _Fade; CBUFFER_END
    struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
    struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float3 positionWS : TEXCOORD1; float2 uv : TEXCOORD2; half4 color : COLOR; };
    Varyings vert(Attributes i) { UNITY_SETUP_INSTANCE_ID(i); Varyings o; VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz); o.positionCS=p.positionCS; o.positionWS=p.positionWS; o.normalWS=TransformObjectToWorldNormal(i.normalOS); o.uv=i.uv; o.color=i.color; return o; }
-   half4 frag(Varyings i) : SV_Target { Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS)); half n = saturate(dot(normalize(i.normalWS),l.direction)); half3 illumination = SampleSH(normalize(i.normalWS)) + l.color * n * l.shadowAttenuation; return half4(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb * i.color.rgb * _Color.rgb * illumination,1); }
+   half4 frag(Varyings i) : SV_Target { clip(_Fade - frac(dot(floor(i.positionCS.xy),float2(.75487766,.56984029)))); Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS)); half n = saturate(dot(normalize(i.normalWS),l.direction)); half3 illumination = SampleSH(normalize(i.normalWS)) + l.color * n * l.shadowAttenuation; return half4(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb * i.color.rgb * _Color.rgb * illumination,1); }
    ENDHLSL
   }
   Pass {

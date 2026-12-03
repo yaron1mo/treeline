@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-03 ? [codex] render ? Added tap hits, voxel debris, and goo to the slice. Old remains fade after the cap.
+
 - 2026-12-03 ? [codex] render ? Added mesh instancing and checks for voxel mesh faces. The slice uses a low sun and cast shadows.
 
 - 2026-12-03 ? [codex] render/game ? Added the voxel slice scene and voxel mesh data. Disabled the Game preview in this scene so it does not start Sim.
