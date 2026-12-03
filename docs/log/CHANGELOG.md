@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-03 ? [codex] render/build ? Added an Android slice build and an Editor FPS test. The APK build stopped when disk space was low.
+
 - 2026-12-03 ? [codex] render ? Added the crowd controls and counters to the voxel slice.
 
 - 2026-12-03 ? [codex] render ? Added tap hits, voxel debris, and goo to the slice. Old remains fade after the cap.

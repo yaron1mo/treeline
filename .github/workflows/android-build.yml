@@ -8,6 +8,12 @@ name: Android build
 #   ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS
 # Google Play App Signing keeps the real signing key; this keystore is only the upload key.
 on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch with the voxel slice'
+        default: 'codex/issue-138'
+        required: true
   push:
     tags: ['build-android-*']
     branches: ['release/**']
@@ -18,6 +24,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -66,3 +73,30 @@ jobs:
           name: treeline-android-${{ github.run_number }}
           path: build/Android
           retention-days: 30
+
+  voxel-slice:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          lfs: true
+          clean: false
+      - name: Build the voxel slice APK
+        shell: powershell
+        run: |
+          if ((Get-PSDrive C).Free -lt 30GB) { throw 'The voxel build needs at least 30 GB free on C:.' }
+          $apk = 'unity/build/Android/VoxelSlice.apk'
+          if (Test-Path -LiteralPath $apk) { Remove-Item -LiteralPath $apk }
+          & tools/unity/unity.ps1 -Method VoxelSliceBuild.BuildAndroid -Extra @('-buildTarget', 'Android')
+          if (-not (Test-Path -LiteralPath $apk)) { throw 'Voxel slice APK was not created.' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voxel-slice-android-${{ github.run_number }}
+          path: |
+            unity/build/Android/VoxelSlice.apk
+            build/unity
+          retention-days: 7

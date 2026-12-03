@@ -78,10 +78,36 @@ namespace Treeline.Render
             BuildDefenders();
             SetCount(100);
 #if UNITY_EDITOR
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-voxelBench") >= 0) StartCoroutine(Benchmark());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-voxelAutoHits") >= 0)
                 for (int i = 0; i < 5; i++) Hit(attackers[i]);
 #endif
         }
+
+#if UNITY_EDITOR
+        RenderTexture benchmarkTarget;
+        IEnumerator Benchmark()
+        {
+            benchmarkTarget = new RenderTexture(720, 1280, 24);
+            view.targetTexture = benchmarkTarget;
+            foreach (int count in new[] { 100, 300 })
+            {
+                SetCount(count);
+                yield return new WaitForSecondsRealtime(3);
+                int start = Time.frameCount;
+                float startTime = Time.realtimeSinceStartup;
+                yield return new WaitForSecondsRealtime(10);
+                float elapsed = Time.realtimeSinceStartup - startTime;
+                Debug.Log(string.Format("[VoxelBench] attackers={0} frames={1} seconds={2:F2} fps={3:F2} resolution={4}x{5} gpu={6}", count, Time.frameCount - start, elapsed, (Time.frameCount - start) / elapsed, benchmarkTarget.width, benchmarkTarget.height, SystemInfo.graphicsDeviceName));
+            }
+            Debug.Log("[VoxelBench] complete");
+        }
+
+        void LateUpdate()
+        {
+            if (benchmarkTarget != null) view.Render();
+        }
+#endif
 
         void SetCamera()
         {
