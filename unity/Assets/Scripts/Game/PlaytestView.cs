@@ -24,6 +24,7 @@ namespace Treeline.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "VoxelSlice") return;
             if (!Enabled) return;
             if (FindFirstObjectByType<PlaytestView>() != null) return;
             new GameObject("PlaytestView").AddComponent<PlaytestView>();
