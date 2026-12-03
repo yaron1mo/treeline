@@ -109,6 +109,42 @@ namespace Treeline.Render.Voxel
             foreach (var p in pieces) Normals(p);
         }
 
+        /// <summary>A voxel in the local coordinates of its piece.</summary>
+        public struct VoxelData
+        {
+            public float X, Y, Z;
+            public uint Color;
+            public Part Part;
+        }
+
+        /// <summary>A copy of a piece and its current transform, for mesh renderers.</summary>
+        public sealed class PieceData
+        {
+            public VoxelData[] Voxels;
+            public float X, Y, Z;
+            public float[] Rotation;
+        }
+
+        /// <summary>Copy the current pieces. Call after a hit changes the voxel geometry.</summary>
+        public PieceData[] CopyPieces()
+        {
+            var result = new PieceData[pieces.Count];
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var piece = pieces[i];
+                var transform = piece.AttachedTo ?? piece;
+                var voxels = new VoxelData[piece.V.Count];
+                for (int j = 0; j < voxels.Length; j++)
+                {
+                    var v = piece.V[j];
+                    voxels[j] = new VoxelData { X = v.X, Y = v.Y, Z = v.Z, Color = v.Color, Part = v.Part };
+                }
+                result[i] = new PieceData { Voxels = voxels, X = transform.Px, Y = transform.Py, Z = transform.Pz,
+                    Rotation = (float[])transform.R.Clone() };
+            }
+            return result;
+        }
+
         // ---------- hits ----------
 
         /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>

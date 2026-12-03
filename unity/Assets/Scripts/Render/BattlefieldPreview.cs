@@ -34,6 +34,7 @@ namespace Treeline.Render
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EditorBoot()
         {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "VoxelSlice") return;
             if (FindFirstObjectByType<BattlefieldPreview>() == null)
                 new GameObject("Steppe Patch Battlefield Preview").AddComponent<BattlefieldPreview>();
         }
@@ -61,6 +62,8 @@ namespace Treeline.Render
             unitsObject.transform.SetParent(transform, false);
             unitLayer = unitsObject.AddComponent<BattlefieldUnitLayer>();
         }
+
+        public Texture2D FieldTexture => groundTexture;
 
         void Start()
         {
