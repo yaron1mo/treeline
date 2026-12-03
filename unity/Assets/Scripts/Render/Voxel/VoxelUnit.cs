@@ -100,7 +100,7 @@ namespace Treeline.Render.Voxel
                     for (int z = zMin; z <= zMax; z++)
                     {
                         bool front = z == zMax, back = z == zMin;
-                        uint col = front ? c : back ? Shade(c, 0.6f) : Inside(part, c);
+                        uint col = front ? c : back ? Shade(c, 0.6f) : Inside(part, x - cx, ground - y, z, h);
                         var v = new Vox { X = x - cx, Y = ground - y, Z = weaponPx ? z + 3 : z, Color = col, Part = part };
                         (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(v);
                     }
@@ -375,7 +375,33 @@ namespace Treeline.Render.Voxel
             r = Math.Min(255, (int)(r * k)); g = Math.Min(255, (int)(g * k)); b = Math.Min(255, (int)(b * k));
             return 0xFF000000u | (uint)(b << 16) | (uint)(g << 8) | (uint)r;
         }
-        static uint Inside(Part p, uint c) => p == Part.Helmet ? 0xFF2A3330 : p == Part.Weapon ? 0xFF2C2C2C : (p == Part.Head ? 0xFF5E7A6C : Goo);
+        static uint Inside(Part p, float x, float y, float z, float h)
+        {
+            if (p == Part.Helmet) return 0xFF2A3330;
+            if (p == Part.Weapon) return 0xFF2C2C2C;
+            float rel = y / h;
+            bool bone = false;
+            if (p == Part.Head)
+            {
+                float dx = x / (h * 0.10f), dy = (rel - 0.49f) / 0.065f, dz = z / (h * 0.09f);
+                float skull = dx * dx + dy * dy + dz * dz;
+                bone = skull > 0.45f && skull < 1.15f;
+            }
+            else if (p == Part.Body)
+            {
+                bone = Math.Abs(x) < 1.5f && Math.Abs(z) < 1.5f && rel > 0.18f && rel < 0.44f;
+                float rib = (rel - 0.23f) * h;
+                if (rib >= 0 && rib < h * 0.17f && ((int)rib % 4) < 2)
+                {
+                    float ring = Sq(x / (h * 0.13f)) + Sq(z / (h * 0.09f));
+                    bone |= ring > 0.45f && ring < 1.4f;
+                }
+            }
+            else if (p == Part.LegLeft || p == Part.LegRight)
+                bone = Math.Abs(Math.Abs(x) - h * 0.055f) < 1.5f && Math.Abs(z) < 1.5f;
+            if (bone) return 0xFFB7C4C5;
+            return ((int)(x * x + y * 3 + z * z) & 3) == 0 ? 0xFF394E47 : 0xFF455C51;
+        }
 
         static float Height(Piece p) { float m = 0; foreach (var v in p.V) m = Math.Max(m, v.Y); return m; }
 

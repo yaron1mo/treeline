@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
+
 # Change log
 
 - 2026-12-03 — [claude] design — New `docs/design/references.md`: game references (STILL: one low light, long shadows, near-monochrome palette, real everyday objects).
