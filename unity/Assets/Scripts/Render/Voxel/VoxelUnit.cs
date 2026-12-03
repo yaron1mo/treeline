@@ -127,7 +127,9 @@ namespace Treeline.Render.Voxel
             foreach (var shape in shapes) (shape.material == "bone" ? boneShapes : outerShapes).Add(shape);
             var voxels = VoxelRecipe.Rasterize(outerShapes);
             var occupied = new HashSet<long>();
-            foreach (var v in voxels) occupied.Add(Key(v.X, v.Y, v.Z));
+            foreach (var v in voxels)
+                if (RecipePart(v.Part) != Part.Helmet && RecipePart(v.Part) != Part.Weapon)
+                    occupied.Add(Key(v.X, v.Y, v.Z));
             var bones = new HashSet<long>();
             foreach (var v in VoxelRecipe.Rasterize(boneShapes)) bones.Add(Key(v.X, v.Y, v.Z));
             foreach (var v in voxels)

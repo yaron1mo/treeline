@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Exclude helmets and weapons from the body layer check.
+
 2026-12-03 ? [codex] Render ? Add draft turn GIFs and hit comparisons for the first 2 recipes.
 
 2026-12-03 ? [codex] Render ? Draw cube faces with corner shading in the preview and GIF tool.
@@ -301,3 +303,4 @@ Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. D
 - 2026-11-04 — [yaroslav] unity — Created empty Unity project (Universal 2D, Unity 6.3 LTS 6000.3.28f1) in `unity/`.
 - 2026-11-04 — [claude] repo — Added Unity `.gitignore` and `.gitattributes` (text assets as text, Git LFS for binaries).
 - 2026-11-03 — [claude] rules — Three-mode threat-aware pathfinding written into `rules/attackers.json` and the web prototype (fastest, evade, safest-then-shortest).
+2026-12-03 — [codex] Render — Exclude helmets and weapons from the body layer check.
