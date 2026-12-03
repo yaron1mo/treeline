@@ -51,12 +51,40 @@ public class VoxelRecipeTests
         Assert.AreEqual(BodyColor(plain, 4, 0, 0), BodyColor(covered, 4, 0, 0));
     }
 
-    static uint BodyColor(VoxelUnit unit, int x, int y, int z)
+    [Test] public void CavitiesStayInsideAndKeepBone()
+    {
+        string torso = Shape.Replace("cloth", "camo").Replace("[4,4,4]", "[20,20,20]");
+        string bone = Shape.Replace("cloth", "bone").Replace("[4,4,4]", "[2,2,2]");
+        string recipe = "{\"shapes\":[" + torso + "," + bone + "]}";
+        var attacker = new VoxelUnit(recipe);
+        var defender = new VoxelUnit(recipe, defender: true);
+        Assert.Less(BodyVoxels(attacker).Cast<object>().Count(), BodyVoxels(defender).Cast<object>().Count());
+        Assert.AreEqual(0xFFB7C4C5u, BodyColor(attacker, 0, 0, 0));
+        Assert.AreEqual(BodyColor(defender, 9, 0, 0), BodyColor(attacker, 9, 0, 0));
+    }
+
+    [Test] public void HeadHitLeavesPartOfTheSkull()
+    {
+        string head = Shape.Replace("torso", "head").Replace("cloth", "skin")
+            .Replace("[0,0,0]", "[0,30,0]").Replace("[4,4,4]", "[14,14,14]");
+        string skull = Shape.Replace("torso", "head").Replace("cloth", "bone")
+            .Replace("[0,0,0]", "[0,30,0]").Replace("[4,4,4]", "[4,8,4]");
+        var unit = new VoxelUnit("{\"shapes\":[" + head + "," + skull + "]}");
+        unit.Hit(HitKind.SniperHead, 1);
+        Assert.AreEqual(0xFFB7C4C5u, BodyColor(unit, 0, 26, 0));
+        Assert.Throws<Exception>(() => BodyColor(unit, 0, 32, 0));
+    }
+
+    static IEnumerable BodyVoxels(VoxelUnit unit)
     {
         var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         object body = typeof(VoxelUnit).GetField("body", flags).GetValue(unit);
-        var voxels = (IEnumerable)body.GetType().GetField("V", flags).GetValue(body);
-        foreach (object voxel in voxels)
+        return (IEnumerable)body.GetType().GetField("V", flags).GetValue(body);
+    }
+
+    static uint BodyColor(VoxelUnit unit, int x, int y, int z)
+    {
+        foreach (object voxel in BodyVoxels(unit))
         {
             Type type = voxel.GetType();
             if ((float)type.GetField("X").GetValue(voxel) == x &&

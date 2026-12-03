@@ -141,6 +141,11 @@ namespace Treeline.Render.Voxel
                 bool underSurface = !occupied.Contains(Key(v.X+2,v.Y,v.Z)) || !occupied.Contains(Key(v.X-2,v.Y,v.Z)) ||
                     !occupied.Contains(Key(v.X,v.Y+2,v.Z)) || !occupied.Contains(Key(v.X,v.Y-2,v.Z)) ||
                     !occupied.Contains(Key(v.X,v.Y,v.Z+2)) || !occupied.Contains(Key(v.X,v.Y,v.Z-2));
+                bool deep = occupied.Contains(Key(v.X+3,v.Y,v.Z)) && occupied.Contains(Key(v.X-3,v.Y,v.Z)) &&
+                    occupied.Contains(Key(v.X,v.Y+3,v.Z)) && occupied.Contains(Key(v.X,v.Y-3,v.Z)) &&
+                    occupied.Contains(Key(v.X,v.Y,v.Z+3)) && occupied.Contains(Key(v.X,v.Y,v.Z-3));
+                if (!defender && part != Part.Helmet && part != Part.Weapon && !surface && !underSurface && deep &&
+                    !bones.Contains(Key(v.X, v.Y, v.Z)) && IsCavity(v.X, v.Y, v.Z)) continue;
                 uint color = surface || part == Part.Helmet || part == Part.Weapon || defender
                     ? RecipeColor(v.Material, v.X, v.Y, v.Z)
                     : underSurface && v.Material != "skin" ? RecipeColor("skin", v.X, v.Y, v.Z)
@@ -149,6 +154,16 @@ namespace Treeline.Render.Voxel
                 (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(voxel);
             }
             foreach (var piece in pieces) Normals(piece);
+        }
+
+        static bool IsCavity(int x, int y, int z)
+        {
+            unchecked
+            {
+                int hash = (x >> 1) * 73856093 ^ (y >> 1) * 19349663 ^ (z >> 1) * 83492791;
+                hash ^= hash >> 13; hash *= 1274126177;
+                return (hash & 63) == 0;
+            }
         }
 
         static Part RecipePart(string name)
@@ -211,7 +226,7 @@ namespace Treeline.Render.Voxel
             if (Dead || defender) return;
             hitTime = time;
             float s = Math.Sign(dirX == 0 ? 1 : dirX);
-            float chest = Height(body) * 0.45f, head = Height(body) * 0.62f;
+            float chest = Height(body) * 0.45f;
             var weapon = pieces[2]; var helmet = pieces[1];
             switch (kind)
             {
@@ -229,7 +244,12 @@ namespace Treeline.Render.Voxel
                     break;
                 case HitKind.SniperHead:
                     // The head comes apart; the helmet stays whole and flies off spinning.
-                    Burst(body, v => v.Part == Part.Head && !(v.Color == 0xFFB7C4C5 && v.Y < head * 0.78f), s, 80, 0.22f);
+                    float skullMin = float.MaxValue, skullMax = float.MinValue;
+                    foreach (var v in body.V)
+                        if (v.Part == Part.Head && v.Color == 0xFFB7C4C5)
+                        { skullMin = Math.Min(skullMin, v.Y); skullMax = Math.Max(skullMax, v.Y); }
+                    float jawTop = skullMin + (skullMax - skullMin) * 0.35f;
+                    Burst(body, v => v.Part == Part.Head && !(v.Color == 0xFFB7C4C5 && v.Y <= jawTop), s, 80, 0.22f);
                     Release(helmet, 0.0f, s * 70, 150, -20, 12);
                     Fall(body, -s, 0.35f);                          // stands a moment, then drops forward
                     Release(weapon, 0.30f, -s * 20, 20, 30, 5);

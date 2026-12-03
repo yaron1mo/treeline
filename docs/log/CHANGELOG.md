@@ -303,4 +303,8 @@ Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. D
 - 2026-11-04 — [yaroslav] unity — Created empty Unity project (Universal 2D, Unity 6.3 LTS 6000.3.28f1) in `unity/`.
 - 2026-11-04 — [claude] repo — Added Unity `.gitignore` and `.gitattributes` (text assets as text, Git LFS for binaries).
 - 2026-11-03 — [claude] rules — Three-mode threat-aware pathfinding written into `rules/attackers.json` and the web prototype (fastest, evade, safest-then-shortest).
+2026-12-03 — [codex] Render — Keep part of the skull after a sniper head hit.
+
+2026-12-03 — [codex] Render — Add small cavities inside attacker models and keep the bones intact.
+
 2026-12-03 — [codex] Render — Exclude helmets and weapons from the body layer check.
