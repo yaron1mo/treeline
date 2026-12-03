@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Throw a bone in a blast and retain part of the skull.
+
 2026-12-03 ? [codex] Render ? Make blast edges uneven and leave loose voxels.
 
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.

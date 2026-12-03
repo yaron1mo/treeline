@@ -135,7 +135,7 @@ namespace Treeline.Render.Voxel
                     break;
                 case HitKind.SniperHead:
                     // The head comes apart; the helmet stays whole and flies off spinning.
-                    Burst(body, v => v.Part == Part.Head, s, 80, 0.22f);
+                    Burst(body, v => v.Part == Part.Head && !(v.Color == 0xFFB7C4C5 && v.Y < head * 0.78f), s, 80, 0.22f);
                     Release(helmet, 0.0f, s * 70, 150, -20, 12);
                     Fall(body, -s, 0.35f);                          // stands a moment, then drops forward
                     Release(weapon, 0.30f, -s * 20, 20, 30, 5);
@@ -207,6 +207,7 @@ namespace Treeline.Render.Voxel
         void Explode(float s)
         {
             float cut = Height(body) * Rnd(0.28f, 0.42f);
+            ThrowBone(s, cut);
             Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.45f + v.Z * 0.36f) + 2f * (float)Math.Sin(v.X * 1.3f - v.Z * 0.8f) + s * v.X * 0.25f;
             var upper = new Piece(); var upper2 = new Piece();
             bool split = rng.NextDouble() < 0.6;
@@ -234,6 +235,21 @@ namespace Treeline.Render.Voxel
             }
             for (int i = 0; i < 20; i++) Spray(Rnd(-8, 8), cut, Rnd(-6, 6), Rnd(-80, 80), Rnd(60, 170), Rnd(-50, 50), i % 2 == 0 ? Goo : GooDark);
             Normals(body);
+        }
+
+        // A connected part of the spine leaves the body as one rigid piece.
+        void ThrowBone(float s, float y)
+        {
+            var bone = new Piece();
+            bone.V.AddRange(body.V.FindAll(v => v.Color == 0xFFB7C4C5 &&
+                Math.Abs(v.X) < 2 && Math.Abs(v.Z) < 2 && Math.Abs(v.Y - y) < 4));
+            if (bone.V.Count == 0) return;
+            body.V.RemoveAll(v => v.Color == 0xFFB7C4C5 &&
+                Math.Abs(v.X) < 2 && Math.Abs(v.Z) < 2 && Math.Abs(v.Y - y) < 4);
+            Recentre(bone);
+            bone.Vx = s * Rnd(45, 90); bone.Vy = Rnd(120, 180); bone.Vz = Rnd(-30, 30);
+            bone.Spin = Rnd(5, 10); bone.Ax = 0; bone.Ay = 0; bone.Az = 1;
+            bone.ReleaseAt = 0; Normals(bone); pieces.Add(bone);
         }
 
         // ---------- simulation ----------
