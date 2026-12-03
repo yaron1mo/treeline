@@ -19,6 +19,10 @@
 // Model parameters (points per wave, upgrade interval, base units, the wave cap, ...) come from the model rules csv
 // (tools/balance/endless_rules.csv), not from code. Units, obstacles and meta nodes are read from the data
 // (unity/Assets/Data), so new units and nodes join without a code change.
+// Issue #148: strategy "smart" - a bot that uses the units its nodes open (threat-based slot picks and upgrade
+// paths), reads the next wave only when it owns a Radio intercepts node (i1/i2/i3), else reacts to the last wave;
+// every wave's game time (first spawn to the last attacker dead or through) is logged to <out>.wave_times.csv
+// and the run total to runs.csv game_time_s.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -81,6 +85,8 @@ static class EndlessModel
         public int StarsEarned;
         public int Bought, Upgraded, Veterans, Wounded, Fallen;
         public string Upgrades = "";       // "unit@wave|unit@wave"
+        public float GameTimeS;            // issue #148: sum of the wave durations (first spawn to the wave decided)
+        public readonly List<string> WaveTimeRows = new List<string>();   // issue #148: one row per wave fought
         public Dictionary<string, UnitStats> Stats;
     }
 
@@ -149,23 +155,27 @@ static class EndlessModel
             catch (Exception ex) { results[i] = new RunResult { Spec = specs[i], Error = ex.GetType().Name + ": " + ex.Message }; }
         });
 
-        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error,earned,stars_earned,bought,upgraded,veterans,wounded,fallen,upgrades\n");
+        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error,earned,stars_earned,bought,upgraded,veterans,wounded,fallen,upgrades,game_time_s\n");
         var units = new StringBuilder("run_id,unit,spawned,killed,crossed,line_damage,damage_dealt,damage_taken,shots_fired,shots_hit\n");
+        var wtimes = new StringBuilder("run_id,wave,first_spawn_s,end_s,duration_s,spawned,killed,crossed,line_damage\n");
         foreach (var r in results)
         {
             var s = r.Spec;
-            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#},{15},{16},{17},{18},{19},{20},{21},{22}\n",
+            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#},{15},{16},{17},{18},{19},{20},{21},{22},{23:0.##}\n",
                 s.RunId, s.Phase, s.Strategy, s.Seed, string.Join("|", s.Squad), string.Join(">", s.NodeOrder), s.Fort,
                 r.LastWave, r.PointsLeft, r.NodesBought, r.CostSpent, r.LineDamage, r.DefendersLeft, r.HowitzerDamage,
-                r.Error.Replace(',', ';'), r.Earned, r.StarsEarned, r.Bought, r.Upgraded, r.Veterans, r.Wounded, r.Fallen, r.Upgrades.Replace(',', ';')));
+                r.Error.Replace(',', ';'), r.Earned, r.StarsEarned, r.Bought, r.Upgraded, r.Veterans, r.Wounded, r.Fallen, r.Upgrades.Replace(',', ';'),
+                r.GameTimeS));
             if (r.Stats != null)
                 foreach (var kv in r.Stats)
                     units.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5:0.#},{6:0.#},{7:0.#},{8},{9}\n",
                         s.RunId, kv.Key, kv.Value.Spawned, kv.Value.Killed, kv.Value.Crossed, kv.Value.LineDamage,
                         kv.Value.DamageDealt, kv.Value.DamageTaken, kv.Value.ShotsFired, kv.Value.ShotsHit));
+            foreach (var row in r.WaveTimeRows) wtimes.Append(row).Append('\n');
         }
         File.WriteAllText(outPrefix + ".runs.csv", runs.ToString());
         File.WriteAllText(outPrefix + ".units.csv", units.ToString());
+        File.WriteAllText(outPrefix + ".wave_times.csv", wtimes.ToString());
         Console.WriteLine("runs=" + results.Length);
         return 0;
     }
@@ -296,7 +306,7 @@ static class EndlessModel
                 UpgradeFirst = mr.UpgradeFirst,
                 AnyPath = false,   // upgrade only to steps a bought unlock node opened (never bypass the meta tree)
             };
-            SyncShop(shop, spec, meta);
+            SyncShop(shop, spec, meta, owned, 0, units);
             shop.Spend(b);
         }
         else
@@ -325,9 +335,13 @@ static class EndlessModel
             // node i4 bought): call when the cooldown is over, aimed at the attacker closest to the line.
             bool canCall = w >= mr.HowitzerFromWave && supportCallId != null && meta.IsAvailable(supportCallId);
             float t0 = b.RoundTime;
+            // Issue #148: game time of the wave, from the first attacker spawned to the wave decided.
+            Totals(b, out int s0, out int k0, out int c0);
+            float ld0 = b.LineDamage, firstSpawn = -1f;
             while (b.Outcome == BattleOutcome.Ongoing && b.RoundTime - t0 < mr.WaveTimeCapS)
             {
                 b.Step(Dt);
+                if (firstSpawn < 0f && b.Attackers.Count > 0) firstSpawn = b.RoundTime;
                 if (canCall && b.SupportCooldownLeft(supportCallId) <= 0f)
                 {
                     Attacker closest = null;
@@ -335,6 +349,12 @@ static class EndlessModel
                     if (closest != null) b.TryCallSupport(supportCallId, closest.X, closest.Y, out _);
                 }
             }
+            float endT = b.RoundTime;
+            Totals(b, out int s1, out int k1, out int c1);
+            float waveDur = endT - (firstSpawn >= 0f ? firstSpawn : t0);
+            res.GameTimeS += waveDur;
+            res.WaveTimeRows.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:0.##},{3:0.##},{4:0.##},{5},{6},{7},{8:0.#}",
+                spec.RunId, w, firstSpawn >= 0f ? firstSpawn - t0 : -1f, endT - t0, waveDur, s1 - s0, k1 - k0, c1 - c0, b.LineDamage - ld0));
             if (b.Outcome != BattleOutcome.Won) break;   // lost, or the cap cut the wave with attackers left
             lastWave = w;
             if (mr.Economy) res.Earned += b.PayWave();   // #88: kill rewards + wave income, XP for the field
@@ -366,13 +386,14 @@ static class EndlessModel
                 SyncStats(units, meta.Units);
                 slots = mr.BaseSlots + meta.Slots("squad");
                 reconSlots = mr.BaseReconSlots + meta.Slots("recon");
-                if (shop != null) SyncShop(shop, spec, meta);
+                if (shop != null) SyncShop(shop, spec, meta, owned, w, units);
             }
             if (!b.BackToPreparation()) break;
             if (shop != null)
             {
                 shop.Slots = slots;
                 shop.ReconSlots = reconSlots;
+                SyncShop(shop, spec, meta, owned, w, units);   // issue #148: the smart bot re-reads the threat every wave
                 // remember which type each defender was, to log the wave of every upgrade
                 var before = new Dictionary<int, string>();
                 foreach (var d in b.Defenders) before[d.Id] = d.Def.Id;
@@ -406,14 +427,103 @@ static class EndlessModel
 
     // The shop's buying order: the run's squad filtered to what may be placed now (base units first in the squad,
     // so the early slots are base units), and its upgrade preferences filtered to the opened steps.
-    static void SyncShop(WaveShop shop, RunSpec spec, MetaResult meta)
+    // Issue #148 strategy "smart": the squad and the upgrade paths are picked from the threat of the next wave when
+    // the bot owns a Radio intercepts node (i1/i2/i3), otherwise from the last wave, so every opened unit is used.
+    static void SyncShop(WaveShop shop, RunSpec spec, MetaResult meta, List<string> owned, int curWave, UnitTable units)
     {
+        if (spec.Strategy == "smart") { SyncShopSmart(shop, meta, owned, curWave, units); return; }
         shop.Squad.Clear();
         foreach (var id in spec.Squad)
             if (Placeable(id, meta)) shop.Squad.Add(id);
         shop.Paths.Clear();
         foreach (var p in mr.Paths.Split('|'))
             if (p.Trim().Length > 0 && Placeable(p.Trim(), meta)) shop.Paths.Add(p.Trim());
+    }
+
+    // ---- issue #148: the smart bot -------------------------------------------------
+
+    sealed class ThreatProfile
+    {
+        public int Infantry, Special, Vehicle, Armoured, Air, EnemyDrones, Heli;
+        public int Total => Infantry + Vehicle + Air;
+    }
+
+    // Composition of one wave of the plan, classified. wave <= 0 or past the plan = an empty wave.
+    static ThreatProfile ProfileOf(int wave, UnitTable units)
+    {
+        var p = new ThreatProfile();
+        if (wave < 1 || wave > plan.WaveCount) return p;
+        foreach (var g in plan.WaveGroups(wave))
+        {
+            if (!units.TryGet(g.UnitId, out var u)) continue;
+            if (u.Type == "aviation")
+            {
+                p.Air += g.Count;
+                if (u.Subtype == "drone") p.EnemyDrones += g.Count; else p.Heli += g.Count;
+            }
+            else if (u.Type == "vehicle")
+            {
+                p.Vehicle += g.Count;
+                if (u.Armour == "medium" || u.Armour == "high" || u.Subtype == "armoured") p.Armoured += g.Count;
+            }
+            else
+            {
+                p.Infantry += g.Count;
+                if (u.Id == "special_forces" || u.Id == "commander" || u.Id == "armoured_recruit") p.Special += g.Count;
+            }
+        }
+        return p;
+    }
+
+    static bool Owns(List<string> owned, string id) => owned.Exists(x => x.Equals(id, StringComparison.OrdinalIgnoreCase));
+
+    // The smart bot's slot types and upgrade paths for the current wave. Base units first (the 4 start slots);
+    // then role units by the threat, only those whose unlock node is bought (Placeable): Stugna against armour,
+    // Igla when aircraft come, sniper against special forces and commanders, machine gunner on wide infantry
+    // waves, then the drone branch and the UGVs. The upgrade paths follow the same threat so a marksman becomes a
+    // machine gunner or a sniper and a grenadier an Igla or a Stugna as the waves demand.
+    static void SyncShopSmart(WaveShop shop, MetaResult meta, List<string> owned, int curWave, UnitTable units)
+    {
+        // Radio intercepts (i1/i2/i3) show the next wave; without the node the bot reacts to the last wave.
+        bool radio = Owns(owned, "i1") || Owns(owned, "i2") || Owns(owned, "i3");
+        int threatWave = radio && curWave + 1 <= plan.WaveCount ? curWave + 1 : Math.Max(1, curWave);
+        var p = ProfileOf(threatWave, units);
+
+        shop.Squad.Clear();
+        foreach (var id in new[] { "rifle_squad", "grenadier", "mortar", "recon_drone" })
+            if (Placeable(id, meta)) shop.Squad.Add(id);
+        var picks = new List<string>();
+        if (p.Armoured > 0) picks.Add("stugna");
+        if (p.Air > 0) picks.Add("igla");
+        if (p.Special > 0) picks.Add("sniper");
+        if (p.Infantry >= 8 || (p.Total > 0 && p.Infantry * 2 >= p.Total)) picks.Add("machine_gun");
+        if (Owns(owned, "d1")) picks.Add("bomber_operator");
+        if (Owns(owned, "d2")) picks.Add("fpv_operator");
+        if (Owns(owned, "d5")) picks.Add("fpv_fibre_operator");
+        if (Owns(owned, "d3") && p.EnemyDrones > 0) picks.Add("ew_station");
+        if (Owns(owned, "a6")) { picks.Add("ugv_mg"); picks.Add("ugv_grenade"); }
+        foreach (var id in picks)
+            if (Placeable(id, meta) && !shop.Squad.Exists(x => x.Equals(id, StringComparison.OrdinalIgnoreCase)))
+                shop.Squad.Add(id);
+
+        shop.Paths.Clear();
+        var paths = new List<string>();
+        if (p.Air > 0) paths.Add("igla");
+        if (p.Armoured > 0) paths.Add("stugna");
+        if (p.Special > 0) paths.Add("sniper");
+        if (p.Infantry >= 8 || (p.Total > 0 && p.Infantry * 2 >= p.Total)) paths.Add("machine_gun");
+        foreach (var q in mr.Paths.Split('|'))
+            if (q.Trim().Length > 0 && !paths.Exists(x => x.Equals(q.Trim(), StringComparison.OrdinalIgnoreCase)))
+                paths.Add(q.Trim());
+        foreach (var q in paths)
+            if (Placeable(q, meta)) shop.Paths.Add(q);
+    }
+
+    // Cumulative attacker totals of the battle (per-wave rows in wave_times.csv are deltas of these).
+    static void Totals(Battle b, out int spawned, out int killed, out int crossed)
+    {
+        spawned = killed = crossed = 0;
+        foreach (var kv in b.Stats) { spawned += kv.Value.Spawned; killed += kv.Value.Killed; crossed += kv.Value.Crossed; }
     }
 
     // Build engineering structures beside the lanes until the run's fort count is reached (paid from Budget);
