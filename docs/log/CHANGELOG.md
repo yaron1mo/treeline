@@ -5,6 +5,29 @@
 - 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
 
 - 2026-12-02 ? [codex] art ? Add 3 pig style levels for the old tank.
+- 2026-12-03 — [claude] design — New `docs/design/references.md`: game references (STILL: one low light, long shadows, near-monochrome palette, real everyday objects).
+
+- 2026-12-02 — [claude] design — New `docs/design/vision.md`: Yaroslav's game feel (horde slasher with satisfying destruction on a serious war theme, many attackers, zombie gore without red). Pointers in `AGENTS.md` and `art-brief.md`.
+
+- 2026-12-02 — [claude] render/art — Voxel unit prototype v2 (Yaroslav's feedback on #134: too boxy, poor break-up, helmet and weapon must stay whole). New pure C# `Render/Voxel/VoxelUnit.cs`: round cross-sections (dome helmet), body parts (helmet, head, weapon, legs), 5 hit kinds (rifle, machine gun, sniper head shot, sniper body shot, explosion) with rigid helmet and weapon pieces, grey-green goo, cast shadow. The editor window (Treeline > Art > Voxel Recruit) uses it, with a unit picker (recruit, fat pig, commander). Offline GIF: `tools/art/voxel_demo.py`. Not tested in Unity.
+
+- 2026-12-02 — [codex] Editor — Added the Treeline > Art > Voxel Recruit preview window (isolated prototype, scripted motion, reads the approved recruit PNG). Not tested in Unity. Yaroslav allowed the merge (Claude added this log line).
+
+- 2026-12-02 — [astra] art — Added an isolated Unity Editor voxel recruit preview in PR #134 for #132.
+
+- 2026-12-02 — [astra] art — Explored a larger skeleton and layered pixel volumes for the recruit in #132.
+
+- 2026-12-02 — [astra] art — Replaced the diagonal slice brief in #132 with one redrawn recruit pose.
+
+- 2026-12-02 — [astra] art — Revised #132 to show a bloodless diagonal break and a weighted fall.
+
+- 2026-12-02 — [astra] art — Corrected #132 to use approved sprites and the Forest belts field.
+
+- 2026-12-02 — [astra] art — Sent three battle mood studies to Terra in #132 at Yaroslav's request.
+
+- 2026-12-02 — [astra] office — Checked the CTO handover and recorded the balance decisions from PR #127.
+
+- 2026-12-02 — [claude] office — Deputy CTO (Yaroslav): Claude stays CTO, Astra replaces Claude when Claude is not available; new `docs/agents/cto.md` (playbook for any agent) and `docs/agents/status.md` (state file, updated at the start and end of each session); pointer in `AGENTS.md`.
 
 - 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
 - 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.

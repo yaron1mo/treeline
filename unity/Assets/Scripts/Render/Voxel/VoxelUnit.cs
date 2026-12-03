@@ -1,0 +1,445 @@
+using System;
+using System.Collections.Generic;
+
+namespace Treeline.Render.Voxel
+{
+    /// <summary>How a unit was hit. Each kind breaks the voxel body in its own way.</summary>
+    public enum HitKind { Rifle, MachineGun, SniperHead, SniperBody, Explosion }
+
+    /// <summary>Body parts. A hit on one part does not destroy the others (the helmet and the weapon stay whole).</summary>
+    public enum Part : byte { Body, Head, Helmet, Weapon, LegLeft, LegRight }
+
+    /// <summary>
+    /// A destructible voxel unit built from one approved sprite (prototype, Yaroslav 2026-12-02).
+    /// Pure C# (no UnityEngine): the Unity editor preview and the offline GIF tool use the same code.
+    /// Units: 1 voxel = 1 sprite pixel; y is up, z points to the viewer, the feet are at y = 0.
+    /// </summary>
+    public sealed class VoxelUnit
+    {
+        public const float Gravity = 294f;            // 9.8 m/s² at 30 voxels per metre (body 54 voxels ≈ 1.8 m)
+        const uint Goo = 0xFF608C76, GooDark = 0xFF4A6A5A;   // grey-green zombie goo (ABGR), no red blood
+
+        struct Vox { public float X, Y, Z; public uint Color; public Part Part; public float Nx, Ny, Nz; }
+
+        sealed class Piece
+        {
+            public readonly List<Vox> V = new List<Vox>();
+            public float Px, Py, Pz, Vx, Vy, Vz;          // position of the local origin, velocity
+            public float[] R = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+            public float Ax, Ay, Az, Spin;                // spin axis (unit) and rate (rad/s)
+            public bool Hinge, Settled, Walks;           // Hinge: falls around its own origin on the ground
+            public float HingeAngle, HingeRate, HingeAx = 1, HingeAz;
+            public Piece AttachedTo;                       // moves with the parent until it is released
+            public float ReleaseAt = -1;
+        }
+
+        struct Particle { public float X, Y, Z, Vx, Vy, Vz; public uint Color; public bool Down; }
+
+        readonly List<Piece> pieces = new List<Piece>();
+        readonly List<Particle> particles = new List<Particle>();
+        readonly Random rng;
+        Piece body;
+        float time, hitTime = -1;
+        public bool Dead => hitTime >= 0;
+
+        /// <param name="rgba">Sprite pixels, row 0 at the top, 0xAABBGGRR per pixel.</param>
+        public VoxelUnit(uint[] rgba, int width, int height, int seed = 1)
+        {
+            rng = new Random(seed);
+            body = new Piece { Walks = true };
+            var helmet = new Piece { AttachedTo = body };
+            var weapon = new Piece { AttachedTo = body };
+            pieces.Add(body); pieces.Add(helmet); pieces.Add(weapon);
+
+            int ground = -1, top = height, cx = width / 2;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                    if (A(rgba[y * width + x]) > 127) { ground = Math.Max(ground, y); top = Math.Min(top, y); }
+            float h = ground - top + 1;
+
+            // Weapon: grey metal pixels in the hands area and the dark outline pixels touching them.
+            var isWeapon = new bool[width * height];
+            for (int y = top; y <= ground; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    float rel = (ground - y) / h;
+                    if (rel < 0.18f || rel > 0.55f) continue;
+                    if (IsMetal(rgba[y * width + x])) isWeapon[y * width + x] = true;
+                }
+            var grown = (bool[])isWeapon.Clone();
+            for (int y = 1; y < height - 1; y++)
+                for (int x = 1; x < width - 1; x++)
+                    if (!isWeapon[y * width + x] && IsDark(rgba[y * width + x]))
+                        for (int d = 0; d < 4 && !grown[y * width + x]; d++)
+                            if (isWeapon[(y + (d == 0 ? 1 : d == 1 ? -1 : 0)) * width + x + (d == 2 ? 1 : d == 3 ? -1 : 0)]) grown[y * width + x] = true;
+
+            for (int y = top; y <= ground; y++)
+            {
+                int left = -1, right = -1;
+                for (int x = 0; x < width; x++) if (A(rgba[y * width + x]) > 127) { if (left < 0) left = x; right = x; }
+                if (left < 0) continue;
+                float rel = (ground - y) / h;                    // 0 = feet, 1 = top of the helmet
+                bool helmetRow = rel > 0.55f, headRow = rel > 0.42f && rel <= 0.55f, legRow = rel < 0.17f;
+                float mid = (left + right) * 0.5f, half = (right - left) * 0.5f + 0.5f;
+                // Round cross-section: a dome for the helmet, a fat ellipse for the body.
+                float depthK = helmetRow ? 0.95f : headRow ? 0.7f : legRow ? 0.55f : 0.75f;
+                if (helmetRow) depthK *= (float)Math.Sqrt(Math.Max(0.15, 1 - Math.Pow((rel - 0.55f) / 0.45f, 2) * 0.55));
+                for (int x = left; x <= right; x++)
+                {
+                    uint c = rgba[y * width + x];
+                    if (A(c) < 128) continue;
+                    float t = (x - mid) / half;
+                    int zHalf = Math.Max(1, (int)Math.Round(Math.Sqrt(Math.Max(0, 1 - t * t)) * half * depthK));
+                    bool weaponPx = grown[y * width + x];
+                    Part part = weaponPx ? Part.Weapon
+                        : helmetRow && !IsPink(c) ? Part.Helmet
+                        : helmetRow || headRow ? Part.Head
+                        : legRow ? (x < cx ? Part.LegLeft : Part.LegRight)
+                        : Part.Body;
+                    int zMin = weaponPx ? zHalf - 2 : -zHalf, zMax = zHalf;
+                    for (int z = zMin; z <= zMax; z++)
+                    {
+                        bool front = z == zMax, back = z == zMin;
+                        uint col = front ? c : back ? Shade(c, 0.6f) : Inside(part, c);
+                        var v = new Vox { X = x - cx, Y = ground - y, Z = weaponPx ? z + 3 : z, Color = col, Part = part };
+                        (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(v);
+                    }
+                }
+            }
+            foreach (var p in pieces) Normals(p);
+        }
+
+        // ---------- hits ----------
+
+        /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>
+        public void Hit(HitKind kind, float dirX)
+        {
+            if (Dead) return;
+            hitTime = time;
+            float s = Math.Sign(dirX == 0 ? 1 : dirX);
+            float chest = Height(body) * 0.45f, head = Height(body) * 0.62f;
+            var weapon = pieces[2]; var helmet = pieces[1];
+            switch (kind)
+            {
+                case HitKind.Rifle:
+                    Hole(body, -s * 4, chest, 6, 2.0f, 6, s);
+                    Fall(body, s, 0.10f);
+                    Release(weapon, 0.12f, s * 25, 30, 10, 6);
+                    Release(helmet, 0.55f, s * 30, 40, -20, 5);     // slips off when the body hits the ground
+                    break;
+                case HitKind.MachineGun:
+                    for (int i = 0; i < 4; i++) Hole(body, -s * 6 + i * 3 * s, chest - 6 + i * 4, 6, 1.8f, 5, s);
+                    Fall(body, s, 0.18f);
+                    Release(weapon, 0.10f, s * 40, 50, 20, 9);
+                    Release(helmet, 0.45f, s * 40, 60, -30, 7);
+                    break;
+                case HitKind.SniperHead:
+                    // The head comes apart; the helmet stays whole and flies off spinning.
+                    Burst(body, v => v.Part == Part.Head, s, 80, 0.22f);
+                    Release(helmet, 0.0f, s * 70, 150, -20, 12);
+                    Fall(body, -s, 0.35f);                          // stands a moment, then drops forward
+                    Release(weapon, 0.30f, -s * 20, 20, 30, 5);
+                    break;
+                case HitKind.SniperBody:
+                    Tunnel(body, chest + 2, 6.5f, s);
+                    Fall(body, s, 0.05f);
+                    Release(weapon, 0.06f, s * 60, 60, 10, 10);
+                    Release(helmet, 0.35f, s * 50, 70, -20, 8);
+                    break;
+                case HitKind.Explosion:
+                    Explode(s);
+                    Release(helmet, 0.0f, s * 60 + Rnd(-20, 20), 220, Rnd(-20, 20), 14);
+                    Release(weapon, 0.0f, -s * 40 + Rnd(-20, 20), 160, Rnd(-20, 20), 11);
+                    break;
+            }
+        }
+
+        void Fall(Piece p, float side, float delay)
+        {
+            p.Walks = false; p.Hinge = true; p.HingeAx = 0; p.HingeAz = 1; p.HingeRate = 0;
+            p.HingeAngle = 0; p.ReleaseAt = time + delay; p.Ax = -side;  // Ax keeps the fall side
+        }
+
+        void Release(Piece p, float delay, float vx, float vy, float vz, float spin)
+        {
+            p.ReleaseAt = time + delay; p.Vx = vx; p.Vy = vy; p.Vz = vz;
+            p.Spin = spin; p.Ax = Rnd(-1, 1); p.Ay = Rnd(-0.3f, 0.3f); p.Az = 1; Norm(ref p.Ax, ref p.Ay, ref p.Az);
+        }
+
+        /// <summary>A bullet hole: removes a small ball of voxels, sprays goo out of the exit side.</summary>
+        void Hole(Piece p, float x, float y, float z, float r, int goo, float s)
+        {
+            int removed = p.V.RemoveAll(v => Sq(v.X - x) + Sq(v.Y - y) + Sq((v.Z - z) * 0.35f) <= r * r && v.Part != Part.Weapon);
+            for (int i = 0; i < goo + removed / 6; i++)
+                Spray(x + s * 3, y, Rnd(-3, 3), s * Rnd(30, 70), Rnd(10, 50), Rnd(-15, 15), i % 3 == 0 ? GooDark : Goo);
+            Normals(p);
+        }
+
+        /// <summary>A sniper round through the body: a wide tunnel along the shot.</summary>
+        void Tunnel(Piece p, float y, float r, float s)
+        {
+            var gone = p.V.FindAll(v => Sq(v.Y - y) + Sq(v.Z * 0.6f) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
+            p.V.RemoveAll(v => Sq(v.Y - y) + Sq(v.Z * 0.6f) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
+            for (int i = 0; i < gone.Count; i += 6)
+            {
+                var v = gone[i];
+                Spray(v.X, v.Y, v.Z, s * Rnd(50, 120), Rnd(0, 70), Rnd(-25, 25), i % 2 == 0 ? Goo : v.Color);
+            }
+            Normals(p);
+        }
+
+        /// <summary>Remove the matching voxels and throw them as small chunks.</summary>
+        void Burst(Piece p, Predicate<Vox> match, float s, float speed, float keep)
+        {
+            var gone = p.V.FindAll(match);
+            p.V.RemoveAll(match);
+            for (int i = 0; i < gone.Count; i++)
+            {
+                if (rng.NextDouble() > keep) continue;
+                var v = gone[i];
+                Spray(v.X, v.Y, v.Z, s * Rnd(speed * 0.3f, speed) + v.X * 4, Rnd(30, speed), Rnd(-60, 60) + v.Z * 4,
+                    rng.NextDouble() < 0.35 ? Goo : v.Color);
+            }
+            Normals(p);
+        }
+
+        /// <summary>A blast cuts the body along a jagged line: the legs stay, the upper body flies as 1-2 chunks.</summary>
+        void Explode(float s)
+        {
+            float cut = Height(body) * Rnd(0.28f, 0.42f);
+            Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.7f + v.Z * 0.5f) + s * v.X * 0.25f;
+            var upper = new Piece(); var upper2 = new Piece();
+            bool split = rng.NextDouble() < 0.6;
+            var keep = new List<Vox>();
+            foreach (var v in body.V)
+            {
+                float e = edge(v);
+                if (Math.Abs(v.Y - e) < 1.6f) { if (rng.NextDouble() < 0.25) Spray(v.X, v.Y, v.Z, Rnd(-70, 70), Rnd(40, 150), Rnd(-50, 50), rng.NextDouble() < 0.5 ? Goo : v.Color); continue; }
+                if (v.Y < e) { keep.Add(v); continue; }
+                (split && v.X * s > 2 ? upper2 : upper).V.Add(v);
+            }
+            body.V.Clear(); body.V.AddRange(keep);
+            Fall(body, s, 0.25f);
+            foreach (var u in new[] { upper, upper2 })
+            {
+                if (u.V.Count == 0) continue;
+                Recentre(u);
+                u.Vx = s * Rnd(50, 100) + Rnd(-20, 20); u.Vy = Rnd(130, 200); u.Vz = Rnd(-25, 25);
+                u.Spin = Rnd(6, 12); u.Ax = Rnd(-1, 1); u.Ay = Rnd(-1, 1); u.Az = 1; Norm(ref u.Ax, ref u.Ay, ref u.Az);
+                u.ReleaseAt = 0; Normals(u); pieces.Add(u);
+            }
+            for (int i = 0; i < 20; i++) Spray(Rnd(-8, 8), cut, Rnd(-6, 6), Rnd(-80, 80), Rnd(60, 170), Rnd(-50, 50), i % 2 == 0 ? Goo : GooDark);
+            Normals(body);
+        }
+
+        // ---------- simulation ----------
+
+        public void Step(float dt)
+        {
+            time += dt;
+            foreach (var p in pieces)
+            {
+                if (p.Settled) continue;
+                if (p.AttachedTo != null)
+                {
+                    if (p.ReleaseAt >= 0 && time >= p.ReleaseAt)
+                    {
+                        // Take over the parent's transform, keep the throw velocity set by Release.
+                        var par = p.AttachedTo;
+                        p.R = (float[])par.R.Clone(); p.Px = par.Px; p.Py = par.Py; p.Pz = par.Pz;
+                        Recentre(p); p.AttachedTo = null;
+                    }
+                    continue;
+                }
+                if (p.Hinge)
+                {
+                    if (time < p.ReleaseAt) continue;
+                    // Topple around the feet like a falling plank; a small bounce at the end.
+                    p.HingeRate += (9f * (float)Math.Sin(p.HingeAngle + 0.15f)) * dt;
+                    p.HingeAngle += p.HingeRate * dt;
+                    if (p.HingeAngle >= 1.52f) { p.HingeAngle = 1.52f; p.HingeRate *= -0.18f; if (Math.Abs(p.HingeRate) < 0.3f) p.Settled = true; }
+                    p.R = Rot(0, 0, 1, p.Ax * p.HingeAngle);
+                    continue;
+                }
+                if (p.ReleaseAt < 0 || time < p.ReleaseAt) continue;
+                p.Vy -= Gravity * dt;
+                p.Px += p.Vx * dt; p.Py += p.Vy * dt; p.Pz += p.Vz * dt;
+                p.R = Mul(Rot(p.Ax, p.Ay, p.Az, p.Spin * dt), p.R);
+                float low = LowestY(p);
+                if (low < 0)
+                {
+                    p.Py -= low;
+                    if (p.Vy < 0) p.Vy = -p.Vy * 0.28f;
+                    p.Vx *= 0.55f; p.Vz *= 0.55f; p.Spin *= 0.45f;
+                    if (Math.Abs(p.Vy) < 18 && Math.Abs(p.Vx) + Math.Abs(p.Vz) < 20) p.Settled = true;
+                }
+            }
+            for (int i = 0; i < particles.Count; i++)
+            {
+                var q = particles[i];
+                if (q.Down) continue;
+                q.Vy -= Gravity * dt; q.X += q.Vx * dt; q.Y += q.Vy * dt; q.Z += q.Vz * dt;
+                if (q.Y <= 0) { q.Y = 0; q.Down = true; }     // goo stays on the ground
+                particles[i] = q;
+            }
+        }
+
+        // ---------- drawing ----------
+
+        /// <summary>
+        /// Draw into an RGBA buffer (row 0 at the top). yaw in degrees turns the unit; pitch is the game camera
+        /// (about 45° from above). scale = screen pixels per voxel. Light from the top-left; a cast shadow on the ground.
+        /// </summary>
+        public void Draw(uint[] dst, float[] depth, int w, int h, float yawDeg, float pitchDeg = 12, int scale = 2, float walkPhase = 0)
+        {
+            float a = yawDeg * (float)Math.PI / 180, p = pitchDeg * (float)Math.PI / 180;
+            float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), cp = (float)Math.Cos(p), sp = (float)Math.Sin(p);
+            float ox = w * 0.5f, oy = h * 0.78f;
+            float lx = -0.55f, ly = 0.75f, lz = 0.35f;   // light direction (to the light)
+            float swing = Dead ? 0 : (float)Math.Sin(walkPhase) * 3f;
+
+            cam = new Cam { Ca = ca, Sa = sa, Cp = cp, Sp = sp, Ox = ox, Oy = oy, Scale = scale, W = w, H = h, Dst = dst, Depth = depth };
+
+            // Shadow pass first (ground only), then the voxels.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool shadow = pass == 0;
+                foreach (var pc in pieces)
+                {
+                    var R = pc.AttachedTo != null ? pc.AttachedTo.R : pc.R;
+                    var src = pc.AttachedTo ?? pc;
+                    foreach (var v in pc.V)
+                    {
+                        float vx = v.X, vy = v.Y, vz = v.Z;
+                        if (pc == body && body.Walks && (v.Part == Part.LegLeft || v.Part == Part.LegRight))
+                            vz += (v.Part == Part.LegLeft ? swing : -swing) * (1 - vy / 10f);
+                        float wx = src.Px + R[0] * vx + R[1] * vy + R[2] * vz;
+                        float wy = src.Py + R[3] * vx + R[4] * vy + R[5] * vz;
+                        float wz = src.Pz + R[6] * vx + R[7] * vy + R[8] * vz;
+                        if (shadow) { Plot(cam, wx + wy * 0.75f, 0, wz - wy * 0.35f, 0, true); continue; }
+                        float nx = R[0] * v.Nx + R[1] * v.Ny + R[2] * v.Nz;
+                        float ny = R[3] * v.Nx + R[4] * v.Ny + R[5] * v.Nz;
+                        float nz = R[6] * v.Nx + R[7] * v.Ny + R[8] * v.Nz;
+                        float lit = 0.62f + 0.48f * Math.Max(0, nx * lx + ny * ly + nz * lz);
+                        Plot(cam, wx, wy, wz, Shade(v.Color, lit), false);
+                    }
+                }
+                foreach (var q in particles)
+                    if (shadow) { if (q.Y > 0.5f) Plot(cam, q.X + q.Y * 0.75f, 0, q.Z - q.Y * 0.35f, 0, true); }
+                    else Plot(cam, q.X, q.Y, q.Z, q.Down ? Shade(q.Color, 0.8f) : q.Color, false);
+            }
+        }
+
+
+        sealed class Cam { public float Ca, Sa, Cp, Sp, Ox, Oy; public int Scale, W, H; public uint[] Dst; public float[] Depth; }
+        Cam cam;
+
+        static void Plot(Cam c, float x, float y, float z, uint col, bool shadow)
+        {
+            float rx = x * c.Ca + z * c.Sa, rz = z * c.Ca - x * c.Sa;
+            float sx = c.Ox + rx * c.Scale, sy = c.Oy + (-y * c.Cp + rz * c.Sp) * c.Scale;
+            float d = rz * c.Cp + y * c.Sp;
+            int ix = (int)sx, iy = (int)sy;
+            for (int j = 0; j < c.Scale; j++)
+                for (int k = 0; k < c.Scale; k++)
+                {
+                    int xx = ix + k, yy = iy + j;
+                    if (xx < 0 || yy < 0 || xx >= c.W || yy >= c.H) continue;
+                    int idx = yy * c.W + xx;
+                    if (shadow) { if (c.Depth[idx] == float.NegativeInfinity) { c.Dst[idx] = Shade(c.Dst[idx], 0.62f); c.Depth[idx] = -1e9f; } continue; }
+                    if (d <= c.Depth[idx]) continue;
+                    c.Depth[idx] = d; c.Dst[idx] = col;
+                }
+        }
+
+        // ---------- helpers ----------
+
+        void Spray(float x, float y, float z, float vx, float vy, float vz, uint c) =>
+            particles.Add(new Particle { X = x, Y = y, Z = z, Vx = vx, Vy = vy, Vz = vz, Color = c });
+
+        float Rnd(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+        static float Sq(float v) => v * v;
+        static int A(uint c) => (int)(c >> 24);
+        static void Rgb(uint c, out int r, out int g, out int b) { r = (int)(c & 255); g = (int)((c >> 8) & 255); b = (int)((c >> 16) & 255); }
+        static bool IsDark(uint c) { Rgb(c, out int r, out int g, out int b); return Math.Max(r, Math.Max(g, b)) < 45; }
+        static bool IsMetal(uint c)
+        {
+            Rgb(c, out int r, out int g, out int b);
+            int mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b));
+            return mx >= 45 && mx - mn < 0.18f * mx;
+        }
+        static bool IsPink(uint c) { Rgb(c, out int r, out int g, out int b); return r > g + 35 && r > b + 25; }
+        static uint Shade(uint c, float k)
+        {
+            Rgb(c, out int r, out int g, out int b);
+            r = Math.Min(255, (int)(r * k)); g = Math.Min(255, (int)(g * k)); b = Math.Min(255, (int)(b * k));
+            return 0xFF000000u | (uint)(b << 16) | (uint)(g << 8) | (uint)r;
+        }
+        static uint Inside(Part p, uint c) => p == Part.Helmet ? 0xFF2A3330 : p == Part.Weapon ? 0xFF2C2C2C : (p == Part.Head ? 0xFF5E7A6C : Goo);
+
+        static float Height(Piece p) { float m = 0; foreach (var v in p.V) m = Math.Max(m, v.Y); return m; }
+
+        float LowestY(Piece p)
+        {
+            float low = float.MaxValue;
+            foreach (var v in p.V) low = Math.Min(low, p.Py + p.R[3] * v.X + p.R[4] * v.Y + p.R[5] * v.Z);
+            return low == float.MaxValue ? 0 : low;
+        }
+
+        /// <summary>Move the local origin to the centre of the voxels (keeps the world position).</summary>
+        static void Recentre(Piece p)
+        {
+            if (p.V.Count == 0) return;
+            float cx = 0, cy = 0, cz = 0;
+            foreach (var v in p.V) { cx += v.X; cy += v.Y; cz += v.Z; }
+            cx /= p.V.Count; cy /= p.V.Count; cz /= p.V.Count;
+            var R = p.R;
+            p.Px += R[0] * cx + R[1] * cy + R[2] * cz; p.Py += R[3] * cx + R[4] * cy + R[5] * cz; p.Pz += R[6] * cx + R[7] * cy + R[8] * cz;
+            for (int i = 0; i < p.V.Count; i++) { var v = p.V[i]; v.X -= cx; v.Y -= cy; v.Z -= cz; p.V[i] = v; }
+        }
+
+        /// <summary>Surface normals from the empty neighbours (smooth light on the round body).</summary>
+        static void Normals(Piece p)
+        {
+            var set = new HashSet<long>();
+            foreach (var v in p.V) set.Add(Key(v.X, v.Y, v.Z));
+            for (int i = 0; i < p.V.Count; i++)
+            {
+                var v = p.V[i]; float nx = 0, ny = 0, nz = 0;
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dz = -1; dz <= 1; dz++)
+                            if ((dx | dy | dz) != 0 && !set.Contains(Key(v.X + dx, v.Y + dy, v.Z + dz))) { nx += dx; ny += dy; nz += dz; }
+                float l = (float)Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                if (l > 0) { v.Nx = nx / l; v.Ny = ny / l; v.Nz = nz / l; } else { v.Nx = 0; v.Ny = 0; v.Nz = 0; }
+                p.V[i] = v;
+            }
+        }
+
+        static long Key(float x, float y, float z) =>
+            ((long)(Math.Round(x) + 512) << 40) | ((long)(Math.Round(y) + 512) << 20) | (long)(Math.Round(z) + 512);
+
+        static void Norm(ref float x, ref float y, ref float z)
+        {
+            float l = (float)Math.Sqrt(x * x + y * y + z * z); if (l < 1e-5f) { x = 0; y = 0; z = 1; return; }
+            x /= l; y /= l; z /= l;
+        }
+
+        static float[] Rot(float x, float y, float z, float ang)
+        {
+            float c = (float)Math.Cos(ang), s = (float)Math.Sin(ang), t = 1 - c;
+            return new[] {
+                t*x*x + c,   t*x*y - s*z, t*x*z + s*y,
+                t*x*y + s*z, t*y*y + c,   t*y*z - s*x,
+                t*x*z - s*y, t*y*z + s*x, t*z*z + c };
+        }
+
+        static float[] Mul(float[] a, float[] b)
+        {
+            var r = new float[9];
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+            return r;
+        }
+    }
+}

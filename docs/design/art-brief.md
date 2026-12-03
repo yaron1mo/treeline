@@ -1,3 +1,5 @@
+> **Current vision (2026-12-02): `docs/design/vision.md`** — horde slasher feel, serious war theme, destructible voxel units, grey-green goo. It replaces older look notes in this file where they differ.
+
 # Art brief
 
 Written by Claude (CTO) from Yaroslav's decisions, 2026-11-27. Every visual task (Codex) starts from this file. Do not propose a style that breaks section 1.

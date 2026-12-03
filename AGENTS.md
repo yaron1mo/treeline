@@ -6,6 +6,8 @@ Read this file first. It applies to Claude, Codex, Mistral and any other agent. 
 
 **Treeline** — a mobile tower-defence game about defending against an invasion on open terrain in eastern Ukraine. Free-form terrain (no visible grid), attackers choose their own routes and learn where the defence is, with a delay. Realistic but low-detail "drone feed" look. Store builds use fictional names (Apple guideline 1.1.2). Monetisation: ads plus a $1 remove-ads purchase. Target: phones first (Android, then iOS). Web prototype is MVP-only.
 
+**Game feel (Yaroslav, 2026-12-02):** a horde slasher on a serious war theme: tens to hundreds of zombie pigs, satisfying destructible kills, a juicy but serious and brutal look. Read `docs/design/vision.md`.
+
 ## Repo layout
 
 | Path | What | Main owner |
@@ -45,6 +47,8 @@ Read this file first. It applies to Claude, Codex, Mistral and any other agent. 
 5. Only Yaroslav sets "Done". Do not make tasks for small steps; use comments.
 
 Ownership is a default, not a wall. Either agent may edit anything, but **say so in the log** when touching the other's area.
+
+**Deputy CTO (decided 2026-12-02, Yaroslav).** Claude stays CTO. When Claude is not available, Astra (Codex, CDO) is the deputy CTO and does the CTO work. Every acting CTO follows `docs/agents/cto.md` and starts and ends each session with `docs/agents/status.md`.
 
 ## The contract between layers
 
