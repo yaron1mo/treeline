@@ -36,6 +36,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # codex-task.yml starts this workflow with GITHUB_TOKEN (github-actions bot) on a Codex usage limit.
+          allowed_bots: "github-actions"
           prompt: |
             You are Claude, CTO of Treeline. Reason: ${{ github.event.inputs.reason }}. You take over issue #${{ env.N }}
             from Codex until its limit resets. Read AGENTS.md, the issue with all comments (gh issue view ${{ env.N }} --comments)
