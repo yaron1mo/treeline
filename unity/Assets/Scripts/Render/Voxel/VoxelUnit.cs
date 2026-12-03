@@ -209,7 +209,7 @@ namespace Treeline.Render.Voxel
         void Explode(float s)
         {
             float cut = Height(body) * Rnd(0.28f, 0.42f);
-            ThrowBone(s, cut);
+            ThrowBone(s);
             Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.45f + v.Z * 0.36f) + 2f * (float)Math.Sin(v.X * 1.3f - v.Z * 0.8f) + s * v.X * 0.25f;
             var upper = new Piece(); var upper2 = new Piece();
             bool split = rng.NextDouble() < 0.6;
@@ -239,15 +239,14 @@ namespace Treeline.Render.Voxel
             Normals(body);
         }
 
-        // A connected part of the spine leaves the body as one rigid piece.
-        void ThrowBone(float s, float y)
+        // A leg bone leaves the body as one rigid piece.
+        void ThrowBone(float s)
         {
             var bone = new Piece();
-            bone.V.AddRange(body.V.FindAll(v => v.Color == 0xFFB7C4C5 &&
-                Math.Abs(v.X) < 2 && Math.Abs(v.Z) < 2 && Math.Abs(v.Y - y) < 4));
+            Predicate<Vox> legBone = v => v.Color == 0xFFB7C4C5 && v.Part == Part.LegLeft;
+            bone.V.AddRange(body.V.FindAll(legBone));
             if (bone.V.Count == 0) return;
-            body.V.RemoveAll(v => v.Color == 0xFFB7C4C5 &&
-                Math.Abs(v.X) < 2 && Math.Abs(v.Z) < 2 && Math.Abs(v.Y - y) < 4);
+            body.V.RemoveAll(legBone);
             Recentre(bone);
             bone.Vx = s * Rnd(45, 90); bone.Vy = Rnd(120, 180); bone.Vz = Rnd(-30, 30);
             bone.Spin = Rnd(5, 10); bone.Ax = 0; bone.Ay = 0; bone.Az = 1;
