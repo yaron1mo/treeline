@@ -1,3 +1,13 @@
+2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
+
+2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
+
+2026-12-03 ? [codex] Render ? Throw a bone in a blast and retain part of the skull.
+
+2026-12-03 ? [codex] Render ? Make blast edges uneven and leave loose voxels.
+
+2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
+
 # Change log
 
 - 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.

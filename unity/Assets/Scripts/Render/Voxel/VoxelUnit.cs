@@ -38,13 +38,15 @@ namespace Treeline.Render.Voxel
         readonly List<Piece> pieces = new List<Piece>();
         readonly List<Particle> particles = new List<Particle>();
         readonly Random rng;
+        readonly bool defender;
         Piece body;
         float time, hitTime = -1;
         public bool Dead => hitTime >= 0;
 
         /// <param name="rgba">Sprite pixels, row 0 at the top, 0xAABBGGRR per pixel.</param>
-        public VoxelUnit(uint[] rgba, int width, int height, int seed = 1)
+        public VoxelUnit(uint[] rgba, int width, int height, int seed = 1, bool defender = false)
         {
+            this.defender = defender;
             rng = new Random(seed);
             body = new Piece { Walks = true };
             var helmet = new Piece { AttachedTo = body };
@@ -100,7 +102,7 @@ namespace Treeline.Render.Voxel
                     for (int z = zMin; z <= zMax; z++)
                     {
                         bool front = z == zMax, back = z == zMin;
-                        uint col = front ? c : back ? Shade(c, 0.6f) : Inside(part, c);
+                        uint col = front ? c : back ? Shade(c, 0.6f) : Inside(part, x - cx, ground - y, z, h);
                         var v = new Vox { X = x - cx, Y = ground - y, Z = weaponPx ? z + 3 : z, Color = col, Part = part };
                         (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(v);
                     }
@@ -114,7 +116,7 @@ namespace Treeline.Render.Voxel
         /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>
         public void Hit(HitKind kind, float dirX)
         {
-            if (Dead) return;
+            if (Dead || defender) return;
             hitTime = time;
             float s = Math.Sign(dirX == 0 ? 1 : dirX);
             float chest = Height(body) * 0.45f, head = Height(body) * 0.62f;
@@ -135,7 +137,7 @@ namespace Treeline.Render.Voxel
                     break;
                 case HitKind.SniperHead:
                     // The head comes apart; the helmet stays whole and flies off spinning.
-                    Burst(body, v => v.Part == Part.Head, s, 80, 0.22f);
+                    Burst(body, v => v.Part == Part.Head && !(v.Color == 0xFFB7C4C5 && v.Y < head * 0.78f), s, 80, 0.22f);
                     Release(helmet, 0.0f, s * 70, 150, -20, 12);
                     Fall(body, -s, 0.35f);                          // stands a moment, then drops forward
                     Release(weapon, 0.30f, -s * 20, 20, 30, 5);
@@ -207,16 +209,21 @@ namespace Treeline.Render.Voxel
         void Explode(float s)
         {
             float cut = Height(body) * Rnd(0.28f, 0.42f);
-            Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.7f + v.Z * 0.5f) + s * v.X * 0.25f;
+            ThrowBone(s);
+            Func<Vox, float> edge = v => cut + 3f * (float)Math.Sin(v.X * 0.45f + v.Z * 0.36f) + 2f * (float)Math.Sin(v.X * 1.3f - v.Z * 0.8f) + s * v.X * 0.25f;
             var upper = new Piece(); var upper2 = new Piece();
             bool split = rng.NextDouble() < 0.6;
             var keep = new List<Vox>();
             foreach (var v in body.V)
             {
                 float e = edge(v);
-                if (Math.Abs(v.Y - e) < 1.6f) { if (rng.NextDouble() < 0.25) Spray(v.X, v.Y, v.Z, Rnd(-70, 70), Rnd(40, 150), Rnd(-50, 50), rng.NextDouble() < 0.5 ? Goo : v.Color); continue; }
+                if (Math.Abs(v.Y - e) < 1.6f && rng.NextDouble() < 0.55)
+                {
+                    if (rng.NextDouble() < 0.22) Spray(v.X, v.Y, v.Z, Rnd(-70, 70), Rnd(40, 150), Rnd(-50, 50), rng.NextDouble() < 0.5 ? Goo : v.Color);
+                    continue;
+                }
                 if (v.Y < e) { keep.Add(v); continue; }
-                (split && v.X * s > 2 ? upper2 : upper).V.Add(v);
+                (split && v.X * s > 2 + 3 * Math.Sin(v.Y * 0.45f + v.Z * 0.6f) ? upper2 : upper).V.Add(v);
             }
             body.V.Clear(); body.V.AddRange(keep);
             Fall(body, s, 0.25f);
@@ -230,6 +237,20 @@ namespace Treeline.Render.Voxel
             }
             for (int i = 0; i < 20; i++) Spray(Rnd(-8, 8), cut, Rnd(-6, 6), Rnd(-80, 80), Rnd(60, 170), Rnd(-50, 50), i % 2 == 0 ? Goo : GooDark);
             Normals(body);
+        }
+
+        // A leg bone leaves the body as one rigid piece.
+        void ThrowBone(float s)
+        {
+            var bone = new Piece();
+            Predicate<Vox> legBone = v => v.Color == 0xFFB7C4C5 && v.Part == Part.LegLeft;
+            bone.V.AddRange(body.V.FindAll(legBone));
+            if (bone.V.Count == 0) return;
+            body.V.RemoveAll(legBone);
+            Recentre(bone);
+            bone.Vx = s * Rnd(45, 90); bone.Vy = Rnd(120, 180); bone.Vz = Rnd(-30, 30);
+            bone.Spin = Rnd(5, 10); bone.Ax = 0; bone.Ay = 0; bone.Az = 1;
+            bone.ReleaseAt = 0; Normals(bone); pieces.Add(bone);
         }
 
         // ---------- simulation ----------
@@ -375,7 +396,33 @@ namespace Treeline.Render.Voxel
             r = Math.Min(255, (int)(r * k)); g = Math.Min(255, (int)(g * k)); b = Math.Min(255, (int)(b * k));
             return 0xFF000000u | (uint)(b << 16) | (uint)(g << 8) | (uint)r;
         }
-        static uint Inside(Part p, uint c) => p == Part.Helmet ? 0xFF2A3330 : p == Part.Weapon ? 0xFF2C2C2C : (p == Part.Head ? 0xFF5E7A6C : Goo);
+        static uint Inside(Part p, float x, float y, float z, float h)
+        {
+            if (p == Part.Helmet) return 0xFF2A3330;
+            if (p == Part.Weapon) return 0xFF2C2C2C;
+            float rel = y / h;
+            bool bone = false;
+            if (p == Part.Head)
+            {
+                float dx = x / (h * 0.10f), dy = (rel - 0.49f) / 0.065f, dz = z / (h * 0.09f);
+                float skull = dx * dx + dy * dy + dz * dz;
+                bone = skull > 0.45f && skull < 1.15f;
+            }
+            else if (p == Part.Body)
+            {
+                bone = Math.Abs(x) < 1.5f && Math.Abs(z) < 1.5f && rel > 0.18f && rel < 0.44f;
+                float rib = (rel - 0.23f) * h;
+                if (rib >= 0 && rib < h * 0.17f && ((int)rib % 4) < 2)
+                {
+                    float ring = Sq(x / (h * 0.13f)) + Sq(z / (h * 0.09f));
+                    bone |= ring > 0.45f && ring < 1.4f;
+                }
+            }
+            else if (p == Part.LegLeft || p == Part.LegRight)
+                bone = Math.Abs(Math.Abs(x) - h * 0.055f) < 1.5f && Math.Abs(z) < 1.5f;
+            if (bone) return 0xFFB7C4C5;
+            return ((int)(x * x + y * 3 + z * z) & 3) == 0 ? 0xFF394E47 : 0xFF455C51;
+        }
 
         static float Height(Piece p) { float m = 0; foreach (var v in p.V) m = Math.Max(m, v.Y); return m; }
 
