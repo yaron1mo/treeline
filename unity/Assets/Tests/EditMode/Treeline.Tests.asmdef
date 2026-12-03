@@ -3,6 +3,7 @@
     "rootNamespace": "Treeline.Tests",
     "references": [
         "Treeline.Sim",
+        "Treeline.Render",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

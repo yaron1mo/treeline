@@ -49,10 +49,10 @@ namespace Treeline.Render
             var sun = sunObject.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.intensity = 1.2f;
-            sun.shadows = LightShadows.Soft;
+            sun.shadows = LightShadows.Hard;
             RenderSettings.sun = sun;
             var shader = Resources.Load<Shader>("VoxelSlice/VoxelSlice");
-            voxelMaterial = new Material(shader);
+            voxelMaterial = new Material(shader) { enableInstancing = true };
             var ground = GameObject.CreatePrimitive(PrimitiveType.Quad);
             ground.name = "Forest belts";
             ground.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(90, 0, 0));
