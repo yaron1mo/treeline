@@ -255,7 +255,7 @@ namespace Treeline.Render.Voxel
                     Release(weapon, 0.30f, -s * 20, 20, 30, 5);
                     break;
                 case HitKind.SniperBody:
-                    Tunnel(body, chest + 2, 6.5f, s);
+                    Tunnel(body, chest + 2, Math.Min(6.5f, Height(body) * 0.10f), s);
                     Fall(body, s, 0.05f);
                     Release(weapon, 0.06f, s * 60, 60, 10, 10);
                     Release(helmet, 0.35f, s * 50, 70, -20, 8);
@@ -292,8 +292,8 @@ namespace Treeline.Render.Voxel
         /// <summary>A sniper round through the body: a wide tunnel along the shot.</summary>
         void Tunnel(Piece p, float y, float r, float s)
         {
-            var gone = p.V.FindAll(v => Sq(v.Y - y) + Sq(v.Z * 0.6f) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
-            p.V.RemoveAll(v => Sq(v.Y - y) + Sq(v.Z * 0.6f) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
+            var gone = p.V.FindAll(v => Sq(v.Y - y) + Sq(v.Z) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
+            p.V.RemoveAll(v => Sq(v.Y - y) + Sq(v.Z) <= r * r && Math.Abs(v.X) < 14 && v.Part == Part.Body);
             for (int i = 0; i < gone.Count; i += 6)
             {
                 var v = gone[i];
