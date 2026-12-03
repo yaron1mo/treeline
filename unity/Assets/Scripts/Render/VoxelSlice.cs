@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Treeline.Render.Voxel;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Treeline.Render
 {
@@ -32,6 +33,9 @@ namespace Treeline.Render
         Material voxelMaterial;
         UnitSpriteAtlas atlas;
         Camera view;
+        static readonly int[] CrowdSizes = { 50, 100, 200, 300 };
+        readonly Rect[] touchButtons = new Rect[4];
+        GUIStyle counterStyle, buttonStyle;
         float fpsTime, fps;
         int fpsFrames;
 
@@ -79,12 +83,26 @@ namespace Treeline.Render
             SetCount(100);
 #if UNITY_EDITOR
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-voxelBench") >= 0) StartCoroutine(Benchmark());
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-voxelDemo") >= 0) StartCoroutine(DemoHits());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-voxelAutoHits") >= 0)
                 for (int i = 0; i < 5; i++) Hit(attackers[i]);
 #endif
         }
 
 #if UNITY_EDITOR
+        IEnumerator DemoHits()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            int hit = 0;
+            foreach (var a in attackers)
+            {
+                if (Mathf.Abs(a.Root.position.x) > 60 || Mathf.Abs(a.Root.position.z) > 65) continue;
+                Hit(a);
+                if (++hit == 5) break;
+                yield return new WaitForSecondsRealtime(.6f);
+            }
+        }
+
         RenderTexture benchmarkTarget;
         IEnumerator Benchmark()
         {
@@ -170,6 +188,7 @@ namespace Treeline.Render
                 var go = new GameObject("Attacker " + i);
                 go.transform.position = new Vector3((float)random.NextDouble() * 170 - 85, 0, (float)random.NextDouble() * 280 - 80);
                 go.transform.localScale = Vector3.one * .12f;
+                go.transform.rotation = Quaternion.Euler(0, 180, 0);
                 int type = i % templates.Length;
                 var attacker = new Attacker { Root = go.transform, Type = type, Speed = 5 + (float)random.NextDouble() * 3, Phase = (float)random.NextDouble() * 6.28f };
                 foreach (var mesh in templates[type])
@@ -188,13 +207,24 @@ namespace Treeline.Render
             }
         }
 
+        float GuiScale => Mathf.Max(.65f, Screen.width / 720f);
+        Rect PanelRect(float scale)
+        {
+            Rect safe = Screen.safeArea;
+            return new Rect(safe.x / scale + 8, (Screen.height - safe.yMax) / scale + 8,
+                safe.width / scale - 16, 100);
+        }
+
         void OnGUI()
         {
-            float scale = Mathf.Max(.65f, Screen.width / 720f);
-            Rect safe = Screen.safeArea;
-            var panel = new Rect(safe.x / scale + 8, (Screen.height - safe.yMax) / scale + 8,
-                safe.width / scale - 16, 94);
+            float scale = GuiScale;
+            Rect panel = PanelRect(scale);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
+            if (counterStyle == null)
+            {
+                counterStyle = new GUIStyle(GUI.skin.label) { fontSize = 20 };
+                buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 23 };
+            }
             GUILayout.BeginArea(panel, GUI.skin.box);
             int alive = 0, pieces = 0, particles = 0;
             foreach (var a in attackers)
@@ -204,25 +234,55 @@ namespace Treeline.Render
                 pieces += a.Pieces.Count;
                 particles += a.Particles.Count;
             }
-            GUILayout.Label(string.Format("FPS {0:0}   ATTACKERS {1}   PIECES {2}   PARTICLES {3}", fps, alive, pieces, particles));
+            GUILayout.Label(string.Format("FPS {0:0}   ATTACKERS {1}   PIECES {2}   PARTICLES {3}", fps, alive, pieces, particles), counterStyle);
             GUILayout.BeginHorizontal();
-            foreach (int count in new[] { 50, 100, 200, 300 })
-                if (GUILayout.Button(count.ToString(), GUILayout.Height(42))) SetCount(count);
+            for (int i = 0; i < CrowdSizes.Length; i++)
+            {
+                if (GUILayout.Button(CrowdSizes[i].ToString(), buttonStyle, GUILayout.Height(42))) SetCount(CrowdSizes[i]);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var rect = GUILayoutUtility.GetLastRect();
+                    rect.position += panel.position;
+                    touchButtons[i] = rect;
+                }
+            }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
             var e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 0 && !panel.Contains(e.mousePosition) && view != null)
+            bool touching = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed;
+            if (!touching && e.type == EventType.MouseDown && e.button == 0 && !panel.Contains(e.mousePosition))
             {
-                var screen = new Vector3(e.mousePosition.x * scale, Screen.height - e.mousePosition.y * scale, 0);
-                foreach (var hit in Physics.RaycastAll(view.ScreenPointToRay(screen)))
-                {
-                    if (!targets.TryGetValue(hit.collider, out var attacker)) continue;
-                    Hit(attacker);
-                    e.Use();
-                    break;
-                }
+                TryHit(new Vector2(e.mousePosition.x * scale, Screen.height - e.mousePosition.y * scale));
+                e.Use();
             }
             GUI.matrix = Matrix4x4.identity;
+        }
+
+        void TryHit(Vector2 screen)
+        {
+            if (view == null) return;
+            foreach (var hit in Physics.RaycastAll(view.ScreenPointToRay(screen)))
+            {
+                if (!targets.TryGetValue(hit.collider, out var attacker)) continue;
+                Hit(attacker);
+                break;
+            }
+        }
+
+        void HandleTouch()
+        {
+            var touch = Touchscreen.current;
+            if (touch == null || !touch.primaryTouch.press.wasPressedThisFrame) return;
+            Vector2 screen = touch.primaryTouch.position.ReadValue();
+            float scale = GuiScale;
+            Vector2 gui = new Vector2(screen.x / scale, (Screen.height - screen.y) / scale);
+            if (PanelRect(scale).Contains(gui))
+            {
+                for (int i = 0; i < touchButtons.Length; i++)
+                    if (touchButtons[i].Contains(gui)) { SetCount(CrowdSizes[i]); break; }
+                return;
+            }
+            TryHit(screen);
         }
 
         void Hit(Attacker a)
@@ -308,6 +368,7 @@ namespace Treeline.Render
 
         void Update()
         {
+            HandleTouch();
             fpsFrames++;
             fpsTime += Time.unscaledDeltaTime;
             if (fpsTime >= .5f) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }

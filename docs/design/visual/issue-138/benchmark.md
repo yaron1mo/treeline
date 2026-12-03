@@ -1,6 +1,6 @@
 # Voxel slice check — 2026-12-03
 
-The Unity Editor used the Android target. The runner has an NVIDIA GeForce MX550. No phone was connected.
+The Unity Editor used the Android target at commit `1ef13c3`. The runner has an NVIDIA GeForce MX550. No phone was connected.
 
 The test used a 720 × 1280 render target. It rendered the camera each frame. It used a 3 s warm-up and a 10 s sample. The slice set a 60 FPS limit.
 

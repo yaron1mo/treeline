@@ -3,7 +3,8 @@
     "rootNamespace": "Treeline.Render",
     "references": [
         "Treeline.Sim",
-        "Treeline.Game"
+        "Treeline.Game",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
