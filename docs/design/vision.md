@@ -18,3 +18,5 @@ Yaroslav, 2026-12-02 18:05 (word for word, then the rules that follow from it).
 2. **Many attackers.** Waves grow in count, not only in strength (see the Mistral wave task). Rendering and the Sim must keep 100+ attackers on a phone.
 3. **Gore rules:** zombie pigs only, grey-green goo, bones and torn flesh, no red blood. Our defenders never come apart (rating target 16+, not 18+).
 4. **Serious look:** realistic gear and weapons, light and shadow, readable contrast (`docs/design/visual/` style decision is open).
+
+References: `docs/design/references.md`.

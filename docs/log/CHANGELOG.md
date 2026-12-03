@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-03 — [claude] design — New `docs/design/references.md`: game references (STILL: one low light, long shadows, near-monochrome palette, real everyday objects).
+
 - 2026-12-02 — [claude] design — New `docs/design/vision.md`: Yaroslav's game feel (horde slasher with satisfying destruction on a serious war theme, many attackers, zombie gore without red). Pointers in `AGENTS.md` and `art-brief.md`.
 
 - 2026-12-02 — [claude] render/art — Voxel unit prototype v2 (Yaroslav's feedback on #134: too boxy, poor break-up, helmet and weapon must stay whole). New pure C# `Render/Voxel/VoxelUnit.cs`: round cross-sections (dome helmet), body parts (helmet, head, weapon, legs), 5 hit kinds (rifle, machine gun, sniper head shot, sniper body shot, explosion) with rigid helmet and weapon pieces, grey-green goo, cast shadow. The editor window (Treeline > Art > Voxel Recruit) uses it, with a unit picker (recruit, fat pig, commander). Offline GIF: `tools/art/voxel_demo.py`. Not tested in Unity.
