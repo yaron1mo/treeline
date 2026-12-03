@@ -38,13 +38,15 @@ namespace Treeline.Render.Voxel
         readonly List<Piece> pieces = new List<Piece>();
         readonly List<Particle> particles = new List<Particle>();
         readonly Random rng;
+        readonly bool defender;
         Piece body;
         float time, hitTime = -1;
         public bool Dead => hitTime >= 0;
 
         /// <param name="rgba">Sprite pixels, row 0 at the top, 0xAABBGGRR per pixel.</param>
-        public VoxelUnit(uint[] rgba, int width, int height, int seed = 1)
+        public VoxelUnit(uint[] rgba, int width, int height, int seed = 1, bool defender = false)
         {
+            this.defender = defender;
             rng = new Random(seed);
             body = new Piece { Walks = true };
             var helmet = new Piece { AttachedTo = body };
@@ -114,7 +116,7 @@ namespace Treeline.Render.Voxel
         /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>
         public void Hit(HitKind kind, float dirX)
         {
-            if (Dead) return;
+            if (Dead || defender) return;
             hitTime = time;
             float s = Math.Sign(dirX == 0 ? 1 : dirX);
             float chest = Height(body) * 0.45f, head = Height(body) * 0.62f;
