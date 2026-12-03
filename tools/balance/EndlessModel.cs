@@ -50,6 +50,10 @@ static class EndlessModel
         public string Paths = "";          // #88: preferred next steps, "|"-joined
         public bool UpgradeFirst;
         public readonly List<string> BaseUnits = new List<string>();   // start from zero (Yaroslav 2026-11-30)
+        public bool StarEconomy;                 // issue #140: stars at each checkpoint by the line damage of the window, not points per wave
+        public float StarTestMult = 1f;          // issue #140: test multiplier on the stars (star_test_mult)
+        public string NodeCostFormula = "";      // issue #140: "2*row-1" = cost from the row, the cost column is ignored
+        public float HowitzerDamageMult = 1f;    // issue #140 test variant: model override of the support call damage (units.csv unchanged)
     }
 
     sealed class RunSpec
@@ -74,6 +78,7 @@ static class EndlessModel
         public float HowitzerDamage;
         public string Error = "";
         public float Earned;
+        public int StarsEarned;
         public int Bought, Upgraded, Veterans, Wounded, Fallen;
         public string Upgrades = "";       // "unit@wave|unit@wave"
         public Dictionary<string, UnitStats> Stats;
@@ -144,15 +149,15 @@ static class EndlessModel
             catch (Exception ex) { results[i] = new RunResult { Spec = specs[i], Error = ex.GetType().Name + ": " + ex.Message }; }
         });
 
-        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error,earned,bought,upgraded,veterans,wounded,fallen,upgrades\n");
+        var runs = new StringBuilder("run_id,phase,strategy,seed,squad,node_order,fort,last_wave,points_left,nodes_bought,cost_spent,line_damage,defenders_left,howitzer_damage,error,earned,stars_earned,bought,upgraded,veterans,wounded,fallen,upgrades\n");
         var units = new StringBuilder("run_id,unit,spawned,killed,crossed,line_damage,damage_dealt,damage_taken,shots_fired,shots_hit\n");
         foreach (var r in results)
         {
             var s = r.Spec;
-            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#},{15},{16},{17},{18},{19},{20},{21}\n",
+            runs.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:0},{11:0.#},{12},{13},{14:0.#},{15},{16},{17},{18},{19},{20},{21},{22}\n",
                 s.RunId, s.Phase, s.Strategy, s.Seed, string.Join("|", s.Squad), string.Join(">", s.NodeOrder), s.Fort,
                 r.LastWave, r.PointsLeft, r.NodesBought, r.CostSpent, r.LineDamage, r.DefendersLeft, r.HowitzerDamage,
-                r.Error.Replace(',', ';'), r.Earned, r.Bought, r.Upgraded, r.Veterans, r.Wounded, r.Fallen, r.Upgrades.Replace(',', ';')));
+                r.Error.Replace(',', ';'), r.Earned, r.StarsEarned, r.Bought, r.Upgraded, r.Veterans, r.Wounded, r.Fallen, r.Upgrades.Replace(',', ';')));
             if (r.Stats != null)
                 foreach (var kv in r.Stats)
                     units.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5:0.#},{6:0.#},{7:0.#},{8},{9}\n",
@@ -188,6 +193,10 @@ static class EndlessModel
                 case "economy_wave_income": m.EconomyWaveIncome = float.Parse(v, CultureInfo.InvariantCulture); break;
                 case "paths": m.Paths = v; break;
                 case "upgrade_first": m.UpgradeFirst = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                case "star_economy": m.StarEconomy = v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                case "star_test_mult": m.StarTestMult = float.Parse(v, CultureInfo.InvariantCulture); break;
+                case "node_cost_formula": m.NodeCostFormula = v; break;
+                case "howitzer_damage_mult": m.HowitzerDamageMult = float.Parse(v, CultureInfo.InvariantCulture); break;
                 case "base_units":
                     foreach (var p in v.Split('|')) if (p.Trim().Length > 0) m.BaseUnits.Add(p.Trim());
                     break;
@@ -240,6 +249,10 @@ static class EndlessModel
         // Pristine table for MetaTree.Apply (it never changes the table it is given); the live copy goes to the
         // Battle, and bought node effects are synced into it, so live defenders see them. Runs are parallel.
         var unitsBase = UnitTable.Parse(File.ReadAllText(Path.Combine(root, "unity", "Assets", "Data", "units.csv")));
+        // Issue #140 test variant: a model-side damage override of the support call (the howitzer).
+        // units.csv itself is never changed.
+        if (mr.HowitzerDamageMult != 1f && supportCallId != null && unitsBase.TryGet(supportCallId, out var hsRow))
+            hsRow.Damage *= mr.HowitzerDamageMult;
         var units = unitsBase.Copy();
         var grid = new NavGrid(field, obstacles);
         var vision = new VisionMap(field, obstacles);
@@ -299,6 +312,7 @@ static class EndlessModel
         }
 
         int points = 0, lastWave = 0;
+        float checkpointDamage = 0f;   // issue #140: line damage at the last star checkpoint (start of the window)
         float howitzerDamage = 0f;
         var upgrades = new List<string>();
         int maxWaves = Math.Min(mr.MaxWaves, plan.WaveCount);
@@ -326,7 +340,25 @@ static class EndlessModel
             if (mr.Economy) res.Earned += b.PayWave();   // #88: kill rewards + wave income, XP for the field
             // Points: #83 awards points_per_wave per held wave; points_interval_waves > 1 awards the same amount
             // only every that many held waves (issue #121 rule 2: +1 point every 5 waves).
-            if (mr.PointsIntervalWaves <= 1 || w % mr.PointsIntervalWaves == 0) points += mr.PointsPerWave;
+            // Issue #140 star economy (replaces the points rule): at every upgrade_interval_waves checkpoint the
+            // player earns stars by the line health lost in the checkpoint window, as a share of line_health
+            // (Yaroslav's table, correction 2026-12-03 14:23): 0 -> 10, <=5% -> 8, <=10% -> 6, <=20% -> 4,
+            // <=50% -> 2, >50% -> 0; and 0 when the line has under 50% of its health left. The test multiplier
+            // star_test_mult pays the stars star_test_mult times (the x1 real-game pace is star_test_mult 1).
+            if (mr.StarEconomy)
+            {
+                if (w % mr.UpgradeIntervalWaves == 0)
+                {
+                    float lost = b.LineDamage - checkpointDamage;
+                    float share = b.LineHealth > 0f ? lost / b.LineHealth : 1f;
+                    int stars = share <= 0f ? 10 : share <= 0.05f ? 8 : share <= 0.10f ? 6 : share <= 0.20f ? 4 : share <= 0.50f ? 2 : 0;
+                    if (b.LineDamage > 0.5f * b.LineHealth) stars = 0;
+                    res.StarsEarned += stars;
+                    points += (int)Math.Round(stars * mr.StarTestMult);
+                    checkpointDamage = b.LineDamage;
+                }
+            }
+            else if (mr.PointsIntervalWaves <= 1 || w % mr.PointsIntervalWaves == 0) points += mr.PointsPerWave;
             if (w % mr.UpgradeIntervalWaves == 0)
             {
                 points = BuyNodes(spec.NodeOrder, points, owned, w, nodeWave);
@@ -357,7 +389,7 @@ static class EndlessModel
         var nb = new List<string>();
         foreach (var id in owned) nb.Add(id + "@" + (nodeWave.TryGetValue(id, out int nw) ? nw : 0));
         res.NodesBought = string.Join("|", nb);
-        foreach (var id in owned) if (tree.TryGet(id, out var n)) res.CostSpent += n.Cost;
+        foreach (var id in owned) if (tree.TryGet(id, out var n)) res.CostSpent += NodeCost(n);
         res.LineDamage = b.LineDamage;
         res.DefendersLeft = b.Defenders.Count;
         res.Upgrades = string.Join("|", upgrades);
@@ -414,6 +446,12 @@ static class EndlessModel
         }
     }
 
+    // The cost of a node in this run: issue #140 node_cost_formula "2*row-1" prices the node by its row
+    // (row 1 = 1, row 2 = 3, row 3 = 5, row 4 = 7) and ignores the cost column of meta_nodes.csv; otherwise the
+    // cost column is used (the #121 behaviour).
+    static int NodeCost(MetaNode n) =>
+        mr.NodeCostFormula == "2*row-1" ? Math.Max(1, 2 * n.Tier - 1) : n.Cost;
+
     // Buy base nodes in the strategy's order while points and requires allow (MetaTree.CanBuy): if the bot has
     // enough points for 3 nodes, it buys 3. Records the wave each node was bought in. Returns the points left.
     static int BuyNodes(List<string> order, int points, List<string> owned, int wave, Dictionary<string, int> nodeWave)
@@ -426,8 +464,9 @@ static class EndlessModel
             foreach (var id in order)
             {
                 if (!tree.TryGet(id, out var n) || owned.Contains(n.Id)) continue;
-                if (!tree.CanBuy(n.Id, owned) || points < n.Cost) continue;
-                points -= n.Cost;
+                int cost = NodeCost(n);
+                if (!tree.CanBuy(n.Id, owned) || points < cost) continue;
+                points -= cost;
                 owned.Add(n.Id);
                 nodeWave[n.Id] = wave;
                 changed = true;

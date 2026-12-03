@@ -1,0 +1,5 @@
+bot,runs,mean_last_wave,median_last_wave,max_last_wave,reached_cap,tree_complete_runs,assault_complete_wave_mean,assault_complete_wave_median,assault_complete_runs,drones_complete_wave_mean,drones_complete_wave_median,drones_complete_runs,intelligence_complete_wave_mean,intelligence_complete_wave_median,intelligence_complete_runs,tree_wave_mean,tree_wave_median,ratio_to_other_bots,flag_over_15pct,set
+branch_infantry,2,22.5,22.5,23,2,0,5.0,5.0,2,15.0,15,1,,,0,,,1.298,YES,x5
+branch_birds,2,18.0,18.0,23,2,1,10.0,10,1,5.0,5,1,10.0,10,1,10.0,10,0.956,,x5
+branch_recon,2,21.0,21.0,22,2,1,7.5,7.5,2,15.0,15,1,15.0,15,1,15.0,15,1.178,YES,x5
+mixed,2,13.0,13.0,13,2,0,,,0,,,0,,,0,,,0.634,,x5
