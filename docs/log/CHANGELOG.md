@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Add a shape rasterizer for voxel recipes.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
