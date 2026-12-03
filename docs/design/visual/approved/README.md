@@ -47,3 +47,7 @@ Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/
 ## commander (pig commander)
 
 **APPROVED CONCEPT (Yaroslav, 2026-12-02 05:00): `commander/straight.png`, `diagonal.png`** (#112 "radio" variant, PR #113; 80 × 80, 23 colours): helmet, radio backpack with a tall antenna and a small flag, no weapon. Claude made it a little lighter (value ×1.15, outline kept). The flag is a plain cloth with no symbols. Start file for PixelLab (clean-up, walk, death).
+
+## vehicles (pig style)
+
+**APPROVED CONCEPT (Yaroslav, 2026-12-03): level B** (snout, ears, curly tail) for all attacker vehicles: `docs/design/visual/concepts/vehicles_v1/*_b_*.png` (#125, PR #126). Source for the voxel vehicle models (#142).

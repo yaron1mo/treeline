@@ -1,5 +1,10 @@
 # Change log
 
+- 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.
+
+- 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
+
+- 2026-12-02 ? [codex] art ? Add 3 pig style levels for the old tank.
 - 2026-12-03 — [claude] design — New `docs/design/references.md`: game references (STILL: one low light, long shadows, near-monochrome palette, real everyday objects).
 
 - 2026-12-02 — [claude] design — New `docs/design/vision.md`: Yaroslav's game feel (horde slasher with satisfying destruction on a serious war theme, many attackers, zombie gore without red). Pointers in `AGENTS.md` and `art-brief.md`.
