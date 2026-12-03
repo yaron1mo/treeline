@@ -12,7 +12,7 @@ source = os.environ.get("VOXEL_SOURCE", os.path.join(root, "unity/Assets/Scripts
 demo = os.path.join(root, "tools/art/VoxelDemo.cs")
 if shutil.which("mcs") and shutil.which("mono"):
     exe = os.path.join(tmp, "demo.exe")
-    subprocess.check_call(["mcs", "-langversion:latest", "-nowarn:0414", "-out:" + exe, source, demo])
+    subprocess.check_call(["mcs", "-langversion:latest", "-nowarn:0414", "-out:" + exe, source, os.path.join(root, "unity/Assets/Scripts/Render/Voxel/VoxelRecipe.cs"), demo])
     runner = ["mono", exe]
 elif shutil.which("dotnet"):
     import xml.sax.saxutils as xml
@@ -21,12 +21,19 @@ elif shutil.which("dotnet"):
         f.write('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
                 '<TargetFramework>net10.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems>'
                 '</PropertyGroup><ItemGroup><Compile Include="' + xml.escape(source, {'"': '&quot;'}) + '"/>'
+                '<Compile Include="' + xml.escape(os.path.join(root, 'unity/Assets/Scripts/Render/Voxel/VoxelRecipe.cs'), {'"': '&quot;'}) + '"/>'
                 '<Compile Include="' + xml.escape(demo, {'"': '&quot;'}) + '"/></ItemGroup></Project>')
     subprocess.check_call(["dotnet", "build", project, "--nologo", "-o", os.path.join(tmp, "bin")])
     runner = ["dotnet", os.path.join(tmp, "bin", "demo.dll")]
 else:
     raise SystemExit("Install Mono or the .NET 10 SDK to render the GIF.")
-subprocess.check_call(runner + [os.path.join(tmp, "s.rgba"), str(im.width), str(im.height), tmp, yaw])
+subprocess.check_call(runner + [os.path.join(tmp, "s.rgba"), str(im.width), str(im.height), tmp, yaw] + ([sys.argv[4]] if len(sys.argv) > 4 else []) + ([sys.argv[5]] if len(sys.argv) > 5 else []))
+if len(sys.argv) > 5 and sys.argv[5] == "turn":
+    frames = [Image.frombytes("RGBA", (220, 200), open(os.path.join(tmp, "turn_%03d.raw" % f), "rb").read()).convert("RGB") for f in range(72)]
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=80, loop=0)
+    frames[0].save(out.replace(".gif", "-frame0.png"))
+    print(out)
+    sys.exit(0)
 kinds = ["Rifle", "MachineGun", "SniperHead", "SniperBody", "Explosion"]
 W, H = 220, 200
 frames = []

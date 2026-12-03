@@ -4,7 +4,8 @@
     "references": [
         "Treeline.Sim",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Treeline.Render"
     ],
     "includePlatforms": [
         "Editor"

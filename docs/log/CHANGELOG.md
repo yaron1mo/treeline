@@ -1,3 +1,19 @@
+2026-12-03 ? [codex] Render ? Add a Unity mesh with cube faces and corner shading.
+
+2026-12-03 ? [codex] Render and Data ? Separate the rib pairs in both recipes and check the inside layers.
+
+2026-12-03 ? [codex] Render ? Exclude helmets and weapons from the body layer check.
+
+2026-12-03 ? [codex] Render ? Add draft turn GIFs and hit comparisons for the first 2 recipes.
+
+2026-12-03 ? [codex] Render ? Draw cube faces with corner shading in the preview and GIF tool.
+
+2026-12-03 ? [codex] Render and Data ? Add flesh tones and bone shapes to the first recipes.
+
+2026-12-03 ? [codex] Render and Data ? Add first voxel recipes and connect them to the preview and hit code.
+
+2026-12-03 ? [codex] Render ? Add a shape rasterizer for voxel recipes.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
@@ -291,3 +307,11 @@ Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. D
 - 2026-11-04 — [yaroslav] unity — Created empty Unity project (Universal 2D, Unity 6.3 LTS 6000.3.28f1) in `unity/`.
 - 2026-11-04 — [claude] repo — Added Unity `.gitignore` and `.gitattributes` (text assets as text, Git LFS for binaries).
 - 2026-11-03 — [claude] rules — Three-mode threat-aware pathfinding written into `rules/attackers.json` and the web prototype (fastest, evade, safest-then-shortest).
+2026-12-03 — [codex] Render — Scale the sniper body wound to the model height.
+
+2026-12-03 — [codex] Render — Keep part of the skull after a sniper head hit.
+
+2026-12-03 — [codex] Render — Add small cavities inside attacker models and keep the bones intact.
+
+2026-12-03 — [codex] Render — Exclude helmets and weapons from the body layer check.
+2026-12-03 — [codex] Render and Data — Separate the rib pairs in both recipes and check the inside layers.
