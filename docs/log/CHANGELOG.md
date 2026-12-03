@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-03 — [claude] render — Voxel helmet is now a shell 2 voxels thick, open at the bottom, dark inside (Yaroslav: a flying helmet was a solid green block). The voxels inside it become the pig's head top (skin) and stay on the body.
+
 - 2026-12-03 — [claude] data — Yaroslav: all foot attackers +2 m/s in `units.csv` `speed_mps` (recruit and regular 4.5→6.5, armoured recruit 3→5, special forces 6→8, commander 3.5→5.5). Vehicles, aircraft and defenders unchanged. Faster horde, shorter waves; balance runs after this point use the new speeds. EditMode: 0 failed.
 
 - 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.

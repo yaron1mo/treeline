@@ -108,6 +108,7 @@ namespace Treeline.Render.Voxel
                     }
                 }
             }
+            HollowHelmet(helmet, body);
             foreach (var p in pieces) Normals(p);
         }
 
@@ -371,6 +372,40 @@ namespace Treeline.Render.Voxel
                     if (d <= c.Depth[idx]) continue;
                     c.Depth[idx] = d; c.Dst[idx] = col;
                 }
+        }
+
+
+        /// <summary>
+        /// The helmet is a shell 2 voxels thick, open at the bottom (Yaroslav 2026-12-03: a flying helmet must not be a
+        /// solid green block). The voxels inside the shell become the top of the pig's head (skin), which stays on the body.
+        /// </summary>
+        static void HollowHelmet(Piece helmet, Piece body)
+        {
+            var set = new HashSet<long>();
+            foreach (var v in helmet.V) set.Add(Key(v.X, v.Y, v.Z));
+            int[][] dirs = { new[] { 0, 1, 0 }, new[] { 1, 0, 0 }, new[] { -1, 0, 0 }, new[] { 0, 0, 1 }, new[] { 0, 0, -1 } };
+            var keep = new List<Vox>(); var inner = new HashSet<long>();
+            foreach (var v in helmet.V)
+            {
+                int depth = 99;
+                foreach (var d in dirs)
+                {
+                    int k = 1;
+                    while (k <= 3 && set.Contains(Key(v.X + d[0] * k, v.Y + d[1] * k, v.Z + d[2] * k))) k++;
+                    depth = Math.Min(depth, k);
+                }
+                if (depth <= 2) { keep.Add(v); continue; }
+                var head = v; head.Part = Part.Head; head.Color = 0xFF7A86B8;   // pig skin under the helmet
+                body.V.Add(head); inner.Add(Key(v.X, v.Y, v.Z));
+            }
+            for (int i = 0; i < keep.Count; i++)
+            {
+                var v = keep[i];
+                if (inner.Contains(Key(v.X, v.Y - 1, v.Z)) || inner.Contains(Key(v.X + 1, v.Y, v.Z)) || inner.Contains(Key(v.X - 1, v.Y, v.Z)) ||
+                    inner.Contains(Key(v.X, v.Y, v.Z + 1)) || inner.Contains(Key(v.X, v.Y, v.Z - 1)))
+                { v.Color = 0xFF2E3A32; keep[i] = v; }                          // dark inside of the shell
+            }
+            helmet.V.Clear(); helmet.V.AddRange(keep);
         }
 
         // ---------- helpers ----------
