@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render and Data ? Separate the rib pairs in both recipes and check the inside layers.
+
 2026-12-03 ? [codex] Render ? Exclude helmets and weapons from the body layer check.
 
 2026-12-03 ? [codex] Render ? Add draft turn GIFs and hit comparisons for the first 2 recipes.
@@ -310,3 +312,4 @@ Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. D
 2026-12-03 — [codex] Render — Add small cavities inside attacker models and keep the bones intact.
 
 2026-12-03 — [codex] Render — Exclude helmets and weapons from the body layer check.
+2026-12-03 — [codex] Render and Data — Separate the rib pairs in both recipes and check the inside layers.

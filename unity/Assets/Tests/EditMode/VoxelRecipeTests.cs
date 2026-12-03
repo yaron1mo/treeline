@@ -2,8 +2,10 @@
 using System.Linq;
 using System.Collections;
 using System.Reflection;
+using System.IO;
 using NUnit.Framework;
 using Treeline.Render.Voxel;
+using UnityEngine;
 
 public class VoxelRecipeTests
 {
@@ -73,6 +75,33 @@ public class VoxelRecipeTests
         unit.Hit(HitKind.SniperHead, 1);
         Assert.AreEqual(0xFFB7C4C5u, BodyColor(unit, 0, 26, 0));
         Assert.Throws<Exception>(() => BodyColor(unit, 0, 32, 0));
+    }
+
+    [TestCase("recruit")]
+    [TestCase("fat-pig")]
+    public void FirstRecipesContainLayersAndFourRibPairs(string name)
+    {
+        string recipe = File.ReadAllText(Path.Combine(Application.dataPath, "Data/Voxel/" + name + ".json"));
+        var attacker = new VoxelUnit(recipe);
+        var defender = new VoxelUnit(recipe, defender: true);
+        var voxels = BodyVoxels(attacker).Cast<object>().ToArray();
+        Assert.Less(voxels.Length, BodyVoxels(defender).Cast<object>().Count(), "Cavities");
+        foreach (int y in new[] { 16, 19, 22, 25 })
+        {
+            Assert.IsTrue(voxels.Any(v => BoneAt(v, y, -1)), "Left rib at " + y);
+            Assert.IsTrue(voxels.Any(v => BoneAt(v, y, 1)), "Right rib at " + y);
+        }
+        uint[] flesh = { 0xFF222D29, 0xFF657D81, 0xFF607D6D, 0xFF40574B };
+        Assert.IsTrue(flesh.All(c => voxels.Any(v => (uint)v.GetType().GetField("Color").GetValue(v) == c)));
+        Assert.AreEqual(0xFFB7C4C5u, BodyColor(attacker, 0, 33, 0), "Skull");
+    }
+
+    static bool BoneAt(object voxel, int y, int side)
+    {
+        Type type = voxel.GetType();
+        return (uint)type.GetField("Color").GetValue(voxel) == 0xFFB7C4C5u &&
+            (float)type.GetField("Y").GetValue(voxel) == y &&
+            (float)type.GetField("X").GetValue(voxel) * side > 1;
     }
 
     static IEnumerable BodyVoxels(VoxelUnit unit)
