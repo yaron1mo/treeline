@@ -32,6 +32,8 @@ namespace Treeline.Render
         Material voxelMaterial;
         UnitSpriteAtlas atlas;
         Camera view;
+        float fpsTime, fps;
+        int fpsFrames;
 
         UnityEngine.Rendering.RenderPipelineAsset oldPipeline;
 
@@ -162,18 +164,39 @@ namespace Treeline.Render
 
         void OnGUI()
         {
-            var e = Event.current;
-            if (e.type != EventType.MouseDown || e.button != 0 || view == null) return;
-            var screen = new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y, 0);
-            foreach (var hit in Physics.RaycastAll(view.ScreenPointToRay(screen)))
+            float scale = Mathf.Max(.65f, Screen.width / 720f);
+            Rect safe = Screen.safeArea;
+            var panel = new Rect(safe.x / scale + 8, (Screen.height - safe.yMax) / scale + 8,
+                safe.width / scale - 16, 94);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
+            GUILayout.BeginArea(panel, GUI.skin.box);
+            int alive = 0, pieces = 0, particles = 0;
+            foreach (var a in attackers)
             {
-                if (!targets.TryGetValue(hit.collider, out var attacker)) continue;
-                targets.Remove(hit.collider);
-                hit.collider.enabled = false;
-                Hit(attacker);
-                e.Use();
-                break;
+                if (a.Root == null) continue;
+                if (a.Unit == null) alive++;
+                pieces += a.Pieces.Count;
+                particles += a.Particles.Count;
             }
+            GUILayout.Label(string.Format("FPS {0:0}   ATTACKERS {1}   PIECES {2}   PARTICLES {3}", fps, alive, pieces, particles));
+            GUILayout.BeginHorizontal();
+            foreach (int count in new[] { 50, 100, 200, 300 })
+                if (GUILayout.Button(count.ToString(), GUILayout.Height(42))) SetCount(count);
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && !panel.Contains(e.mousePosition) && view != null)
+            {
+                var screen = new Vector3(e.mousePosition.x * scale, Screen.height - e.mousePosition.y * scale, 0);
+                foreach (var hit in Physics.RaycastAll(view.ScreenPointToRay(screen)))
+                {
+                    if (!targets.TryGetValue(hit.collider, out var attacker)) continue;
+                    Hit(attacker);
+                    e.Use();
+                    break;
+                }
+            }
+            GUI.matrix = Matrix4x4.identity;
         }
 
         void Hit(Attacker a)
@@ -259,6 +282,9 @@ namespace Treeline.Render
 
         void Update()
         {
+            fpsFrames++;
+            fpsTime += Time.unscaledDeltaTime;
+            if (fpsTime >= .5f) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
             foreach (var a in attackers)
             {
                 if (a.Root == null) continue;

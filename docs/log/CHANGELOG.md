@@ -1,5 +1,7 @@
 # Change log
 
+- 2026-12-03 ? [codex] render ? Added the crowd controls and counters to the voxel slice.
+
 - 2026-12-03 ? [codex] render ? Added tap hits, voxel debris, and goo to the slice. Old remains fade after the cap.
 
 - 2026-12-03 ? [codex] render ? Added mesh instancing and checks for voxel mesh faces. The slice uses a low sun and cast shadows.
