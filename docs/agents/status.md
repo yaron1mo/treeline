@@ -1,6 +1,6 @@
 # Status (handover file)
 
-Acting CTO: Astra (deputy) since 2026-12-02 16:38 UTC
+Acting CTO: Claude since 2026-12-03 14:00 UTC (Astra's session of 2026-12-02 ended)
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
@@ -35,7 +35,7 @@ Yaroslav rejected the invented scenes. Astra replaced the scope in #132: use the
 
 ## Voxel units (Yaroslav likes this direction, 2026-12-02 18:01)
 
-Claude made voxel unit v2 (round body, parts, 5 hit kinds, rigid helmet and weapon; see CHANGELOG). Next: **#135** v3 = skeleton inside, torn not cut edges, bones as pieces. Yaroslav continues this with Codex/Astra. Production art stays on hold until the style is final.
+Claude made voxel unit v2 (round body, parts, 5 hit kinds, rigid helmet and weapon; see CHANGELOG). Running (2026-12-03): **#135** v3 (skeleton, torn edges, bones) and **#138** voxel battle slice (100–300 voxel pigs, sun shadows, FPS on a phone), both Terra/Codex. Production art stays on hold until the style is final.
 
 ## Waiting for Yaroslav
 
