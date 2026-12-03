@@ -24,4 +24,18 @@ public class VoxelRecipeTests
     {
         Assert.Throws<FormatException>(() => VoxelRecipe.Parse("{\"shapes\":[" + Shape.Replace("box", "cone") + "]}"));
     }
+    [Test] public void RecipeSupportsAllHitsAndProtectsDefenders()
+    {
+        string recipe = "{\"shapes\":[" + Shape.Replace("cloth", "camo") + "]}";
+        foreach (HitKind kind in Enum.GetValues(typeof(HitKind)))
+        {
+            var attacker = new VoxelUnit(recipe);
+            attacker.Hit(kind, 1);
+            Assert.IsTrue(attacker.Dead, kind.ToString());
+            attacker.Step(0.1f);
+            var defender = new VoxelUnit(recipe, defender: true);
+            defender.Hit(kind, 1);
+            Assert.IsFalse(defender.Dead, kind.ToString());
+        }
+    }
 }

@@ -1,0 +1,291 @@
+{
+  "shapes": [
+    {
+      "shape": "ellipsoid",
+      "part": "torso",
+      "material": "camo",
+      "position": [
+        0,
+        20,
+        0
+      ],
+      "size": [
+        16,
+        18,
+        11
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "head",
+      "material": "skin",
+      "position": [
+        0,
+        31,
+        0
+      ],
+      "size": [
+        13,
+        11,
+        11
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "snout",
+      "material": "skin",
+      "position": [
+        0,
+        29,
+        6
+      ],
+      "size": [
+        9,
+        5,
+        5
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "helmet",
+      "material": "helmet",
+      "position": [
+        0,
+        34,
+        0
+      ],
+      "size": [
+        15,
+        11,
+        13
+      ],
+      "shell": 2,
+      "openBottom": true
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "ear",
+      "material": "skin",
+      "position": [
+        -7,
+        33,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "ear",
+      "material": "skin",
+      "position": [
+        7,
+        33,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "vest",
+      "material": "vest",
+      "position": [
+        0,
+        21,
+        5
+      ],
+      "size": [
+        12,
+        12,
+        3
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "arm_l",
+      "material": "camo",
+      "position": [
+        -10,
+        20,
+        0
+      ],
+      "size": [
+        5,
+        14,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        -12
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "arm_r",
+      "material": "camo",
+      "position": [
+        10,
+        20,
+        0
+      ],
+      "size": [
+        5,
+        14,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        12
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "leg_l",
+      "material": "camo",
+      "position": [
+        -4,
+        7,
+        0
+      ],
+      "size": [
+        6,
+        14,
+        7
+      ]
+    },
+    {
+      "shape": "capsule",
+      "part": "leg_r",
+      "material": "camo",
+      "position": [
+        4,
+        7,
+        0
+      ],
+      "size": [
+        6,
+        14,
+        7
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "weapon",
+      "material": "weapon",
+      "position": [
+        1,
+        18,
+        8
+      ],
+      "size": [
+        21,
+        2,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        12
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "snout",
+      "material": "dark",
+      "position": [
+        -2,
+        29,
+        8
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "snout",
+      "material": "dark",
+      "position": [
+        2,
+        29,
+        8
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "arm_l",
+      "material": "skin",
+      "position": [
+        -9,
+        15,
+        4
+      ],
+      "size": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "shape": "ellipsoid",
+      "part": "arm_r",
+      "material": "skin",
+      "position": [
+        9,
+        15,
+        4
+      ],
+      "size": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "leg_l",
+      "material": "boot",
+      "position": [
+        -4,
+        2,
+        1
+      ],
+      "size": [
+        6,
+        4,
+        8
+      ]
+    },
+    {
+      "shape": "box",
+      "part": "leg_r",
+      "material": "boot",
+      "position": [
+        4,
+        2,
+        1
+      ],
+      "size": [
+        6,
+        4,
+        8
+      ]
+    }
+  ]
+}

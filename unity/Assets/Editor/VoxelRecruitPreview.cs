@@ -59,7 +59,13 @@ public sealed class VoxelRecruitPreview : EditorWindow
         Reset();
     }
 
-    void Reset() { unit = new VoxelUnit(sprite, sw, sh, Random.Range(1, 9999)); last = EditorApplication.timeSinceStartup; }
+    void Reset()
+    {
+        string name = source == 0 ? "recruit" : source == 1 ? "fat-pig" : null;
+        string path = name == null ? null : Path.Combine(Application.dataPath, "Data/Voxel/" + name + ".json");
+        unit = path != null && File.Exists(path) ? new VoxelUnit(File.ReadAllText(path), Random.Range(1, 9999)) : new VoxelUnit(sprite, sw, sh, Random.Range(1, 9999));
+        last = EditorApplication.timeSinceStartup;
+    }
 
     void Update()
     {

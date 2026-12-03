@@ -112,6 +112,68 @@ namespace Treeline.Render.Voxel
             foreach (var p in pieces) Normals(p);
         }
 
+        /// <summary>Create a unit from a shape recipe.</summary>
+        public VoxelUnit(string recipe, int seed = 1, bool defender = false)
+        {
+            this.defender = defender;
+            rng = new Random(seed);
+            body = new Piece { Walks = true };
+            var helmet = new Piece { AttachedTo = body };
+            var weapon = new Piece { AttachedTo = body };
+            pieces.Add(body); pieces.Add(helmet); pieces.Add(weapon);
+            var voxels = VoxelRecipe.Rasterize(VoxelRecipe.Parse(recipe));
+            var occupied = new HashSet<long>();
+            foreach (var v in voxels) occupied.Add(Key(v.X, v.Y, v.Z));
+            foreach (var v in voxels)
+            {
+                Part part = RecipePart(v.Part);
+                bool surface = !occupied.Contains(Key(v.X+1,v.Y,v.Z)) || !occupied.Contains(Key(v.X-1,v.Y,v.Z)) ||
+                    !occupied.Contains(Key(v.X,v.Y+1,v.Z)) || !occupied.Contains(Key(v.X,v.Y-1,v.Z)) ||
+                    !occupied.Contains(Key(v.X,v.Y,v.Z+1)) || !occupied.Contains(Key(v.X,v.Y,v.Z-1));
+                uint color = surface || part == Part.Helmet || part == Part.Weapon || defender
+                    ? RecipeColor(v.Material, v.X, v.Y, v.Z) : Inside(part, v.X, v.Y, v.Z, 40);
+                var voxel = new Vox { X = v.X, Y = v.Y, Z = v.Z, Part = part, Color = color };
+                (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(voxel);
+            }
+            foreach (var piece in pieces) Normals(piece);
+        }
+
+        static Part RecipePart(string name)
+        {
+            switch (name)
+            {
+                case "head": case "ear": case "snout": return Part.Head;
+                case "helmet": return Part.Helmet;
+                case "weapon": return Part.Weapon;
+                case "leg_l": return Part.LegLeft;
+                case "leg_r": return Part.LegRight;
+                default: return Part.Body;
+            }
+        }
+
+        static uint RecipeColor(string material, int x, int y, int z)
+        {
+            uint color;
+            switch (material)
+            {
+                case "skin": color = 0xFF8498C0; break;
+                case "helmet": color = 0xFF4A514F; break;
+                case "vest": color = 0xFF49566B; break;
+                case "weapon": color = 0xFF353635; break;
+                case "camo": color = 0xFF4B5B70; break;
+                case "boot": color = 0xFF343E49; break;
+                case "dark": color = 0xFF282D32; break;
+                default: throw new FormatException("Unknown material: " + material);
+            }
+            unchecked
+            {
+                int hash = (x >> 2) * 73856093 ^ (y >> 2) * 19349663 ^ (z >> 2) * 83492791;
+                hash ^= hash >> 13; hash *= 1274126177;
+                float shade = material == "camo" ? (hash & 3) == 0 ? 0.70f : (hash & 3) == 1 ? 1.18f : 1f : 0.95f + (hash & 3) * 0.025f;
+                return Shade(color, shade);
+            }
+        }
+
         // ---------- hits ----------
 
         /// <summary>Hit the unit. dirX is the shot direction on the field (+1: the shot travels to +x).</summary>

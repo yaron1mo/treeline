@@ -20,7 +20,7 @@ static class VoxelDemo
         const int W = 220, H = 200, Fps = 20;
         foreach (HitKind kind in Enum.GetValues(typeof(HitKind)))
         {
-            var u = new VoxelUnit(px, w, h, 7 + (int)kind);
+            var u = a.Length > 5 ? new VoxelUnit(File.ReadAllText(a[5]), 7 + (int)kind) : new VoxelUnit(px, w, h, 7 + (int)kind);
             var frame = new uint[W * H]; var depth = new float[W * H];
             for (int f = 0; f < 48; f++)
             {
