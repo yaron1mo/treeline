@@ -23,6 +23,9 @@ public sealed class VoxelRecruitPreview : EditorWindow
     readonly float[] depth = new float[W * H];
     readonly Color32[] pixels = new Color32[W * H];
     Texture2D frame;
+    PreviewRenderUtility meshPreview;
+    Material meshMaterial;
+    bool showMesh;
     double last;
     float yaw = 20, pitch = 12, walk;
     int source, side = 1;
@@ -34,10 +37,18 @@ public sealed class VoxelRecruitPreview : EditorWindow
     void OnEnable()
     {
         frame = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        meshPreview = new PreviewRenderUtility();
+        var shader = Shader.Find("Treeline/VoxelVertexColor");
+        if (shader != null) meshMaterial = new Material(shader);
         Load();
     }
 
-    void OnDisable() { if (frame) DestroyImmediate(frame); }
+    void OnDisable()
+    {
+        if (frame) DestroyImmediate(frame);
+        if (meshMaterial) DestroyImmediate(meshMaterial);
+        if (meshPreview != null) meshPreview.Cleanup();
+    }
 
     void Load()
     {
@@ -90,8 +101,28 @@ public sealed class VoxelRecruitPreview : EditorWindow
         GUILayout.EndHorizontal();
         yaw = EditorGUILayout.Slider("Turn (yaw)", yaw, -90, 90);
         pitch = EditorGUILayout.Slider("Camera tilt", pitch, 0, 60);
+        showMesh = EditorGUILayout.Toggle("Unity mesh", showMesh);
         Rect area = GUILayoutUtility.GetRect(1, 10000, 1, 10000);
         if (Event.current.type != EventType.Repaint) return;
+        if (showMesh && meshMaterial != null)
+        {
+            Mesh mesh = VoxelMeshBuilder.Build(unit, walk);
+            meshPreview.BeginPreview(area, GUIStyle.none);
+            var camera = meshPreview.camera;
+            camera.orthographic = true;
+            camera.orthographicSize = 30;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color32(196, 178, 132, 255);
+            Vector3 target = new Vector3(0, 18, 0);
+            float a = yaw * Mathf.Deg2Rad, p = pitch * Mathf.Deg2Rad;
+            camera.transform.position = target + new Vector3(-Mathf.Sin(a)*Mathf.Cos(p), Mathf.Sin(p), Mathf.Cos(a)*Mathf.Cos(p))*100;
+            camera.transform.LookAt(target);
+            meshPreview.DrawMesh(mesh, Matrix4x4.identity, meshMaterial, 0);
+            meshPreview.Render();
+            GUI.DrawTexture(area, meshPreview.EndPreview(), ScaleMode.ScaleToFit);
+            DestroyImmediate(mesh);
+            return;
+        }
         for (int i = 0; i < buffer.Length; i++) { buffer[i] = 0xFF84B2C4; depth[i] = float.NegativeInfinity; }
         unit.Draw(buffer, depth, W, H, yaw, pitch, 2, walk);
         for (int y = 0; y < H; y++)

@@ -1,3 +1,5 @@
+2026-12-03 ? [codex] Render ? Add a Unity mesh with cube faces and corner shading.
+
 2026-12-03 ? [codex] Render and Data ? Separate the rib pairs in both recipes and check the inside layers.
 
 2026-12-03 ? [codex] Render ? Exclude helmets and weapons from the body layer check.

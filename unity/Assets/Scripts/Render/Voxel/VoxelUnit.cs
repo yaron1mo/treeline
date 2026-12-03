@@ -9,6 +9,20 @@ namespace Treeline.Render.Voxel
     /// <summary>Body parts. A hit on one part does not destroy the others (the helmet and the weapon stay whole).</summary>
     public enum Part : byte { Body, Head, Helmet, Weapon, LegLeft, LegRight }
 
+    public struct VoxelMeshCell
+    {
+        public int X, Y, Z;
+        public uint Color;
+        public float OffsetZ;
+    }
+
+    public sealed class VoxelMeshPiece
+    {
+        public VoxelMeshCell[] Cells;
+        public float[] Rotation;
+        public float X, Y, Z;
+    }
+
     /// <summary>
     /// A destructible voxel unit built from one approved sprite (prototype, Yaroslav 2026-12-02).
     /// Pure C# (no UnityEngine): the Unity editor preview and the offline GIF tool use the same code.
@@ -418,6 +432,36 @@ namespace Treeline.Render.Voxel
         }
 
         // ---------- drawing ----------
+
+        /// <summary>Copy the current pieces for the Unity mesh renderer.</summary>
+        public VoxelMeshPiece[] MeshPieces(float walkPhase = 0)
+        {
+            var result = new VoxelMeshPiece[pieces.Count];
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var piece = pieces[i];
+                var transform = piece.AttachedTo ?? piece;
+                var cells = new VoxelMeshCell[piece.V.Count];
+                float swing = Dead ? 0 : (float)Math.Sin(walkPhase) * 3f;
+                float ox = cells.Length == 0 ? 0 : piece.V[0].X - (float)Math.Round(piece.V[0].X);
+                float oy = cells.Length == 0 ? 0 : piece.V[0].Y - (float)Math.Round(piece.V[0].Y);
+                float oz = cells.Length == 0 ? 0 : piece.V[0].Z - (float)Math.Round(piece.V[0].Z);
+                for (int j = 0; j < cells.Length; j++)
+                {
+                    var v = piece.V[j];
+                    cells[j] = new VoxelMeshCell { X = (int)Math.Round(v.X - ox), Y = (int)Math.Round(v.Y - oy),
+                        Z = (int)Math.Round(v.Z - oz), Color = v.Color,
+                        OffsetZ = piece == body && body.Walks && (v.Part == Part.LegLeft || v.Part == Part.LegRight)
+                            ? (v.Part == Part.LegLeft ? swing : -swing) * (1 - v.Y / 10f) : 0 };
+                }
+                var r = transform.R;
+                result[i] = new VoxelMeshPiece { Cells = cells, Rotation = (float[])transform.R.Clone(),
+                    X = transform.Px + r[0] * ox + r[1] * oy + r[2] * oz,
+                    Y = transform.Py + r[3] * ox + r[4] * oy + r[5] * oz,
+                    Z = transform.Pz + r[6] * ox + r[7] * oy + r[8] * oz };
+            }
+            return result;
+        }
 
         /// <summary>
         /// Draw into an RGBA buffer (row 0 at the top). yaw in degrees turns the unit; pitch is the game camera
