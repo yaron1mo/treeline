@@ -136,8 +136,12 @@ namespace Treeline.Render.Voxel
                 bool surface = !occupied.Contains(Key(v.X+1,v.Y,v.Z)) || !occupied.Contains(Key(v.X-1,v.Y,v.Z)) ||
                     !occupied.Contains(Key(v.X,v.Y+1,v.Z)) || !occupied.Contains(Key(v.X,v.Y-1,v.Z)) ||
                     !occupied.Contains(Key(v.X,v.Y,v.Z+1)) || !occupied.Contains(Key(v.X,v.Y,v.Z-1));
+                bool underSurface = !occupied.Contains(Key(v.X+2,v.Y,v.Z)) || !occupied.Contains(Key(v.X-2,v.Y,v.Z)) ||
+                    !occupied.Contains(Key(v.X,v.Y+2,v.Z)) || !occupied.Contains(Key(v.X,v.Y-2,v.Z)) ||
+                    !occupied.Contains(Key(v.X,v.Y,v.Z+2)) || !occupied.Contains(Key(v.X,v.Y,v.Z-2));
                 uint color = surface || part == Part.Helmet || part == Part.Weapon || defender
                     ? RecipeColor(v.Material, v.X, v.Y, v.Z)
+                    : underSurface && v.Material != "skin" ? RecipeColor("skin", v.X, v.Y, v.Z)
                     : bones.Contains(Key(v.X, v.Y, v.Z)) ? 0xFFB7C4C5 : FleshColor(v.X, v.Y, v.Z);
                 var voxel = new Vox { X = v.X, Y = v.Y, Z = v.Z, Part = part, Color = color };
                 (part == Part.Helmet ? helmet : part == Part.Weapon ? weapon : body).V.Add(voxel);
@@ -402,7 +406,6 @@ namespace Treeline.Render.Voxel
             float a = yawDeg * (float)Math.PI / 180, p = pitchDeg * (float)Math.PI / 180;
             float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a), cp = (float)Math.Cos(p), sp = (float)Math.Sin(p);
             float ox = w * 0.5f, oy = h * 0.78f;
-            float lx = -0.55f, ly = 0.75f, lz = 0.35f;   // light direction (to the light)
             float swing = Dead ? 0 : (float)Math.Sin(walkPhase) * 3f;
 
             cam = new Cam { Ca = ca, Sa = sa, Cp = cp, Sp = sp, Ox = ox, Oy = oy, Scale = scale, W = w, H = h, Dst = dst, Depth = depth };
@@ -415,6 +418,8 @@ namespace Treeline.Render.Voxel
                 {
                     var R = pc.AttachedTo != null ? pc.AttachedTo.R : pc.R;
                     var src = pc.AttachedTo ?? pc;
+                    var occupied = new HashSet<long>();
+                    if (!shadow) foreach (var voxel in pc.V) occupied.Add(Key(voxel.X, voxel.Y, voxel.Z));
                     foreach (var v in pc.V)
                     {
                         float vx = v.X, vy = v.Y, vz = v.Z;
@@ -424,11 +429,7 @@ namespace Treeline.Render.Voxel
                         float wy = src.Py + R[3] * vx + R[4] * vy + R[5] * vz;
                         float wz = src.Pz + R[6] * vx + R[7] * vy + R[8] * vz;
                         if (shadow) { Plot(cam, wx + wy * 0.75f, 0, wz - wy * 0.35f, 0, true); continue; }
-                        float nx = R[0] * v.Nx + R[1] * v.Ny + R[2] * v.Nz;
-                        float ny = R[3] * v.Nx + R[4] * v.Ny + R[5] * v.Nz;
-                        float nz = R[6] * v.Nx + R[7] * v.Ny + R[8] * v.Nz;
-                        float lit = 0.62f + 0.48f * Math.Max(0, nx * lx + ny * ly + nz * lz);
-                        Plot(cam, wx, wy, wz, Shade(v.Color, lit), false);
+                        DrawCube(cam, occupied, v, vx, vy, vz, src, R);
                     }
                 }
                 foreach (var q in particles)
@@ -440,6 +441,64 @@ namespace Treeline.Render.Voxel
 
         sealed class Cam { public float Ca, Sa, Cp, Sp, Ox, Oy; public int Scale, W, H; public uint[] Dst; public float[] Depth; }
         Cam cam;
+
+        // Each face has a normal and two axes in the local voxel grid.
+        static readonly int[,] FaceAxes = {
+            { 1,0,0, 0,1,0, 0,0,1 }, { -1,0,0, 0,1,0, 0,0,1 },
+            { 0,1,0, 1,0,0, 0,0,1 }, { 0,-1,0, 1,0,0, 0,0,1 },
+            { 0,0,1, 1,0,0, 0,1,0 }, { 0,0,-1, 1,0,0, 0,1,0 }
+        };
+        struct ScreenVertex { public float X, Y, Z, Light; }
+
+        static void DrawCube(Cam c, HashSet<long> occupied, Vox voxel, float x, float y, float z, Piece src, float[] r)
+        {
+            for (int face = 0; face < 6; face++)
+            {
+                int nx=FaceAxes[face,0], ny=FaceAxes[face,1], nz=FaceAxes[face,2];
+                if (occupied.Contains(Key(voxel.X+nx, voxel.Y+ny, voxel.Z+nz))) continue;
+                float wx = r[0]*nx+r[1]*ny+r[2]*nz, wy = r[3]*nx+r[4]*ny+r[5]*nz, wz = r[6]*nx+r[7]*ny+r[8]*nz;
+                if ((-c.Sa*c.Cp)*wx+c.Sp*wy+(c.Ca*c.Cp)*wz <= 0) continue;
+                float light = 0.68f + 0.25f*Math.Max(0, wy) + 0.12f*Math.Max(0, -wx);
+                var vertices = new ScreenVertex[4];
+                for (int k = 0; k < 4; k++)
+                {
+                    int u = k == 0 || k == 3 ? -1 : 1, v = k < 2 ? -1 : 1;
+                    int ux=FaceAxes[face,3]*u, uy=FaceAxes[face,4]*u, uz=FaceAxes[face,5]*u;
+                    int vx=FaceAxes[face,6]*v, vy=FaceAxes[face,7]*v, vz=FaceAxes[face,8]*v;
+                    bool a=occupied.Contains(Key(voxel.X+nx+ux,voxel.Y+ny+uy,voxel.Z+nz+uz));
+                    bool b=occupied.Contains(Key(voxel.X+nx+vx,voxel.Y+ny+vy,voxel.Z+nz+vz));
+                    bool corner=occupied.Contains(Key(voxel.X+nx+ux+vx,voxel.Y+ny+uy+vy,voxel.Z+nz+uz+vz));
+                    int ao = a && b ? 3 : (a ? 1 : 0)+(b ? 1 : 0)+(corner ? 1 : 0);
+                    float px=x+(nx+ux+vx)*0.5f, py=y+(ny+uy+vy)*0.5f, pz=z+(nz+uz+vz)*0.5f;
+                    float tx=src.Px+r[0]*px+r[1]*py+r[2]*pz, ty=src.Py+r[3]*px+r[4]*py+r[5]*pz, tz=src.Pz+r[6]*px+r[7]*py+r[8]*pz;
+                    float rx=tx*c.Ca+tz*c.Sa, rz=tz*c.Ca-tx*c.Sa;
+                    vertices[k]=new ScreenVertex { X=c.Ox+rx*c.Scale, Y=c.Oy+(-ty*c.Cp+rz*c.Sp)*c.Scale,
+                        Z=rz*c.Cp+ty*c.Sp, Light=light*(1-ao*0.15f) };
+                }
+                Triangle(c, vertices[0], vertices[1], vertices[2], voxel.Color);
+                Triangle(c, vertices[0], vertices[2], vertices[3], voxel.Color);
+            }
+        }
+        static void Triangle(Cam c, ScreenVertex a, ScreenVertex b, ScreenVertex d, uint color)
+        {
+            float area=(b.X-a.X)*(d.Y-a.Y)-(b.Y-a.Y)*(d.X-a.X);
+            if (Math.Abs(area)<1e-6f) return;
+            int minX=Math.Max(0,(int)Math.Floor(Math.Min(a.X,Math.Min(b.X,d.X))));
+            int maxX=Math.Min(c.W-1,(int)Math.Ceiling(Math.Max(a.X,Math.Max(b.X,d.X))));
+            int minY=Math.Max(0,(int)Math.Floor(Math.Min(a.Y,Math.Min(b.Y,d.Y))));
+            int maxY=Math.Min(c.H-1,(int)Math.Ceiling(Math.Max(a.Y,Math.Max(b.Y,d.Y))));
+            for (int y=minY; y<=maxY; y++) for (int x=minX; x<=maxX; x++)
+            {
+                float px=x+0.5f, py=y+0.5f;
+                float u=((b.X-px)*(d.Y-py)-(b.Y-py)*(d.X-px))/area;
+                float v=((d.X-px)*(a.Y-py)-(d.Y-py)*(a.X-px))/area;
+                float w=1-u-v;
+                if (u < -0.0001f || v < -0.0001f || w < -0.0001f) continue;
+                float depth=u*a.Z+v*b.Z+w*d.Z; int index=y*c.W+x;
+                if (depth <= c.Depth[index]) continue;
+                c.Depth[index]=depth; c.Dst[index]=Shade(color,u*a.Light+v*b.Light+w*d.Light);
+            }
+        }
 
         static void Plot(Cam c, float x, float y, float z, uint col, bool shadow)
         {

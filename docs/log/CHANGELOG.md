@@ -1,3 +1,7 @@
+2026-12-03 ? [codex] Render ? Add draft turn GIFs and hit comparisons for the first 2 recipes.
+
+2026-12-03 ? [codex] Render ? Draw cube faces with corner shading in the preview and GIF tool.
+
 2026-12-03 ? [codex] Render and Data ? Add flesh tones and bone shapes to the first recipes.
 
 2026-12-03 ? [codex] Render and Data ? Add first voxel recipes and connect them to the preview and hit code.
