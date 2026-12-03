@@ -1,0 +1,25 @@
+bot,runs,mean_last_wave,median_last_wave,max_last_wave,reached_cap,tree_complete_runs,assault_complete_wave_mean,assault_complete_wave_median,assault_complete_runs,drones_complete_wave_mean,drones_complete_wave_median,drones_complete_runs,intelligence_complete_wave_mean,intelligence_complete_wave_median,intelligence_complete_runs,tree_wave_mean,tree_wave_median,ratio_to_other_bots,flag_over_15pct,set
+branch_infantry,24,19.417,21.0,27,0,10,5.0,5.0,24,13.64,15,11,15.5,15.0,10,15.5,15.0,0.928,,x5
+branch_birds,24,22.667,23.0,26,0,22,10.23,10.0,22,6.09,5,23,12.95,15.0,22,12.95,15.0,1.143,,x5
+branch_recon,24,19.625,17.5,26,0,10,6.74,5,23,15.0,15.0,10,15.91,15,11,16.0,15.0,0.941,,x5
+mixed,24,20.458,22.0,24,0,14,11.94,10.0,18,13.57,15.0,14,16.43,15.0,14,16.43,15.0,0.995,,x5
+branch_infantry,24,15.208,14.0,20,0,0,,,0,,,0,,,0,,,0.877,,x1
+branch_birds,24,17.542,17.0,22,0,0,,,0,,,0,,,0,,,1.059,,x1
+branch_recon,24,19.25,20.0,24,0,0,,,0,,,0,,,0,,,1.203,YES,x1
+mixed,24,15.25,14.0,21,0,0,,,0,,,0,,,0,,,0.88,,x1
+branch_infantry,24,17.375,16.0,23,0,8,5.43,5,23,13.12,15.0,8,16.88,15.0,8,16.88,15.0,0.846,,x5 howitzer x0.85 (-15%)
+branch_birds,24,22.292,23.0,24,0,21,10.68,10.0,22,6.14,5.0,22,13.33,15,21,13.33,15,1.18,YES,x5 howitzer x0.85 (-15%)
+branch_recon,24,18.917,18.0,24,0,4,7.73,10.0,22,15.0,15,5,16.25,15.0,4,16.25,15.0,0.945,,x5 howitzer x0.85 (-15%)
+mixed,24,20.375,22.0,25,0,17,10.0,10.0,18,12.06,10,17,15.59,15,17,15.59,15,1.043,,x5 howitzer x0.85 (-15%)
+branch_infantry,24,17.458,16.0,23,0,8,5.43,5,23,13.12,15.0,8,16.88,15.0,8,16.88,15.0,0.864,,x5 howitzer x0.70 (-30%)
+branch_birds,24,22.25,23.0,25,0,21,10.68,10.0,22,6.14,5.0,22,13.33,15,21,13.33,15,1.196,YES,x5 howitzer x0.70 (-30%)
+branch_recon,24,18.25,16.5,25,0,5,7.5,7.5,20,15.0,15,5,17.0,15,5,17.0,15,0.915,,x5 howitzer x0.70 (-30%)
+mixed,24,20.125,22.0,25,0,16,10.0,10,17,11.88,10.0,16,14.69,15.0,16,14.69,15.0,1.042,,x5 howitzer x0.70 (-30%)
+branch_infantry,24,14.792,14.5,18,0,0,,,0,,,0,,,0,,,0.923,,x1 howitzer x0.85 (-15%)
+branch_birds,24,14.833,14.0,21,0,0,,,0,,,0,,,0,,,0.926,,x1 howitzer x0.85 (-15%)
+branch_recon,24,17.708,17.0,26,0,0,,,0,,,0,,,0,,,1.176,YES,x1 howitzer x0.85 (-15%)
+mixed,24,15.542,14.0,22,0,0,,,0,,,0,,,0,,,0.985,,x1 howitzer x0.85 (-15%)
+branch_infantry,24,14.792,14.5,18,0,0,,,0,,,0,,,0,,,0.927,,x1 howitzer x0.70 (-30%)
+branch_birds,24,14.833,14.0,21,0,0,,,0,,,0,,,0,,,0.93,,x1 howitzer x0.70 (-30%)
+branch_recon,24,17.5,17.0,25,0,0,,,0,,,0,,,0,,,1.162,YES,x1 howitzer x0.70 (-30%)
+mixed,24,15.542,14.0,22,0,0,,,0,,,0,,,0,,,0.989,,x1 howitzer x0.70 (-30%)

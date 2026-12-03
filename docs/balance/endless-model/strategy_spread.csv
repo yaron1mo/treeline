@@ -1,0 +1,5 @@
+strategy,runs,mean_last_wave,max_last_wave,mean_cost_spent,ratio_to_best
+infantry_fort,5,20.0,24,18.0,0.971
+drones_fpv,5,17.0,19,15.0,0.825
+artillery_recon,5,20.6,24,18.2,1.0
+mixed,5,17.6,21,17.0,0.854
