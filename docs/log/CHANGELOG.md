@@ -1,3 +1,4 @@
+2026-12-04 ? [mistral] balance ? issue #148: smart bot in the endless model (uses the units its nodes open, threat-based slot picks and upgrade paths, reads the next wave only with a Radio intercepts node), wave-time logging, count_target horde port, driver tools/balance/smart_bot.py + rules/waves; no data value changed.
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
