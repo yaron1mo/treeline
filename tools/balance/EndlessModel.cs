@@ -492,16 +492,18 @@ static class EndlessModel
         shop.Squad.Clear();
         foreach (var id in new[] { "rifle_squad", "grenadier", "mortar", "recon_drone" })
             if (Placeable(id, meta)) shop.Squad.Add(id);
+        // The slot list is ordered by the threat, because Types() fields only the first Slots ids: the direct
+        // counters come before the drone branch and the UGVs, so every opened unit gets its chance.
         var picks = new List<string>();
         if (p.Armoured > 0) picks.Add("stugna");
         if (p.Air > 0) picks.Add("igla");
+        if (Owns(owned, "d3") && p.EnemyDrones > 0) picks.Add("ew_station");
         if (p.Special > 0) picks.Add("sniper");
-        if (p.Infantry >= 8 || (p.Total > 0 && p.Infantry * 2 >= p.Total)) picks.Add("machine_gun");
+        if (p.Infantry >= 8 || (p.Total > 0 && p.Infantry * 2 >= p.Total)) { picks.Add("machine_gun"); if (Owns(owned, "a6")) picks.Add("ugv_mg"); }
         if (Owns(owned, "d1")) picks.Add("bomber_operator");
         if (Owns(owned, "d2")) picks.Add("fpv_operator");
         if (Owns(owned, "d5")) picks.Add("fpv_fibre_operator");
-        if (Owns(owned, "d3") && p.EnemyDrones > 0) picks.Add("ew_station");
-        if (Owns(owned, "a6")) { picks.Add("ugv_mg"); picks.Add("ugv_grenade"); }
+        if (Owns(owned, "a6")) picks.Add("ugv_grenade");
         foreach (var id in picks)
             if (Placeable(id, meta) && !shop.Squad.Exists(x => x.Equals(id, StringComparison.OrdinalIgnoreCase)))
                 shop.Squad.Add(id);

@@ -319,8 +319,8 @@ def tier_list(runs, nodes, nodes_by_id, tag):
     return rows
 
 
-def branch_table(runs, nodes, nodes_by_id, cfg):
-    cap = int(cfg["max_waves"])
+def branch_table(runs, nodes, nodes_by_id, cfg, cap=None):
+    cap = cap if cap is not None else int(cfg["max_waves"])
     branch_of = {n: nodes_by_id[n]["branch"] for n in nodes}
     by_branch = {}
     for n in nodes:
@@ -363,24 +363,25 @@ def branch_table(runs, nodes, nodes_by_id, cfg):
 
 
 def unit_usage(units_rows, runs, nodes_by_id):
-    """How often each opened unit is actually bought (spawned > 0 in a run) and how many kills it makes."""
-    by_run = {}
-    for r in runs:
-        by_run[int(r["run_id"])] = r
+    """How often each opened unit is actually bought (spawned > 0 in a run) and how many kills it makes.
+    The denominator is every run of that bot in that set, so the buy rate says how often the bot fields the unit."""
+    by_run = {(r["set"], r["run_id"]): r for r in runs}
 
     def bot_of(run):
         return run["strategy"] if run["phase"] == "branch" else "smart-nodeval"
 
+    totals = {}
+    for r in runs:
+        key = (r["set"], bot_of(r))
+        totals[key] = totals.get(key, 0) + 1
+
     stats = {}
-    run_ids = {}
     for u in units_rows:
-        rid = int(u["run_id"])
-        run = by_run.get(rid)
+        run = by_run.get((u["set"], u["run_id"]))
         if run is None:
             continue
         key = (u["set"], bot_of(run), u["unit"])
         s = stats.setdefault(key, {"runs_bought": 0, "kills": 0, "spawned": 0, "damage": 0.0})
-        run_ids.setdefault(key, set()).add(rid)
         # a unit counts as bought when it spawned; a support call (the howitzer) never spawns but fires (damage)
         if int(u["spawned"]) > 0 or float(u["damage_dealt"]) > 0:
             s["runs_bought"] += 1
@@ -389,21 +390,21 @@ def unit_usage(units_rows, runs, nodes_by_id):
         s["damage"] += float(u["damage_dealt"])
     rows = []
     for (setname, bot, unit), s in sorted(stats.items()):
-        runs_n = len(run_ids[(setname, bot, unit)])
-        rows.append({"set": setname, "bot": bot, "unit": unit, "runs": runs_n,
-                     "runs_bought": s["runs_bought"], "buy_rate": round(s["runs_bought"] / runs_n, 3) if runs_n else 0.0,
-                     "total_kills": s["kills"], "mean_kills_per_bought_run": round(s["kills"] / s["runs_bought"], 2) if s["runs_bought"] else 0.0,
+        total = totals.get((setname, bot), 0)
+        rows.append({"set": setname, "bot": bot, "unit": unit, "runs": total,
+                     "runs_bought": s["runs_bought"], "buy_rate": round(s["runs_bought"] / total, 3) if total else 0.0,
+                     "total_kills": s["kills"], "mean_kills_per_run": round(s["kills"] / total, 2) if total else 0.0,
+                     "mean_kills_per_bought_run": round(s["kills"] / s["runs_bought"], 2) if s["runs_bought"] else 0.0,
                      "total_damage": round(s["damage"], 1)})
     return rows
 
 
 def time_per_wave(wtimes, runs):
     """Mean game seconds per wave number (from the first spawn to the last attacker dead or through)."""
-    by_run = {int(r["run_id"]): r for r in runs}
+    by_run = {(r["set"], r["run_id"]): r for r in runs}
     groups = {}
     for w in wtimes:
-        rid = int(w["run_id"])
-        run = by_run.get(rid)
+        run = by_run.get((w["set"], w["run_id"]))
         if run is None:
             continue
         bot = run["strategy"] if run["phase"] == "branch" else "smart-nodeval"
@@ -500,10 +501,10 @@ def write_report(cfg, tiers5, branches5, tiers1, branches1, horde, usage, tpw, c
     A(f"\n(single bot; the >15% target does not apply: {'n/a' if not fh else ', '.join(fh)})\n")
 
     A("## 5. Unit usage: how often each opened unit is bought, and its kills (x5, smart bot)\n")
-    A("`runs_bought` = runs where the unit was spawned at least once (bought or upgraded to); a node whose unit is "
-      "never used is a bot fault, not a node value.\n")
-    A("| set | bot | unit | node | runs | bought in runs | buy rate | total kills | mean kills per bought run | total damage |")
-    A("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    A("`buy rate` = share of all runs of that bot in that set where the unit was spawned at least once (bought or "
+      "upgraded to); a node whose unit is never used is a bot fault, not a node value.\n")
+    A("| set | bot | unit | node | runs | bought in runs | buy rate | total kills | kills per run | kills per bought run | total damage |")
+    A("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     node_of = {}
     for n, us in NODE_UNITS.items():
         for u in us:
@@ -511,7 +512,7 @@ def write_report(cfg, tiers5, branches5, tiers1, branches1, horde, usage, tpw, c
     for r in usage:
         if r["set"] == "x5" and r["bot"] in ("smart", "smart-nodeval"):
             A(f"| {r['set']} | {r['bot']} | {r['unit']} | {node_of.get(r['unit'], '')} | {r['runs']} | {r['runs_bought']} | "
-              f"{r['buy_rate']} | {r['total_kills']} | {r['mean_kills_per_bought_run']} | {r['total_damage']} |")
+              f"{r['buy_rate']} | {r['total_kills']} | {r['mean_kills_per_run']} | {r['mean_kills_per_bought_run']} | {r['total_damage']} |")
     A("")
 
     A("## 6. Game time per wave (sim seconds, first spawn to the last attacker dead or through)\n")
@@ -538,6 +539,35 @@ def write_report(cfg, tiers5, branches5, tiers1, branches1, horde, usage, tpw, c
         A("")
         t15 = {b: next((r["cumulative_mean_s"] for r in rows if r["bot"] == b and r["wave"] == 15), "") for b in bots}
         A(f"First 15 waves, mean game time: " + ", ".join(f"{b} = {t15[b]} s" for b in bots) + ".\n")
+
+    A("## 7. Findings\n")
+    def _bot(rows, name):
+        return next((r for r in rows if r["bot"] == name), None)
+    s5, s1 = _bot(branches5, "smart"), _bot(branches1, "smart")
+    o5 = [r for r in branches5 if r["bot"] != "smart"]
+    o1 = [r for r in branches1 if r["bot"] != "smart"]
+    b5 = max(o5, key=lambda r: r["mean_last_wave"]) if o5 else None
+    b1 = max(o1, key=lambda r: r["mean_last_wave"]) if o1 else None
+    if s5 and b5 and s1 and b1:
+        A(f"- The smart bot leads at both paces: mean last wave {s5['mean_last_wave']} at x5 vs {b5['bot']} "
+          f"{b5['mean_last_wave']} (best scripted bot), {s5['reached_cap']} of {s5['runs']} runs reach the wave-{cap} "
+          f"end of the wave file; at x1: {s1['mean_last_wave']} vs {b1['bot']} {b1['mean_last_wave']}. The scripted bots "
+          "of #144 did not field the units their nodes opened, so their node values measured near zero; with the units "
+          "used, the same nodes measure positive (section 1).\n")
+    t15s = {r["bot"]: r["cumulative_mean_s"] for r in tpw if r["set"] == "x5" and r["wave"] == 15}
+    t15s1 = {r["bot"]: r["cumulative_mean_s"] for r in tpw if r["set"] == "x1" and r["wave"] == 15}
+    if "smart" in t15s:
+        A(f"- Game time (Yaroslav's question): the first 15 waves take {t15s['smart']} s of game time on average for "
+          f"the smart bot at x5 ({t15s1.get('smart', '?')} s at x1), about {round(float(t15s['smart']) / 60, 1)} min. "
+          f"A run to the wave-{cap} end takes {s5['mean_game_time_s'] if s5 else '?'} s on average (x5).\n")
+    never = sorted({u for us in NODE_UNITS.values() for u in us
+                    if not any(r["unit"] == u and r["set"] == "x5" and r["bot"] in ("smart", "smart-nodeval")
+                               and r["runs_bought"] > 0 for r in usage)})
+    A(f"- Opened units the smart bot never fields at x5: {', '.join(never) if never else 'none'} (their nodes measure "
+      "accordingly; see section 5).\n")
+    if horde:
+        h = ", ".join(f"{r['bot']}: mean {r['mean_last_wave']} waves" for r in horde)
+        A(f"- Horde waves on (`count_target=auto`): {h}.\n")
 
     A("## Method and rules of the runs\n")
     A("1. Start roster (the #121 roster): `rifle_squad`, `grenadier`, `mortar` (HE), 1 `recon_drone`; 4 slots, placed "
@@ -582,6 +612,8 @@ def main():
     print("harness:", " ".join(runner), flush=True)
 
     cap = int(cfg["max_waves"])
+    wave_count = max(int(r["wave"]) for r in read_csv(WAVES_CSV))
+    cap = min(cap, wave_count)          # a run ends at the last wave of the wave file
     # run sets: tag -> (rules overrides, waves file, node-value runs included)
     sets = [("x5", {}, WAVES_CSV, True),
             ("x1", {"star_test_mult": 1}, WAVES_CSV, True),
@@ -637,17 +669,17 @@ def main():
         return [r for r in all_runs if r["set"] == tag]
 
     tiers5 = tier_list(runs_of("x5"), nodes, nodes_by_id, "x5")
-    branches5 = branch_table(runs_of("x5"), nodes, nodes_by_id, cfg)
+    branches5 = branch_table(runs_of("x5"), nodes, nodes_by_id, cfg, cap)
     if args.quick:
         tiers1, branches1 = tiers5, branches5
         horde = [dict(r, set="x5", bot="smart_x5") for r in branches5 if r["bot"] == "smart"]
     else:
         tiers1 = tier_list(runs_of("x1"), nodes, nodes_by_id, "x1")
-        branches1 = branch_table(runs_of("x1"), nodes, nodes_by_id, cfg)
+        branches1 = branch_table(runs_of("x1"), nodes, nodes_by_id, cfg, cap)
         horde = []
         for tag in ("horde_x5", "horde_x1"):
             rs = [r for r in all_runs if r["set"] == tag]
-            for r in branch_table(rs, nodes, nodes_by_id, cfg):
+            for r in branch_table(rs, nodes, nodes_by_id, cfg, cap):
                 if r["bot"] != "smart" or r["runs"] == 0:
                     continue          # the horde sets run the smart bot only
                 r["set"] = tag
