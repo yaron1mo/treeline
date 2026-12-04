@@ -29,3 +29,6 @@ docs/balance/mistral/attacker-cost/*.png !filter !diff !merge binary
 # Review images and GIFs of the agents stay out of LFS (2026-11-27), so that every agent and Claude can read them
 # from git. Keep them small (pixel art, GIFs under 2 MB).
 docs/design/visual/** !filter !diff !merge binary
+
+# Issue 142 concept art uses LFS.
+docs/design/visual/candidates/issue-142/*.png filter=lfs diff=lfs merge=lfs -text
