@@ -661,15 +661,34 @@ namespace Treeline.Sim
         /// <summary>Our defenders killed so far in this battle, oldest first.</summary>
         public IReadOnlyList<Loss> Losses => losses;
 
-        /// <summary>Kill rewards earned and not yet paid (battle_rules kill_reward_share × threat_value).</summary>
-        public float Rewards { get; private set; }
+        // Kills since the last payment, by unit type: (count, reward value of one).
+        readonly Dictionary<string, KeyValuePair<int, float>> unpaidKills = new Dictionary<string, KeyValuePair<int, float>>();
+
+        /// <summary>
+        /// Kill rewards earned and not yet paid (battle_rules kill_reward_share × threat_value). With
+        /// kill_reward_group_discount (Yaroslav 2026-12-04) the kills of one type are paid like a crowd:
+        /// value × n^group_threat_exponent, the same discount the wave planner uses, so a horde wave is not easier.
+        /// </summary>
+        public float Rewards
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (var kv in unpaidKills)
+                {
+                    int n = kv.Value.Key; float v = kv.Value.Value;
+                    sum += rules.KillRewardGroupDiscount ? WavePlan.GroupThreat(v, n, rules.GroupThreatExponent) : v * n;
+                }
+                return sum * rules.KillRewardShare;
+            }
+        }
 
         /// <summary>Pay the earned kill rewards into the budget (the game does it when a wave is held). Returns them.</summary>
         public float CollectRewards()
         {
             float r = Rewards;
             Budget += r;
-            Rewards = 0f;
+            unpaidKills.Clear();
             return r;
         }
 
@@ -2398,7 +2417,12 @@ namespace Treeline.Sim
         void Destroyed(Attacker a)
         {
             StatsFor(a.Def).Killed++;
-            Rewards += (float.IsNaN(a.Def.RewardValue) ? a.Def.ThreatValue : a.Def.RewardValue) * rules.KillRewardShare;
+            float value = float.IsNaN(a.Def.RewardValue) ? a.Def.ThreatValue : a.Def.RewardValue;
+            if (!float.IsNaN(value) && value > 0f)
+            {
+                unpaidKills.TryGetValue(a.Def.Id, out var had);
+                unpaidKills[a.Def.Id] = new KeyValuePair<int, float>(had.Key + 1, value);
+            }
             bool loaded = a.Passengers > 0;
             bool dismounting = a.Dismounting;
 
