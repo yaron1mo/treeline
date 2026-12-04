@@ -1,5 +1,5 @@
 key,value,notes
-max_waves,60,"Endless waves per run, capped (issue #148: cap wave 60). Waves: tools/balance/smart_bot_waves.csv (the #83 slow ramp regenerated for 60 waves, seed 7, target_scale 1.0, horde off; the horde set uses smart_bot_waves_horde.csv with count_target=auto, PR #137)."
+max_waves,60,"Endless waves per run, capped (issue #148: cap wave 60). Waves: tools/balance/endless_waves.csv (the #83 slow ramp, the same file as #140/#144, 40 waves, seed 7, target_scale 1.0, horde off; the run cap is min(max_waves, 40) = 40); the horde set uses smart_bot_waves_horde.csv (the same ramp with count_target=auto, PR #137)."
 points_per_wave,1,"Issue #83 rule 3: base points earned per wave held; points accumulate (not used while star_economy is on)."
 points_interval_waves,1,"1 = award every held wave (the #83 model)."
 upgrade_interval_waves,5,"Every this many held waves the bot spends its stars on base nodes (issue #140)."
