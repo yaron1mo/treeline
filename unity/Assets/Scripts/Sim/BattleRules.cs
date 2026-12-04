@@ -43,10 +43,51 @@ namespace Treeline.Sim
         public float SellRefund = 0.5f;
         /// <summary>Share of an attacker's threat_value paid for killing it; paid out when the wave is held.</summary>
         public float KillRewardShare = 0f;
+        /// <summary>Pay kills of one type as a crowd: value × n^group_threat_exponent (battle_rules kill_reward_group_discount).</summary>
+        public bool KillRewardGroupDiscount;
         /// <summary>Defenders may stand only from this share of the field's depth down to our line (0 = anywhere).</summary>
         public float PlacementZoneStart = 0.35f;
         /// <summary>Closed strips along the left and right edges of the field, metres (2026-11-17).</summary>
         public float EdgeMarginM;
+        /// <summary>Assault line: how wide infantry spreads across the route, metres (2026-11-17).</summary>
+        public float LineWidthM = 50f;
+        /// <summary>Assault line: how wide vehicles spread across the route, metres.</summary>
+        public float LineWidthVehicleM = 30f;
+        /// <summary>Assault line: speed multiplier (they move in bounds, covering each other).</summary>
+        public float LineSpeedMult = 0.75f;
+        /// <summary>Column: infantry steps up to this far beside the route, so they do not walk inside each other.</summary>
+        public float ColumnJitterM = 1.5f;
+        /// <summary>Direct fire is held when one of the shooter's own side stands within this many metres of the line
+        /// of fire (a column shoots with its front only).</summary>
+        public float FriendlyBlockM = 1.5f;
+        /// <summary>A dug trench: radius of the firing position, metres (Yaroslav 2026-11-17).</summary>
+        public float TrenchRadiusM = 3f;
+        /// <summary>A radio drone entering an EW station's zone loses its link and falls with this chance (one roll per
+        /// drone and station; #84, unit-roster.md section 4).</summary>
+        public float EwLinkLossChance = 0.8f;
+        /// <summary>Experience for a kill: the attacker's threat_value times this (#88).</summary>
+        public float XpPerThreat;
+        /// <summary>Experience for every defender on the field when a wave is held (#88).</summary>
+        public float XpPerWaveHeld;
+        /// <summary>Experience needed for veteran level 1, 2, 3 (#88). Empty = no veterans.</summary>
+        public float[] VeteranXp = new float[0];
+        /// <summary>Share taken off the next upgrade at veteran level 1, 2, 3 (#88; decided range 50-80%).</summary>
+        public float[] VeteranUpgradeDiscount = new float[0];
+        /// <summary>Held waves a wounded veteran misses before it is back on the field (#88).</summary>
+        public float VeteranWoundedRestWaves = 1f;
+        /// <summary>Wave generator: threat of n attackers of one type in a wave = threat_value × n^this (#90). 1 = linear.</summary>
+        public float GroupThreatExponent = 1f;
+        /// <summary>Route finding (#90): cells closer than this to the field side, a closed edge strip or anything a unit
+        /// cannot cross cost more, so routes keep off edges and obstacle contours. 0 = off.</summary>
+        public float EdgeAvoidM;
+        /// <summary>Extra route cost of a cell right at such an edge (1 = one more cell of open ground); it falls to 0 at
+        /// <see cref="EdgeAvoidM"/>. Walking speed does not change.</summary>
+        public float EdgeAvoidCost;
+        /// <summary>Steering (#90): a unit with a turn limit closes this share of its distance to its route point per
+        /// second on top of the route speed.</summary>
+        public float SteerCatchUpPerS = 2f;
+        /// <summary>Steering: a unit further than this from its route point is put back on it (it never wanders off).</summary>
+        public float SteerLeashM = 6f;
 
         public static BattleRules Parse(string csv)
         {
@@ -77,15 +118,38 @@ namespace Treeline.Sim
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
+            r.KillRewardGroupDiscount = values.TryGetValue("kill_reward_group_discount", out var krg) && krg.Trim().ToUpperInvariant() == "TRUE";
             r.PlacementZoneStart = Num(values, "placement_zone_start", r.PlacementZoneStart);
             r.EdgeMarginM = Num(values, "edge_margin_m", r.EdgeMarginM);
-            if (values.TryGetValue("spread_ring_shares", out var rings) && rings.Length > 0)
-            {
-                var parts = rings.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                r.SpreadRingShares = new float[parts.Length];
-                for (int i = 0; i < parts.Length; i++) r.SpreadRingShares[i] = float.Parse(parts[i], CultureInfo.InvariantCulture);
-            }
+            r.LineWidthM = Num(values, "line_width_m", r.LineWidthM);
+            r.LineWidthVehicleM = Num(values, "line_width_vehicle_m", r.LineWidthVehicleM);
+            r.LineSpeedMult = Num(values, "line_speed_mult", r.LineSpeedMult);
+            r.ColumnJitterM = Num(values, "column_jitter_m", r.ColumnJitterM);
+            r.FriendlyBlockM = Num(values, "friendly_block_m", r.FriendlyBlockM);
+            r.TrenchRadiusM = Num(values, "trench_radius_m", r.TrenchRadiusM);
+            r.EwLinkLossChance = Num(values, "ew_link_loss_chance", r.EwLinkLossChance);
+            r.XpPerThreat = Num(values, "xp_per_threat", r.XpPerThreat);
+            r.XpPerWaveHeld = Num(values, "xp_per_wave_held", r.XpPerWaveHeld);
+            r.VeteranWoundedRestWaves = Num(values, "veteran_wounded_rest_waves", r.VeteranWoundedRestWaves);
+            r.EdgeAvoidM = Num(values, "edge_avoid_m", r.EdgeAvoidM);
+            r.EdgeAvoidCost = Num(values, "edge_avoid_cost", r.EdgeAvoidCost);
+            r.SteerCatchUpPerS = Num(values, "steer_catch_up_per_s", r.SteerCatchUpPerS);
+            r.SteerLeashM = Num(values, "steer_leash_m", r.SteerLeashM);
+            r.GroupThreatExponent = Num(values, "group_threat_exponent", r.GroupThreatExponent);
+            r.SpreadRingShares = Nums(values, "spread_ring_shares", r.SpreadRingShares);
+            r.VeteranXp = Nums(values, "veteran_xp", r.VeteranXp);
+            r.VeteranUpgradeDiscount = Nums(values, "veteran_upgrade_discount", r.VeteranUpgradeDiscount);
             return r;
+        }
+
+        // A list of numbers in one cell, separated by spaces.
+        static float[] Nums(Dictionary<string, string> v, string key, float[] fallback)
+        {
+            if (!v.TryGetValue(key, out var s) || s.Length == 0) return fallback;
+            var parts = s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var a = new float[parts.Length];
+            for (int i = 0; i < parts.Length; i++) a[i] = float.Parse(parts[i], CultureInfo.InvariantCulture);
+            return a;
         }
 
         static bool Flag(Dictionary<string, string> v, string key, bool fallback) =>

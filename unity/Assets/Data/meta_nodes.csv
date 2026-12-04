@@ -1,0 +1,28 @@
+node,branch,name,tier,requires,cost,effect,target,stat,value,notes
+a1,assault,Rifleman II,1,,1,unlock,marksman,,,Branch root. Opens the marksman step of the rifleman path. Cost: row 1 (root: the entry stays cheap).
+a2,assault,Grenadier school,2,a1,3,unlock,igla stugna,,,Opens the Igla and Stugna paths of the grenadier. Cost: row 2 +1 (opens 2 new roles: air defence and anti-tank).
+a3,assault,Fire discipline,3,a2,4,stat_percent,rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,damage,15,Ground units get +15% damage. Cost: row 3 +1 (applies to all ground units).
+a4,assault,Field medicine,2,a1,2,none,,,,Ground units regain 1 HP every 3 s when no attacker is near. Not in the Sim yet: needs a regeneration rule. Cost: row 2.
+a5,assault,Machine gunner,2,a1,3,unlock,machine_gun,,,Opens the machine-gunner step of the marksman path. Cost: row 2 +1 (new unit).
+a6,assault,Robotic platforms,3,a5,4,unlock,ugv_mg ugv_grenade,,,Opens the machine-gun UGV and the grenade-launcher UGV. Cost: row 3 +1 (2 new units).
+a7,assault,Engineering training,2,a1,3,slot,squad,,1,+1 squad slot. Also lets the player build wire, hedgehogs and trenches (not in the Sim yet: structures are open to all now). Cost: row 2 +1 (slot).
+a8,assault,Prepared positions,3,a7,2,none,,,,At the start of a battle: 1 hedgehog and 1 trench for free; the player cannot move them. Not in the Sim yet. Cost: row 3 -1 (one-time value of 150 money).
+d1,drones,Bomber,1,,1,unlock,bomber_operator,,,Branch root. Opens the bomber drone. Cost: row 1 (root).
+d2,drones,Improvised FPV,2,d1,3,unlock,fpv_operator,,,"Opens the FPV drone (radio, stopped by EW). Cost: row 2 +1 (new unit)."
+d3,drones,EW station,3,d2,2,unlock,ew_station,,,Opens the mini EW station. Cost: row 3 -1 (support unit; useful only against attacker drones).
+d4,drones,Factory FPV,3,d2,3,stat_percent,fpv_operator fpv_fibre_operator,damage,20,FPV +20% damage. Cost: row 3.
+d5,drones,Fibre-optic FPV,4,d4,4,unlock,fpv_fibre_operator,,,Top FPV: EW does not stop it. Cost: row 4.
+d6,drones,Recon slot,2,d1,3,slot,recon,,1,+1 slot only for a recon drone. Recon drones stay in the air all the time. Cost: row 2 +1 (slot).
+d7,drones,Recon optics 1,3,d6,2,stat_percent,recon_drone rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,sight_range_m,15,Sight radius +15% for the recon drone and ground units; +1 recon slot (next row). Auto-call and Radio intercepts III need this node. Cost: row 3 -1 (small stat).
+d7,drones,Recon optics 1,3,d6,2,slot,recon,,1,
+d8,drones,Recon optics 2,4,d7,3,stat_percent,recon_drone rifle_squad marksman sniper machine_gun grenadier igla stugna ugv_mg ugv_grenade,sight_range_m,15,Second level: +15% more (+30% in total); +1 recon slot (next row). Cost: row 4 -1 (repeats d7).
+d8,drones,Recon optics 2,4,d7,3,slot,recon,,1,
+i1,intelligence,Radio intercepts I,1,,1,none,,,,"Branch root. Shows the attacker types of the level. Briefing screen (UI), not a Sim effect. Cost: row 1 (root)."
+i2,intelligence,Radio intercepts II,2,i1,1,none,,,,"Shows the composition of each wave during the battle. UI, not a Sim effect. Cost: row 2 -1 (information only)."
+i3,intelligence,Radio intercepts III,3,i2 d7,2,none,,,,"Shows the optimal attacker route. Map hint (UI), not a Sim effect. Also needs Recon optics 1 (drones). Cost: row 3 -1 (information only)."
+i4,intelligence,Howitzer call,2,i1,3,unlock,howitzer,,,Opens the howitzer support call (aimed by hand). Cost: row 2 +1 (new strong call).
+i5,intelligence,Auto-call,3,i4 d7,3,none,,,,"Artillery fires by itself at targets that the recon drone sees. Manual aim stays. Also needs Recon optics 1 (drones). Not in the Sim yet. Cost: row 3."
+i6,intelligence,Sniper,2,i1,3,unlock,sniper,,,Opens the sniper step of the marksman path (the marksman comes from a1). Cost: row 2 +1 (new unit).
+i7,intelligence,Mortar ammo,2,i1,3,none,,,,"Opens smoke (hides our units; they fire at targets the recon drone sees), pepper smoke (slows pigs, misses with a MISS pop-up) and mines. One ammo type for each mortar, bought between waves; HE stays free. Not in the Sim yet. Cost: row 2 +1 (3 new options)."
+i8,intelligence,Mortar crew,3,i7,3,stat_percent,mortar,accuracy,20,Mortar +20% accuracy and +20% effect of each ammo type (HE: damage). Cost: row 3.
+i8,intelligence,Mortar crew,3,i7,3,stat_percent,mortar,damage,20,
