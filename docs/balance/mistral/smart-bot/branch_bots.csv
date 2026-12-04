@@ -1,0 +1,13 @@
+bot,runs,mean_last_wave,median_last_wave,max_last_wave,reached_cap,tree_complete_runs,mean_game_time_s,assault_complete_wave_mean,assault_complete_wave_median,assault_complete_runs,drones_complete_wave_mean,drones_complete_wave_median,drones_complete_runs,intelligence_complete_wave_mean,intelligence_complete_wave_median,intelligence_complete_runs,tree_wave_mean,tree_wave_median,ratio_to_other_bots,flag_over_15pct,set
+branch_infantry,24,11.75,11.0,24,0,1,968.3,5.0,5.0,20,10.0,10,1,15.0,15,1,15.0,15,0.692,,x5
+branch_birds,24,19.5,22.0,24,0,15,2145.7,11.67,10,15,7.19,5.0,16,13.33,15,15,13.33,15,1.296,YES,x5
+branch_recon,24,14.75,13.0,25,0,2,1350.2,7.22,5.0,18,15.0,15.0,2,17.5,17.5,2,17.5,17.5,0.909,,x5
+mixed,24,12.208,13.0,16,0,0,1043.6,,,0,,,0,,,0,,,0.724,,x5
+smart,24,21.458,22.5,26,0,19,2459.2,13.68,15,19,12.11,10,19,11.58,10,19,13.95,15,1.475,YES,x5
+branch_infantry,24,11.958,11.5,19,0,0,991.0,,,0,,,0,,,0,,,0.905,,x1
+branch_birds,24,13.708,13.5,20,0,0,1250.3,,,0,,,0,,,0,,,1.073,,x1
+branch_recon,24,13.708,13.0,23,0,0,1231.9,,,0,,,0,,,0,,,1.073,,x1
+mixed,24,11.375,11.5,16,0,0,942.0,,,0,,,0,,,0,,,0.852,,x1
+smart,24,14.042,13.0,24,0,0,1339.8,,,0,,,0,,,0,,,1.107,,x1
+smart (horde_x5),24,17.625,21.5,25,0,12,1715.1,13.33,15.0,12,11.25,10.0,12,11.25,10.0,12,13.33,15.0,0.0,,horde_x5
+smart (horde_x1),24,12.458,10.0,24,0,0,1097.3,,,0,,,0,,,0,,,0.0,,horde_x1
