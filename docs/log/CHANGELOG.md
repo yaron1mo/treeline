@@ -1,3 +1,16 @@
+2026-12-06 — [codex] visual — Record a fourth helmet draft and its sprite limits.
+
+2026-12-06 ? [Codex] art ? Add a helmet draft without ears for the recruit gore concept. The sprite needs native-grid cleanup.
+
+
+2026-12-06 — [codex] visual — Record a third helmet draft and its sprite limits.
+
+2026-12-06 — [Codex] visual — Add a second helmet draft to record the sprite generator limit.
+
+2026-12-06 — [codex] visual — Add an unfinished helmet draft for issue #151.
+
+2026-12-06 — [codex] visual — Add 2 unfinished gore drafts for issue #151.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
