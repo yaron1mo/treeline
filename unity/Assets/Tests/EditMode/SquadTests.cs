@@ -24,6 +24,40 @@ namespace Treeline.Tests
             Assert.IsNull(old.Groups[0].Squad, "a file without the column still reads");
         }
 
+        static Field ForestBelts() =>
+            FieldParser.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Resources", "Fields", "forest-belts.json")));
+
+        internal static Battle Make(Field field, int seed = 3)
+        {
+            var table = ObstacleTable.Parse(Data("obstacles.csv"));
+            return new Battle(new NavGrid(field, table), UnitTable.Parse(Data("units.csv")), 5000f, new VisionMap(field, table),
+                ArmourTable.Parse(Data("armour.csv")), 1000f, seed, BattleRules.Parse(Data("battle_rules.csv")));
+        }
+
+        [Test]
+        public void ASquad_EntersAtOnePoint_AndFollowsOneLane()
+        {
+            // Forest belts has two entry points: alone, eight units would use both; as one squad they all take one.
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = Make(ForestBelts(), seed);
+                b.BeginWave();
+                Assert.IsTrue(b.QueueWave("special_forces", 4, 0f, 0.5f, "sf"));
+                Assert.IsTrue(b.QueueWave("regular", 4, 0f, 0.5f, "sf"));
+                b.StartRound();
+                for (int i = 0; i < 80 && b.Attackers.Count < 8; i++) b.Step(0.05f);
+                Assert.AreEqual(8, b.Attackers.Count);
+                var lead = b.Attackers[0];
+                foreach (var a in b.Attackers)
+                {
+                    Assert.AreEqual("sf", a.SquadName);
+                    Assert.AreEqual(lead.Mode, a.Mode, "one route mode");
+                    Assert.AreEqual(lead.PathCells.Count, a.PathCells.Count, "one lane");
+                    for (int k = 0; k < a.PathCells.Count; k++) Assert.AreEqual(lead.PathCells[k], a.PathCells[k], "one lane");
+                }
+            }
+        }
+
         [Test]
         public void TheShippedWaves_StillRead()
         {

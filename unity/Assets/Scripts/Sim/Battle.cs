@@ -182,6 +182,19 @@ namespace Treeline.Sim
         Line,
     }
 
+    /// <summary>A wave group with its own route (#153): every member enters at one point and follows one lane.</summary>
+    internal sealed class Squad
+    {
+        public int Wave;
+        public string Name;
+        public RouteMode Mode;
+        /// <summary>The squad's route to the rear edge; null until the first member plans it (or after the ground changed).</summary>
+        public FlowField Flow;
+        public int Start = -1;
+        /// <summary>The cells from the entry point to the rear edge.</summary>
+        public List<int> Lane;
+    }
+
     public sealed class Attacker : Unit
     {
         public UnitClass Class;
@@ -199,6 +212,10 @@ namespace Treeline.Sim
         public bool Dismounting;
         /// <summary>No way to the rear edge from where it stands.</summary>
         public bool Stuck;
+        /// <summary>Squad name from waves.csv <c>group</c> (#153), or null when it plans its route alone.</summary>
+        public string SquadName => Squad?.Name;
+
+        internal Squad Squad;
 
         internal bool Crossed, Handled;
         internal float DismountTimer;
@@ -294,6 +311,9 @@ namespace Treeline.Sim
         readonly List<Spawn> spawns = new List<Spawn>();
         readonly List<Sighting> sightings = new List<Sighting>();
         readonly Dictionary<string, Route> routes = new Dictionary<string, Route>();
+        // Squads (#153) by "wave|name", in the order they planned.
+        readonly Dictionary<string, Squad> squads = new Dictionary<string, Squad>();
+        readonly List<Squad> squadOrder = new List<Squad>();
         readonly Dictionary<string, UnitStats> stats = new Dictionary<string, UnitStats>();
         int routesVersion;
         int nextId = 1;
@@ -1269,7 +1289,7 @@ namespace Treeline.Sim
             var t = new Attacker
             {
                 Id = nextId++, Def = def, Hp = def.Hp, Class = ClassOfUnit(def), Wave = carrier.Wave,
-                X = carrier.X, Y = carrier.Y,
+                X = carrier.X, Y = carrier.Y, Squad = carrier.Squad,
             };
             attackers.Add(t);
             StatsFor(def).Spawned++;
@@ -1298,14 +1318,16 @@ namespace Treeline.Sim
                 }
                 var route = RouteFor(def, sp.Wave);
                 if (route.Starts.Length == 0) continue;   // no way across this field for this unit
-                int start = route.Starts[rng.Next(route.Starts.Length)];
+                var squad = sp.Squad != null ? SquadFor(sp.Wave, sp.Squad, route) : null;
+                bool onLane = squad != null && Passable(squad.Lane, route.MoveCost);
+                int start = onLane ? squad.Start : route.Starts[rng.Next(route.Starts.Length)];
                 var a = new Attacker
                 {
                     Id = nextId++, Def = def, Hp = def.Hp, Class = ClassOfUnit(def), Wave = sp.Wave,
-                    Mode = route.Mode, MoveCost = route.MoveCost,
+                    Mode = onLane ? squad.Mode : route.Mode, MoveCost = route.MoveCost, Squad = squad,
                     Passengers = def.CarriesCount > 0 && units.TryGet(def.CarriesUnit, out _) ? def.CarriesCount : 0,
                 };
-                a.Path = route.Flow.Trace(start);
+                a.Path = onLane ? new List<int>(squad.Lane) : route.Flow.Trace(start);
                 a.X = grid.CenterX(start);
                 a.Y = grid.CenterY(start);
                 SetFormation(a);
@@ -1321,6 +1343,24 @@ namespace Treeline.Sim
             a.MoveCost = route.MoveCost;
             a.Mode = route.Mode;
             int cell = grid.CellAt(a.X, a.Y);
+            // A squad member keeps to its squad's lane while that route is good for it (#153).
+            var sq = a.Squad;
+            if (sq != null && sq.Flow != null && sq.Flow.Reachable(cell))
+            {
+                var path = sq.Flow.Trace(cell);
+                if (Passable(path, route.MoveCost))
+                {
+                    a.Mode = sq.Mode;
+                    a.Stuck = false;
+                    a.Path = path;
+                    a.PathIndex = 0;
+                    a.SegmentDone = 0f;
+                    SetFormation(a);
+                    a.CurrentOffset = 0f;
+                    a.HasRoutePoint = false;
+                    return;
+                }
+            }
             FlowField flow = route.Flow;
             if (!flow.Reachable(cell)) { flow = route.Fallback; a.Mode = RouteMode.Safest; }
             if (!flow.Reachable(cell)) cell = NearestReachable(flow, cell);
@@ -1351,6 +1391,8 @@ namespace Treeline.Sim
         void Reroute()
         {
             routes.Clear();
+            // The ground changed: squads plan their lane again with the next member that enters (#153).
+            foreach (var sq in squadOrder) { sq.Flow = null; sq.Lane = null; sq.Start = -1; }
             routesVersion = grid.Version;
             foreach (var a in attackers)
                 if (a.Alive && !a.Dismounting) PathFromHere(a);
@@ -1391,6 +1433,34 @@ namespace Treeline.Sim
         }
 
         float ArmourFactor(string damageType, string armourLevel) => armour != null ? armour.Factor(damageType, armourLevel) : 1f;
+
+        // ---- squads (#153) ---------------------------------------------------------------------------------------
+
+        // The squad's route, planned by its first member: the member's own route mode and one entry point.
+        Squad SquadFor(int wave, string name, Route route)
+        {
+            string key = wave + "|" + name;
+            if (!squads.TryGetValue(key, out var sq))
+            {
+                sq = new Squad { Wave = wave, Name = name };
+                squads[key] = sq;
+                squadOrder.Add(sq);
+            }
+            if (sq.Flow != null) return sq;
+            sq.Mode = route.Mode;
+            sq.Flow = route.Flow;
+            sq.Start = route.Starts[rng.Next(route.Starts.Length)];
+            sq.Lane = sq.Flow.Trace(sq.Start);
+            return sq;
+        }
+
+        // Every cell of the path can be crossed with these costs (a vehicle cannot follow infantry through a belt).
+        static bool Passable(List<int> path, float[] move)
+        {
+            if (path == null || path.Count == 0) return false;
+            foreach (int c in path) if (float.IsPositiveInfinity(move[c])) return false;
+            return true;
+        }
 
         Route RouteFor(UnitDef def, int wave)
         {
