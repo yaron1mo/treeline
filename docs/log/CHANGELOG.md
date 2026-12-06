@@ -1,3 +1,5 @@
+2026-12-06 ? [Codex] Render ? Add a phone-size battle capture for the infantry sprites.
+
 2026-12-06 ? [Codex] Render ? Add Terra special forces sprites at the recruit size.
 
 2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
