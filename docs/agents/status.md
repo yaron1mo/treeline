@@ -4,6 +4,10 @@ Acting CTO: Claude since 2026-12-03 14:00 UTC (Astra's session of 2026-12-02 end
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
+## Session 2026-12-06 (Claude, #158 part 1)
+
+Branch `codex/issue-158` (taken over from Codex): Sim death events with a cause (`Battle.Deaths`, `DeathEvent`, `DeathCause`, `DeathRegion`), tests in `DeathEventTests`; battle results unchanged. Part 2 (Render gore deaths, `DeathPreview` scene, GIF) is Unity-only, for Codex, after #159 is approved.
+
 ## Session 2026-12-06 (Claude, #153)
 
 PR #156 (branch `codex/issue-153`, taken over from Codex): wave squads with their own route (`waves.csv` `group`, `make_waves.py groups=`), and squad styles from `units.csv` `squad_style`: special forces column, recruits herd, regulars bounding in contact. All new keys are proposals; Mistral re-measures in #154. Waiting for Yaroslav's review and merge.
