@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] design — New `docs/design/waves.md` (Yaroslav): a wave = the mass (recruits) + 0–3 threats (regulars, special forces, vehicles, aircraft); 4 knobs; blocks of 5 waves with a new type introduced alone, a peak and a breather; 20–40 s per wave; playtest rule for the next-wave view.
+
 - 2026-12-06 — [claude] art/office — Yaroslav approved the recruit gore parts (variant B, 26 sprites, `approved/recruit/gore/`; body parts reused for regular and special forces). `standard.md` 10c: Claude brings an approved concept to the grid, PixelLab only adds what is missing. `office.md` 6e: Codex only for Unity and concepts, Claude in Actions for all non-Unity work in parallel, decisions for Yaroslav once a day.
 
 - 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
