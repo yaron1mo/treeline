@@ -171,7 +171,7 @@ namespace Treeline.Render
             var shape = new GameObject("Pixel-lite sprite");
             shape.transform.SetParent(root.transform, false);
             var sr = shape.AddComponent<SpriteRenderer>();
-            sr.sprite = unitId == "regular" ? sprites.TerraFrame(unitId, "diagonal_walk", 0) : sprite;
+            sr.sprite = (unitId == "regular" || unitId == "special_forces") ? sprites.TerraFrame(unitId, "diagonal_walk", 0) : sprite;
             sr.sortingOrder = 19;
             sr.color = Color.white;
 
@@ -356,7 +356,7 @@ namespace Treeline.Render
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
             fallen.DeathStarted = Time.time;
-            if (fallen.UnitId == "regular")
+            if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
                 UpdateFallPose(fallen, 0f);
@@ -401,7 +401,7 @@ namespace Treeline.Render
         void UpdateFallPose(Visual fallen, float elapsed)
         {
             Transform body = fallen.Body.transform;
-            if (fallen.UnitId == "regular")
+            if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Body.sprite = sprites.TerraFrame(fallen.UnitId, "diagonal_backfall", Mathf.Min(5, Mathf.FloorToInt(elapsed * 8f)));
                 float riseTime = Mathf.Max(0f, elapsed - 0.2f);
@@ -521,7 +521,7 @@ namespace Treeline.Render
                 if (velocity.sqrMagnitude > 0.000001f) visual.MotionAge = 0f;
                 else visual.MotionAge += Time.deltaTime;
 
-                if (type == "regular")
+                if ((type == "regular" || type == "special_forces"))
                 {
                     if (velocity.sqrMagnitude > 0.000001f) visual.Body.flipX = velocity.x > 0f;
                     visual.WalkPhase += Time.deltaTime * 8f;
@@ -556,7 +556,7 @@ namespace Treeline.Render
                 {
                     float shotElapsed = 0.3f - (visual.ShotUntil - Time.time);
                     int shotFrame = shotElapsed < 0.08f ? 0 : shotElapsed < 0.18f ? 1 : 2;
-                    visual.Body.sprite = type == "regular" ? sprites.TerraFrame(type, "diagonal_shoot", shotFrame) : sprites.GetInfantryShootFrame(type, shotFrame, visual.WalkVariant);
+                    visual.Body.sprite = (type == "regular" || type == "special_forces") ? sprites.TerraFrame(type, "diagonal_shoot", shotFrame) : sprites.GetInfantryShootFrame(type, shotFrame, visual.WalkVariant);
                     visual.Body.transform.localRotation = Quaternion.identity;
                     visual.Body.transform.localPosition = Vector3.zero;
                     if (visual.MuzzleFlash != null)
