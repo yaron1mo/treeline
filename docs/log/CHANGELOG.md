@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] sim — #153 step 1 (taking over from Codex): `waves.csv` may have an optional `group` column. `WavePlan` reads it (`Group.Squad`, empty = null) and passes it to `Battle.QueueWave(..., squad)`. No behaviour change yet; a file without the column reads as before. Tests: `SquadTests`.
+
 - 2026-12-06 — [claude] sim/data — Yaroslav: all ground attackers move 2× faster to make waves 20–30 s. New rule `attacker_move_mult` = 2 in `battle_rules.csv` (code default 1; aircraft, projectiles, fire rates and our defenders unchanged; map unchanged). Mechanism tests (Drone, Engineering, SupportCall, Vehicle) pin it to 1. EditMode 150, 0 failed.
 
 - 2026-12-04 — [claude] sim — Yaroslav (#137): new rule `kill_reward_group_discount` = TRUE in `battle_rules.csv`. Kills of one type in a wave are paid like a crowd (reward × n^`group_threat_exponent`, the wave planner's discount), so horde waves do not give extra money. `Battle.Rewards` is now computed from the unpaid kills by type. Test `KillRewards_WithGroupDiscount_PayACrowdLikeTheWavePlanner`; EditMode 150, 0 failed.

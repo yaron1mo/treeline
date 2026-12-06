@@ -254,7 +254,7 @@ namespace Treeline.Sim
 
         const float VisionInterval = 0.25f;
 
-        struct Spawn { public float Time; public string UnitId; public int Wave; }
+        struct Spawn { public float Time; public string UnitId; public int Wave; public string Squad; }
 
         sealed class SpawnOrder : IComparer<Spawn>
         {
@@ -856,14 +856,16 @@ namespace Treeline.Sim
         /// Queue attackers into the current wave: <paramref name="count"/> units of <paramref name="unitId"/>, the first
         /// after <paramref name="delay"/> seconds from now, then one every <paramref name="interval"/> seconds.
         /// Starts wave 1 if no wave was begun. Aircraft fly straight in from the top edge (see FlyAircraft).
+        /// <paramref name="squad"/> (#153, waves.csv <c>group</c>): units queued into the current wave with the same
+        /// squad name take one route together; null = each plans alone.
         /// </summary>
-        public bool QueueWave(string unitId, int count, float delay, float interval)
+        public bool QueueWave(string unitId, int count, float delay, float interval, string squad = null)
         {
             if (!units.TryGet(unitId, out var def) || def.IsDefence) return false;
             if (WaveNumber == 0) BeginWave();
             // Times count from now, so a second wave can be sent while the round runs (or after a won wave).
             for (int i = 0; i < count; i++)
-                spawns.Add(new Spawn { Time = RoundTime + delay + i * interval, UnitId = unitId, Wave = WaveNumber });
+                spawns.Add(new Spawn { Time = RoundTime + delay + i * interval, UnitId = unitId, Wave = WaveNumber, Squad = squad });
             // Sort only what has not spawned yet.
             spawns.Sort(nextSpawn, spawns.Count - nextSpawn, new SpawnOrder());
             waveQueued = true;
