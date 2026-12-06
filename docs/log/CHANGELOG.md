@@ -10,6 +10,7 @@
 
 # Change log
 
+- 2026-12-06 — [mistral] balance — issue #154 proposal (not merged into `waves.csv` yet): `tools/balance/make_waves.py` now generates smooth waves 1-40 in threat mode - predicted threat rises every wave (marked breathers at 10/17/27/37, one per 10), no repeated make-up within 3 waves, special-forces squads of 3-4 in their own `group` "sf" from wave 15 (column for #153), Shahed raid waves 16/26/36 (1 per 10 from 16, air defence from 16), tight spawn intervals and at most 8 attackers per wave for 20-30 s waves at `attacker_move_mult` 2. Proposed `waves.csv`/`endless_waves.csv` + smart-bot measurement (32 seeds, x1) in `docs/balance/mistral/smooth-waves/`.
 - 2026-12-06 — [claude] sim/data — Yaroslav: all ground attackers move 2× faster to make waves 20–30 s. New rule `attacker_move_mult` = 2 in `battle_rules.csv` (code default 1; aircraft, projectiles, fire rates and our defenders unchanged; map unchanged). Mechanism tests (Drone, Engineering, SupportCall, Vehicle) pin it to 1. EditMode 150, 0 failed.
 
 - 2026-12-04 — [claude] sim — Yaroslav (#137): new rule `kill_reward_group_discount` = TRUE in `battle_rules.csv`. Kills of one type in a wave are paid like a crowd (reward × n^`group_threat_exponent`, the wave planner's discount), so horde waves do not give extra money. `Battle.Rewards` is now computed from the unpaid kills by type. Test `KillRewards_WithGroupDiscount_PayACrowdLikeTheWavePlanner`; EditMode 150, 0 failed.
