@@ -322,11 +322,12 @@ def cmd_evo(args):
     rng = random.Random(174)
     plans = plan_defs()
     seed_plans = [plans["rush_d5"], plans["rush_d8"], plans["rush_a3"], plans["rush_i8"],
-                  plans["first_assault"], plans["first_drones"], plans["first_intel"],
+                  plans["first_assault"], plans["first_drones"], plans["first_intelligence"],
                   plans["balanced"], plans["cheap_first"]]
     pop = []
     for p in seed_plans:
-        pop.append(list(p))
+        full = list(p) + [n for n in NODE_ORDER if n not in p]   # seed plans may list only their targets first
+        pop.append(full)
     while len(pop) < EVO_POP:
         g = NODE_ORDER[:]
         rng.shuffle(g)

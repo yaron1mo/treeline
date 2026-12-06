@@ -1,3 +1,5 @@
+2026-12-06 — [mistral] balance — issue #174 tree-builds: tree balance measured by builds, not by a greedy bot (loadout test, saving build plans, evolutionary search over build orders; proposal only, no data changes) — docs/balance/mistral/tree-builds/report.md
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
