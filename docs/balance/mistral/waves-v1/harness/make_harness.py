@@ -118,7 +118,7 @@ def main():
         "                    cr = kv.Value.Crossed - (p?.Crossed ?? 0);\n"
         "                float ld = kv.Value.LineDamage - (p?.LineDamage ?? 0f);\n"
         "                bool attacker = units.TryGet(kv.Key, out var ud) && !ud.IsDefence;\n"
-        "                if (attacker) { s1a += sp; k1a += ki; c1a += cr; }\n"
+        "                if (attacker) { s1a += kv.Value.Spawned; k1a += kv.Value.Killed; c1a += kv.Value.Crossed; }\n"
         "                if (!attacker || (sp == 0 && ki == 0 && cr == 0 && ld == 0f)) continue;\n"
         "                unitGroup.TryGetValue(w + \"|\" + kv.Key, out var grp);\n"
         "                res.WaveTypeRows.Add(string.Format(CultureInfo.InvariantCulture, \"{0},{1},{2},{3},{4},{5},{6},{7:0.#}\",\n"
@@ -207,11 +207,14 @@ def main():
     // The direction the next wave comes from (the mass front; the player always sees it).
     static string WaveDirOf(int wave) => waveDir.TryGetValue(wave, out var d) ? d : "centre";
 
-    // Per-unit cumulative stats snapshot (for the per-wave per-type deltas).
+    // Per-unit cumulative stats snapshot (deep copy: UnitStats is a class, the battle mutates the live rows).
     static Dictionary<string, UnitStats> Snapshot(Battle b)
     {
         var d = new Dictionary<string, UnitStats>(StringComparer.OrdinalIgnoreCase);
-        foreach (var kv in b.Stats) d[kv.Key] = kv.Value;
+        foreach (var kv in b.Stats)
+            d[kv.Key] = new UnitStats { Spawned = kv.Value.Spawned, Killed = kv.Value.Killed, Crossed = kv.Value.Crossed,
+                LineDamage = kv.Value.LineDamage, DamageDealt = kv.Value.DamageDealt, DamageTaken = kv.Value.DamageTaken,
+                ShotsFired = kv.Value.ShotsFired, ShotsHit = kv.Value.ShotsHit, DronesLost = kv.Value.DronesLost, Wounded = kv.Value.Wounded };
         return d;
     }
 """
