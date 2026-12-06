@@ -1,3 +1,5 @@
+2026-12-06 — [mistral] balance/horde-roles — Issue #162: proposed horde waves with roles (recruit fodder mass on the count_target curve + threat part: regulars bounding, SF squads of 2-4 in group "sf", #157 raids), per-wave cap of 8 dropped, no data change. Measured with the #148 smart bot, 32 seeds, x1 star pace, Forest belts: mean last wave 13.5 (vs 18.6 for the #157 waves), first 15 waves 11.2 min with 10 s build (target 10-15 min), leaks 72% fodder by count with the threat part making the line-damage peaks, Sim step 0.13 ms at 75 attackers peak. The brief's literal curve (6 at wave 1, 25 at 10) breaks at wave 5-6 at x1, so the proposed curve starts protected (4-5 through wave 10) and reaches 150 at wave 40. Report and raw runs in `docs/balance/mistral/horde-roles/`.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
