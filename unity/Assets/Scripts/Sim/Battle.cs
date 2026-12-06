@@ -242,6 +242,8 @@ namespace Treeline.Sim
         internal int BandIndex;
         /// <summary>Squad style speed multiplier this step (column: faster; herd: catching up or waiting).</summary>
         internal float StyleSpeedMult = 1f;
+        /// <summary>Herd: seconds until it picks a new place in the clump.</summary>
+        internal float JostleTimer;
 
         internal bool Crossed, Handled;
         internal float DismountTimer;
@@ -388,6 +390,7 @@ namespace Treeline.Sim
             LineHealth = lineHealth > 0f ? lineHealth : this.rules.LineHealth;
             rng = new Random(seed);
             formationRng = new Random(unchecked(seed * 7919 + 17));   // apart from combat rolls
+            styleRng = new Random(unchecked(seed * 104729 + 31));
             Budget = budget;
             if (this.rules.EdgeMarginM > 0f && grid.EdgeMarginM <= 0f) grid.BlockEdges(this.rules.EdgeMarginM);
             routesVersion = grid.Version;
@@ -397,6 +400,8 @@ namespace Treeline.Sim
         }
 
         readonly Random formationRng;
+        // Squad styles (#153): their own random numbers, so units without a style move exactly as before.
+        readonly Random styleRng;
 
         /// <summary>Formation from the route: column while the way is free or can go round known defence, assault
         /// line when every way crosses it. Sets the place beside the route.</summary>
@@ -405,6 +410,8 @@ namespace Treeline.Sim
             // Squad style column (#153): one behind another on the route itself.
             if (a.Style == SquadStyle.Column) { a.Formation = Formation.Column; a.Offset = 0f; return; }
             var f = a.Mode == RouteMode.Safest ? Formation.Line : Formation.Column;
+            // Herd: a random place in the clump, whatever the formation (no clean line).
+            if (a.Style == SquadStyle.Herd) { a.Formation = f; a.Offset = HerdOffset(HerdRadius(a.Band)); return; }
             if (f == a.Formation && (a.Offset != 0f || a.CurrentOffset != 0f)) return;
             a.Formation = f;
             bool vehicle = a.Class == UnitClass.Vehicle;
@@ -1500,6 +1507,7 @@ namespace Treeline.Sim
                 if (!alive && b.Wave < WaveNumber) { bands.Remove(b.Key); bandOrder.RemoveAt(i); continue; }
                 if (!alive) continue;
                 if (b.Style == SquadStyle.Column) UpdateColumn(b);
+                else if (b.Style == SquadStyle.Herd) UpdateHerd(b, dt);
             }
         }
 
@@ -1522,6 +1530,42 @@ namespace Treeline.Sim
                     if (dx * dx + dy * dy < s2) wait = true;
                 }
                 m.Holding = wait;
+            }
+        }
+
+        // Herd: the clump is herd_radius_per_unit_m either side of the route per living member.
+        float HerdRadius(Band b)
+        {
+            int n = 0;
+            if (b != null) foreach (var m in b.Members) if (m.Alive) n++;
+            return rules.HerdRadiusPerUnitM * Math.Max(1, n);
+        }
+
+        float HerdOffset(float radius) => (float)(styleRng.NextDouble() * 2.0 - 1.0) * radius;
+
+        // Herd: every member now and then picks a new place in the clump (they jostle; PlaceBesideRoute walks it there
+        // as far as the ground lets it), and one far ahead of the herd's middle slows down, one far behind hurries, so
+        // they stay a clump instead of a file. Progress is the path left to walk.
+        void UpdateHerd(Band b, float dt)
+        {
+            int n = 0;
+            float sum = 0f;
+            foreach (var m in b.Members)
+                if (m.Alive && m.Path != null) { n++; sum += m.Path.Count - m.PathIndex; }
+            if (n == 0) return;
+            float mean = sum / n, radius = rules.HerdRadiusPerUnitM * n, cells = radius / NavGrid.CellSize;
+            foreach (var m in b.Members)
+            {
+                if (!m.Alive || m.Path == null) continue;
+                m.JostleTimer -= dt;
+                if (m.JostleTimer <= 0f)
+                {
+                    m.Offset = HerdOffset(radius);
+                    m.JostleTimer = Math.Max(0.05f, rules.HerdJostleS) * (0.5f + (float)styleRng.NextDouble());
+                }
+                float left = m.Path.Count - m.PathIndex;
+                m.StyleSpeedMult = left < mean - cells ? 1f - rules.HerdGatherMult
+                    : left > mean + cells ? 1f + rules.HerdGatherMult : 1f;
             }
         }
 

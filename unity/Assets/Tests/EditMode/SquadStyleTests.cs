@@ -94,5 +94,51 @@ namespace Treeline.Tests
             float mult = BattleRules.Parse(Data("battle_rules.csv")).ColumnSpeedMult;
             Assert.AreEqual(mult, on / off, 0.03f, "on " + on + " m, off " + off + " m");
         }
+        // ---- herd (recruits) ----
+
+        // Twelve recruits sent 1 s apart, 15 s later: how wide (across the route) and how long (along it) the group is.
+        static void Herd(string rules, out float wide, out float longSpan, out int jostled)
+        {
+            var b = Make(Open(), rules);
+            b.BeginWave();
+            b.QueueWave("recruit", 12, 0f, 1f, "r");
+            b.StartRound();
+            var firstOffset = new Dictionary<int, float>();
+            var moved = new HashSet<int>();
+            for (float t = 0f; t < 15f; t += 0.05f)
+            {
+                b.Step(0.05f);
+                foreach (var a in b.Attackers)
+                {
+                    if (!firstOffset.ContainsKey(a.Id)) firstOffset[a.Id] = a.Offset;
+                    else if (firstOffset[a.Id] != a.Offset) moved.Add(a.Id);
+                }
+            }
+            var all = Of(b, "recruit");
+            Assert.AreEqual(12, all.Count);
+            float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+            foreach (var a in all)
+            {
+                minX = System.Math.Min(minX, a.X); maxX = System.Math.Max(maxX, a.X);
+                minY = System.Math.Min(minY, a.Y); maxY = System.Math.Max(maxY, a.Y);
+            }
+            jostled = moved.Count;
+            wide = maxX - minX;
+            longSpan = maxY - minY;
+        }
+
+        [Test]
+        public void Herd_IsALooseJostlingClump()
+        {
+            Herd("squad_styles,FALSE,test\n", out float wideOff, out float longOff, out _);
+            Herd("", out float wide, out float longSpan, out int jostled);
+            float r = BattleRules.Parse(Data("battle_rules.csv")).HerdRadiusPerUnitM * 12f;
+            // No clean line: spread across the route well beyond the column's jitter, within the clump's radius.
+            Assert.Greater(wide, 1.5f * wideOff, "across: " + wide + " m (as before " + wideOff + " m)");
+            Assert.LessOrEqual(wide, 2f * r + 1f);
+            // A clump, not a file: much shorter along the route than the same recruits without the style.
+            Assert.Less(longSpan, longOff * 0.6f, "along: " + longSpan + " m (as before " + longOff + " m)");
+            Assert.AreEqual(12, jostled, "every member picks new places in the clump");
+        }
     }
 }
