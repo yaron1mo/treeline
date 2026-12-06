@@ -10,3 +10,7 @@ Do not use these drafts in the game or as approved art.
 The built-in image generator made draft A with the straight recruit reference.
 It made draft B with the straight and diagonal recruit references.
 The prompts requested the parts in issue #151, transparent backgrounds, and 2 torn-edge styles.
+
+The separate helmet draft removes the ears and shows a dark interior.
+It is 1373 x 1146 px and has 10112 colours. It is not a native-size sprite.
+The built-in image generator made it from the approved recruit and an intermediate helmet draft.
