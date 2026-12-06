@@ -214,9 +214,9 @@ namespace Treeline.Render.Voxel
             uint color;
             switch (material)
             {
-                case "skin": color = 0xFF8498C0; break;
-                case "helmet": color = 0xFF4A514F; break;
-                case "vest": color = 0xFF49566B; break;
+                case "skin": color = 0xFF8790D0; break;
+                case "helmet": color = 0xFF687378; break;
+                case "vest": color = 0xFF60758B; break;
                 case "weapon": color = 0xFF353635; break;
                 case "camo": color = 0xFF4B5B70; break;
                 case "boot": color = 0xFF343E49; break;
@@ -227,6 +227,7 @@ namespace Treeline.Render.Voxel
             {
                 int hash = (x >> 2) * 73856093 ^ (y >> 2) * 19349663 ^ (z >> 2) * 83492791;
                 hash ^= hash >> 13; hash *= 1274126177;
+                if (material == "helmet" && (hash & 7) < 2) color = 0xFF94A8BB;
                 float shade = material == "camo" ? (hash & 3) == 0 ? 0.70f : (hash & 3) == 1 ? 1.18f : 1f : 0.95f + (hash & 3) * 0.025f;
                 return Shade(color, shade);
             }

@@ -86,14 +86,14 @@ public class VoxelRecipeTests
         var defender = new VoxelUnit(recipe, defender: true);
         var voxels = BodyVoxels(attacker).Cast<object>().ToArray();
         Assert.Less(voxels.Length, BodyVoxels(defender).Cast<object>().Count(), "Cavities");
-        foreach (int y in new[] { 16, 19, 22, 25 })
+        foreach (int y in new[] { 12, 15, 18, 21 })
         {
             Assert.IsTrue(voxels.Any(v => BoneAt(v, y, -1)), "Left rib at " + y);
             Assert.IsTrue(voxels.Any(v => BoneAt(v, y, 1)), "Right rib at " + y);
         }
         uint[] flesh = { 0xFF222D29, 0xFF657D81, 0xFF607D6D, 0xFF40574B };
         Assert.IsTrue(flesh.All(c => voxels.Any(v => (uint)v.GetType().GetField("Color").GetValue(v) == c)));
-        Assert.AreEqual(0xFFB7C4C5u, BodyColor(attacker, 0, 33, 0), "Skull");
+        Assert.AreEqual(0xFFB7C4C5u, BodyColor(attacker, 0, 30, 0), "Skull");
     }
 
     static bool BoneAt(object voxel, int y, int side)
