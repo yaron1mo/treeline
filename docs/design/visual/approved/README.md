@@ -51,3 +51,9 @@ Not approved (do not use as start files): round 5 (`ready2/`), round 6 (`ready3/
 ## vehicles (pig style)
 
 **APPROVED CONCEPT (Yaroslav, 2026-12-03): level B** (snout, ears, curly tail) for all attacker vehicles: `docs/design/visual/concepts/vehicles_v1/*_b_*.png` (#125, PR #126). Source for the voxel vehicle models (#142).
+
+## recruit gore parts (2D deaths)
+
+**APPROVED (Yaroslav, 2026-12-06 22:01): `recruit/gore/`** — variant B of Terra's concept (#151, PR #152), brought to the game grid by Claude (#159: box downscale ×0.135, helmet = the recruit's 30 px, A-clean palette + goo + bone colours). 26 parts: helmet, head-in-helmet, head-destroyed-jaw, neck-stump, upper-body-rifle, lower-body, arm ×2, leg, rifle, 8 chunks, 3 goo splats, ribs, leg-bone, 3 wound overlays. Sheets: `sheet-1x.png`, `sheet-4x.png`.
+- Yaroslav: the body parts are reused for **regular** and **special forces**; only the head/helmet parts change (from their own sprites). The **fat armoured pig** and the **commander** get their own pass later.
+- Known: hands and the skin under the helmet are B's grey-green; the loose rifle is B's AK, not the approved rifle (to fix).

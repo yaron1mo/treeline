@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] art/office — Yaroslav approved the recruit gore parts (variant B, 26 sprites, `approved/recruit/gore/`; body parts reused for regular and special forces). `standard.md` 10c: Claude brings an approved concept to the grid, PixelLab only adds what is missing. `office.md` 6e: Codex only for Unity and concepts, Claude in Actions for all non-Unity work in parallel, decisions for Yaroslav once a day.
+
 - 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
 
 - 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
