@@ -16,7 +16,7 @@ namespace Treeline.Tests
             var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
             return new Battle(new NavGrid(field, obstacles), UnitTable.Parse(Data("units.csv")), 1000f,
                 new VisionMap(field, obstacles), ArmourTable.Parse(Data("armour.csv")), 1000f, seed,
-                BattleRules.Parse(Data("battle_rules.csv")));
+                BattleRules.Parse(Data("battle_rules.csv") + "attacker_move_mult,1,mechanism test at the units.csv speed\n"));
         }
 
         static void Play(Battle b, float seconds)
@@ -87,7 +87,7 @@ namespace Treeline.Tests
         {
             var units = UnitTable.Parse(Data("units.csv"));
             var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
-            var rules = BattleRules.Parse(Data("battle_rules.csv"));
+            var rules = BattleRules.Parse(Data("battle_rules.csv") + "attacker_move_mult,1,mechanism test at the units.csv speed\n");
             var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,3,0,1\n");
             var field = new Field { Name = "t", Width = 60f, Height = 200f };
             var run = new Run(() => new Battle(new NavGrid(field, obstacles), units, 1000f, new VisionMap(field, obstacles),

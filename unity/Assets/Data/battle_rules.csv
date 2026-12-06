@@ -21,6 +21,7 @@ wave_income,100,"Proposal (economy test, 2026-11-16). Money added after each wav
 sell_refund,0.5,"Proposal (playtest, 2026-11-16). Share of build_cost given back when a defender is removed."
 placement_zone_start,0,"Yaroslav 2026-11-17: defenders can stand anywhere on the field (was 0.35: only from 35% of the depth down)."
 kill_reward_share,0.25,"Yaroslav 2026-11-16 (economy test, variant B): share of an attacker's reward_value (or threat_value) paid for killing it, when the wave is held."
+attacker_move_mult,2,"Yaroslav 2026-12-06: all ground attackers move 2x faster (shorter waves: target 20-30 s). Aircraft, projectile speed, fire rates and our defenders do not change. 1 = units.csv speed_mps as it is."
 kill_reward_group_discount,TRUE,"Yaroslav 2026-12-04 (#137): kills of one type in a wave are paid like a crowd: reward_value x n^group_threat_exponent (the wave planner's discount), so a horde wave is not easier because it has more units. FALSE = each kill pays in full."
 direct_fire_needs_line_of_sight,TRUE,"Yaroslav 2026-11-17: a shooter fires at what its side sees only with a clear line to the target; behind a forest belt the recon drone's spotting is not enough. Mortar (indirect) and shots at aircraft and drones are exempt."
 edge_margin_m,10,"Yaroslav 2026-11-17: closed strips this wide along the left and right edges; nobody walks, drives or stands there, so units do not hug the edge of the screen."

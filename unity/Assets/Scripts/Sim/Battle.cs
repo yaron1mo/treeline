@@ -1086,7 +1086,7 @@ namespace Treeline.Sim
                 }
 
                 if (a.Stuck || a.Def.SpeedMps <= 0f) continue;
-                float speed = a.Def.SpeedMps * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
                 bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
                 float bodyX = a.X, bodyY = a.Y;
                 float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;

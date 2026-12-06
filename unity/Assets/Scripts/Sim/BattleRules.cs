@@ -43,6 +43,8 @@ namespace Treeline.Sim
         public float SellRefund = 0.5f;
         /// <summary>Share of an attacker's threat_value paid for killing it; paid out when the wave is held.</summary>
         public float KillRewardShare = 0f;
+        /// <summary>Multiplier on the ground speed of every attacker (battle_rules attacker_move_mult; aircraft, projectiles and defenders do not change).</summary>
+        public float AttackerMoveMult = 1f;
         /// <summary>Pay kills of one type as a crowd: value × n^group_threat_exponent (battle_rules kill_reward_group_discount).</summary>
         public bool KillRewardGroupDiscount;
         /// <summary>Defenders may stand only from this share of the field's depth down to our line (0 = anywhere).</summary>
@@ -118,6 +120,7 @@ namespace Treeline.Sim
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
+            r.AttackerMoveMult = Num(values, "attacker_move_mult", r.AttackerMoveMult);
             r.KillRewardGroupDiscount = values.TryGetValue("kill_reward_group_discount", out var krg) && krg.Trim().ToUpperInvariant() == "TRUE";
             r.PlacementZoneStart = Num(values, "placement_zone_start", r.PlacementZoneStart);
             r.EdgeMarginM = Num(values, "edge_margin_m", r.EdgeMarginM);
