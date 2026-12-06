@@ -1,3 +1,5 @@
+2026-12-06 — [codex] art — Record aircraft concept checks and limits.
+
 2026-12-06 — [codex] art — Refine the helicopter and add an aircraft scale sheet.
 
 2026-12-06 — [codex] art — Add transport helicopter concepts with ground shadows.
