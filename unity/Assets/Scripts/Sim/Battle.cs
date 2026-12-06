@@ -159,6 +159,31 @@ namespace Treeline.Sim
         public float X, Y;
     }
 
+    /// <summary>What killed an attacker, for the death animation (#158). From the killing weapon's weapon_class and
+    /// blast radius: any round with a blast is Explosive; small_arms Rifle; machine_gun and air_defence MachineGun;
+    /// sniper Sniper. Other is a death with no weapon (an aircraft falling after losing its link in an EW zone).</summary>
+    public enum DeathCause { Rifle, MachineGun, Sniper, Explosive, Other }
+
+    /// <summary>Where the killing round hit (#158). Head only for a sniper kill, with chance = the sniper's accuracy.</summary>
+    public enum DeathRegion { Body, Head }
+
+    /// <summary>An attacker that died in the last Step (#158). For Render: pick the death animation by Cause.</summary>
+    public struct DeathEvent
+    {
+        public float Time;
+        /// <summary>Attacker.Id and its unit id (units.csv).</summary>
+        public int AttackerId;
+        public string UnitId;
+        public float X, Y;
+        public DeathCause Cause;
+        /// <summary>Unit vector the hit pushed the body along: from the shooter (or the blast point) to the victim.
+        /// (0, 0) when there is no direction (EW fall, blast exactly on the victim).</summary>
+        public float DirX, DirY;
+        public DeathRegion Region;
+        /// <summary>Explosive only: the blast point and radius in metres; otherwise 0.</summary>
+        public float BlastX, BlastY, BlastRadiusM;
+    }
+
     public enum RouteMode
     {
         /// <summary>No known threat: the quickest way.</summary>
@@ -333,6 +358,7 @@ namespace Treeline.Sim
         readonly ArmourTable armour;
         readonly BattleRules rules;
         readonly Random rng;
+        readonly Random deathRng;
         readonly List<Defender> defenders = new List<Defender>();
         readonly List<Attacker> attackers = new List<Attacker>();
         readonly List<Drone> drones = new List<Drone>();
@@ -395,6 +421,7 @@ namespace Treeline.Sim
             rng = new Random(seed);
             formationRng = new Random(unchecked(seed * 7919 + 17));   // apart from combat rolls
             styleRng = new Random(unchecked(seed * 104729 + 31));
+            deathRng = new Random(unchecked(seed * 15485863 + 7));   // death looks only (#158)
             Budget = budget;
             if (this.rules.EdgeMarginM > 0f && grid.EdgeMarginM <= 0f) grid.BlockEdges(this.rules.EdgeMarginM);
             routesVersion = grid.Version;
@@ -939,6 +966,7 @@ namespace Treeline.Sim
         /// <summary>Advance the round by dt seconds. Does nothing in preparation or after the battle is decided.</summary>
         public void Step(float dt)
         {
+            deaths.Clear();   // before the guard: a finished battle shows no deaths twice
             if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) return;
             RoundTime += dt;
 
@@ -1085,6 +1113,7 @@ namespace Treeline.Sim
                     if (rng.NextDouble() >= rules.EwLinkLossChance) continue;
                     a.Hp = 0f;
                     a.Alive = false;   // falls: counts as killed (Cleanup)
+                    AddDeath(a, DeathCause.Other, 0f, 0f, DeathRegion.Body, 0f, 0f, 0f);
                     jams.Add(new JamEvent { Time = RoundTime, DroneId = a.Id, StationId = st.Id, Enemy = true, X = a.X, Y = a.Y });
                 }
             }
@@ -2339,7 +2368,9 @@ namespace Treeline.Sim
             return dx * dx + dy * dy <= range * range;
         }
 
-        void Hit(Unit shooter, Unit target, float dmg)
+        // weapon: the round that hit (null = the shooter's own weapon). blast: an explosion at (bx, by) with radius br.
+        void Hit(Unit shooter, Unit target, float dmg, UnitDef weapon = null, bool blast = false,
+            float bx = 0f, float by = 0f, float br = 0f)
         {
             if (dmg <= 0f || !target.Alive) return;
             float done = Math.Min(dmg, target.Hp);
@@ -2369,8 +2400,56 @@ namespace Treeline.Sim
                         X = target.X, Y = target.Y, KillerX = shooter.X, KillerY = shooter.Y,
                         Wounded = victim.VeteranLevel > 0, DefenderId = victim.Id,
                     });
-                else if (target is Attacker a) CreditKill(shooter, a);
+                else if (target is Attacker a)
+                {
+                    CreditKill(shooter, a);
+                    RecordKill(shooter, a, weapon ?? shooter.Def, blast, bx, by, br);
+                }
             }
+        }
+
+        // ---- death events (#158) -------------------------------------------------------------------------------------
+
+        readonly List<DeathEvent> deaths = new List<DeathEvent>();
+        /// <summary>Attackers that died in the last Step, in the order they died. Cleared at the start of every Step.</summary>
+        public IReadOnlyList<DeathEvent> Deaths => deaths;
+
+        /// <summary>The death cause a weapon gives: a blast is Explosive, otherwise by weapon_class (damage_type when empty).</summary>
+        public static DeathCause CauseOf(UnitDef weapon)
+        {
+            if (weapon == null) return DeathCause.Other;
+            if (weapon.BlastRadiusM > 0f) return DeathCause.Explosive;
+            switch (WeaponOf(weapon))
+            {
+                case "sniper": return DeathCause.Sniper;
+                case "machine_gun":
+                case "air_defence": return DeathCause.MachineGun;
+                case "explosive": return DeathCause.Explosive;
+                default: return DeathCause.Rifle;
+            }
+        }
+
+        void RecordKill(Unit shooter, Attacker a, UnitDef weapon, bool blast, float bx, float by, float br)
+        {
+            var cause = blast ? DeathCause.Explosive : CauseOf(weapon);
+            float fx = blast ? bx : shooter.X, fy = blast ? by : shooter.Y;
+            float dx = a.X - fx, dy = a.Y - fy, len = (float)Math.Sqrt(dx * dx + dy * dy);
+            if (len > 1e-4f) { dx /= len; dy /= len; } else { dx = 0f; dy = 0f; }
+            // Its own random stream: rolling the head shot must not change any combat roll (the battle result).
+            var region = cause == DeathCause.Sniper && deathRng.NextDouble() < weapon.Accuracy
+                ? DeathRegion.Head : DeathRegion.Body;
+            if (cause == DeathCause.Explosive && !blast) { bx = a.X; by = a.Y; br = weapon.BlastRadiusM; }
+            if (cause != DeathCause.Explosive) { bx = 0f; by = 0f; br = 0f; }
+            AddDeath(a, cause, dx, dy, region, bx, by, br);
+        }
+
+        void AddDeath(Attacker a, DeathCause cause, float dirX, float dirY, DeathRegion region, float bx, float by, float br)
+        {
+            deaths.Add(new DeathEvent
+            {
+                Time = RoundTime, AttackerId = a.Id, UnitId = a.Def.Id, X = a.X, Y = a.Y, Cause = cause,
+                DirX = dirX, DirY = dirY, Region = region, BlastX = bx, BlastY = by, BlastRadiusM = br
+            });
         }
 
         // Radial linear falloff: at impact centre 100% damage, at radius 0%.
@@ -2402,7 +2481,7 @@ namespace Treeline.Sim
                     var obstacle = vision.ObstacleAt(a.X, a.Y);
                     if (obstacle != null && cls != ShooterClass.Indirect) dmg *= obstacle.OnCoverMult;
                 }
-                Hit(shooter, a, dmg);
+                Hit(shooter, a, dmg, weapon, true, cx, cy, radius);
             }
         }
 
@@ -2816,7 +2895,12 @@ namespace Treeline.Sim
                 {
                     if (!o.Alive || o.Class != UnitClass.Infantry) continue;
                     float dx = o.X - a.X, dy = o.Y - a.Y;
-                    if (dx * dx + dy * dy <= r2) { o.Hp = 0f; o.Alive = false; }
+                    if (dx * dx + dy * dy > r2) continue;
+                    o.Hp = 0f;
+                    o.Alive = false;
+                    float len = (float)Math.Sqrt(dx * dx + dy * dy);
+                    AddDeath(o, DeathCause.Explosive, len > 1e-4f ? dx / len : 0f, len > 1e-4f ? dy / len : 0f,
+                        DeathRegion.Body, a.X, a.Y, a.Def.BlastRadiusM);
                 }
             }
 

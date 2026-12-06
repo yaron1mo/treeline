@@ -7,6 +7,9 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session.
 ## Session 2026-12-06 (Claude, #161, taken over from Codex)
 
 Branch `codex/issue-161`, PR opened: `units.csv` `route_mode` (recruit `direct` = cannon fodder, shortest way, no danger memory; special forces `smart` = as before; regulars and others empty = as before), battle uses it per attacker; `aviation_loiter_s` 60 → 20; new `RouteModeTests` + a recon UAV loiter test (168 tests pass). No Unity-only items in this issue. Next: Yaroslav reviews and merges; then Mistral re-measures in #162. Open question for Yaroslav: should `armoured_recruit` also be `direct` (the issue named only `recruit`)?
+## Session 2026-12-06 (Claude, #158 part 1)
+
+Branch `codex/issue-158` (taken over from Codex): Sim death events with a cause (`Battle.Deaths`, `DeathEvent`, `DeathCause`, `DeathRegion`), tests in `DeathEventTests`; battle results unchanged. Part 2 (Render gore deaths, `DeathPreview` scene, GIF) is Unity-only, for Codex, after #159 is approved.
 
 ## Session 2026-12-06 (Claude, #153)
 
