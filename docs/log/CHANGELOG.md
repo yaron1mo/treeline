@@ -1,3 +1,5 @@
+2026-12-06 — [codex] art — Add one-way drone concepts with ground shadows.
+
 2026-12-06 — [codex] art — Add FPV concepts with ground shadows.
 
 2026-12-06 — [codex] art — Add reconnaissance UAV concepts with ground shadows.
