@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] ci — #170 steps 3–4: `tools/ci/pending/README.md` lists the secrets the daily APK needs (Claude's token cannot list secrets, HTTP 403; Yaroslav checks the names) and says plainly that disk space and the Unity licence on the hosted runner are untested until the first run.
+
 - 2026-12-06 — [claude] ci — #170 step 2: new `tools/ci/pending/android-daily.yml` (for `main`, to install by hand like step 1): at 06:30 Lisbon time (runs at 05:30 and 06:30 UTC for summer and winter time, 08:00 and 11:00 UTC as fallbacks for dropped schedules) it tags the head of the integration branch `build-android-daily-YYYYMMDD` and starts `android-build.yml` on that tag with `workflow_dispatch`, because a tag pushed with the Actions token starts no workflow. One build per day (the tag is the check); a manual run with "force" builds at once. `android-build.yml` must be on `main` too for the manual start to work.
 
 - 2026-12-06 — [claude] ci — #170 step 1: new `tools/ci/pending/android-build.yml` (to copy over `.github/workflows/android-build.yml`; the Actions token of Claude cannot push workflow files, so Codex or Yaroslav copies it, see `tools/ci/pending/README.md`) can make an **APK** for Yaroslav's phone (sideload, not the Play .aab): a tag `build-android-daily-YYYYMMDD` or a manual run (new `workflow_dispatch`, "apk" ticked) exports `androidPackage`; other tags and `release/**` still make the .aab. The APK stays a run artifact (30 days) and goes to the Telegram bot as a file with the date, branch, commit and run link (bigger than 50 MB, the bot limit: a link to the run instead); a failed APK build sends a short failure message. Not run yet (needs the Unity and keystore secrets; see #170).

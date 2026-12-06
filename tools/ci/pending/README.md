@@ -23,3 +23,19 @@ git add .github/workflows/android-build.yml && git commit -m "Install pending an
    file that is on `main`. The build itself then uses the file of the tag, that is, the integration branch.
 3. Test once by hand: Actions > Android daily > Run workflow, tick "force". The APK should come to Telegram in
    about 30–60 minutes (the first run is slower: no Library cache).
+
+## Secrets the daily APK needs (#170)
+
+Claude cannot read the secrets list (`gh secret list` gives HTTP 403 for its token), so Yaroslav checks them in
+Settings > Secrets and variables > Actions. Names only; never paste a value anywhere.
+
+| Secret | For |
+| --- | --- |
+| `UNITY_LICENSE` | Unity licence file (`Unity_lic.ulf`) |
+| `UNITY_EMAIL`, `UNITY_PASSWORD` | Unity account |
+| `ANDROID_KEYSTORE_BASE64` | upload keystore, base64 (also signs the APK, so phone updates keep one signature) |
+| `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS` | keystore passwords and alias |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | already used by `notify.yml` |
+
+Not tested yet: `android-build.yml` has never run, so whether the hosted runner has enough disk and whether the Unity
+licence activates on it is unknown until the first run. The workflow frees about 30 GB before the build.
