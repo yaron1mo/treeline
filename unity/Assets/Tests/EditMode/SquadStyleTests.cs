@@ -140,5 +140,95 @@ namespace Treeline.Tests
             Assert.Less(longSpan, longOff * 0.6f, "along: " + longSpan + " m (as before " + longOff + " m)");
             Assert.AreEqual(12, jostled, "every member picks new places in the clump");
         }
+
+        // ---- bounding (regulars) ----
+
+        // Six regulars on open ground with nobody to fight, as positions over 15 s.
+        static string Track(string rules)
+        {
+            var b = Make(Open(), rules);
+            b.BeginWave();
+            b.QueueWave("regular", 6, 0f, 0.5f, "reg");
+            b.StartRound();
+            var sb = new System.Text.StringBuilder();
+            for (float t = 0f; t < 15f; t += 0.05f)
+            {
+                b.Step(0.05f);
+                foreach (var a in b.Attackers) { Assert.IsFalse(a.Holding); sb.Append(a.X.ToString("F3")).Append(',').Append(a.Y.ToString("F3")).Append(';'); }
+            }
+            return sb.ToString();
+        }
+
+        [Test]
+        public void Bounding_OutOfContact_MovesAsBefore()
+        {
+            Assert.AreEqual(Track("squad_styles,FALSE,test\n"), Track(""), "nobody to fight: no bounding");
+        }
+
+        // Eight regulars walk at two machine guns; returns how often the running half changed, and checks every step
+        // that while anyone holds, the ones moving all belong to one half.
+        static int Bounds(Battle b, out bool sawCover, VisionMap vision = null)
+        {
+            b.BeginWave();
+            b.QueueWave("regular", 8, 0f, 0.3f, "reg");
+            b.StartRound();
+            int swaps = 0, lastHalf = -1;
+            sawCover = false;
+            for (float t = 0f; t < 60f && b.Outcome == BattleOutcome.Ongoing; t += 0.05f)
+            {
+                b.Step(0.05f);
+                bool anyHolding = false;
+                int runningHalf = -1;
+                foreach (var a in b.Attackers)
+                {
+                    if (!a.Alive || a.Def.Id != "regular") continue;
+                    Assert.AreEqual(SquadStyle.Bounding, a.Style);
+                    if (a.Holding)
+                    {
+                        anyHolding = true;
+                        if (vision != null && vision.InsideCoverAt(a.X, a.Y)) sawCover = true;
+                    }
+                }
+                if (!anyHolding) continue;
+                foreach (var a in b.Attackers)
+                {
+                    if (!a.Alive || a.Def.Id != "regular" || a.Holding) continue;
+                    if (runningHalf < 0) runningHalf = a.BoundHalf;
+                    Assert.AreEqual(runningHalf, a.BoundHalf, "t " + t + ": both halves running at once");
+                }
+                if (runningHalf >= 0 && runningHalf != lastHalf) { if (lastHalf >= 0) swaps++; lastHalf = runningHalf; }
+            }
+            return swaps;
+        }
+
+        static void Guns(Battle b, float y)
+        {
+            Assert.IsTrue(b.TryPlace("machine_gun", 45f, y, out _, out _));
+            Assert.IsTrue(b.TryPlace("machine_gun", 75f, y, out _, out _));
+        }
+
+        [Test]
+        public void Bounding_InContact_TheHalvesTakeTurns()
+        {
+            var b = Make(Open());
+            Guns(b, 380f);
+            int swaps = Bounds(b, out _);
+            Assert.GreaterOrEqual(swaps, 2, "one half runs, then the other, then the first again");
+        }
+
+        [Test]
+        public void Bounding_ARunnerThatIsHit_DropsIntoNearbyCover()
+        {
+            // A tree belt along the route, a few metres to its right: hit runners dash into it and wait there.
+            var field = Open();
+            field.Features.Add(new Feature { Type = "belt", Poly = new[] { new Pt(66, 200), new Pt(72, 200), new Pt(72, 370), new Pt(66, 370) } });
+            var table = ObstacleTable.Parse(Data("obstacles.csv"));
+            var vision = new VisionMap(field, table);
+            var b = new Battle(new NavGrid(field, table), UnitTable.Parse(Data("units.csv")), 50000f, vision,
+                ArmourTable.Parse(Data("armour.csv")), 1000f, 3, BattleRules.Parse(Data("battle_rules.csv")));
+            Guns(b, 390f);
+            Bounds(b, out bool sawCover, vision);
+            Assert.IsTrue(sawCover, "a regular held in the belt");
+        }
     }
 }

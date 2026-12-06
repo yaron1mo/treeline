@@ -244,6 +244,10 @@ namespace Treeline.Sim
         internal float StyleSpeedMult = 1f;
         /// <summary>Herd: seconds until it picks a new place in the clump.</summary>
         internal float JostleTimer;
+        /// <summary>Bounding: metres left of its run; dashing to cover at (CoverX, CoverY); standing off its route.</summary>
+        internal float BoundLeft;
+        internal bool CoverDash, OffRoute;
+        internal float CoverX, CoverY;
 
         internal bool Crossed, Handled;
         internal float DismountTimer;
@@ -1149,6 +1153,7 @@ namespace Treeline.Sim
 
                 if (a.Stuck || a.Def.SpeedMps <= 0f || a.Holding) continue;
                 float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * a.StyleSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                if (a.CoverDash) { DashToCover(a, speed, dt); continue; }
                 bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
                 float bodyX = a.X, bodyY = a.Y;
                 float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;
@@ -1161,6 +1166,13 @@ namespace Treeline.Sim
                     float mx = a.X - lastX, my = a.Y - lastY;
                     a.X = bodyX; a.Y = bodyY;
                     Steer(a, (float)Math.Sqrt(mx * mx + my * my), dt);
+                }
+                if (!crossed && a.Band != null && a.Band.Bounding)
+                {
+                    // Bounding: count the run; at its end it stops and covers the other half.
+                    float mx = a.X - bodyX, my = a.Y - bodyY;
+                    a.BoundLeft -= (float)Math.Sqrt(mx * mx + my * my);
+                    if (a.BoundLeft <= 0f) a.Holding = true;
                 }
                 if (crossed)
                 {
@@ -1381,6 +1393,7 @@ namespace Treeline.Sim
         // A new path from where the unit stands (after dismounting, or when a wreck changed the ground).
         void PathFromHere(Attacker a)
         {
+            a.OffRoute = false;
             var route = RouteFor(a.Def, a.Wave);
             a.MoveCost = route.MoveCost;
             a.Mode = route.Mode;
@@ -1494,6 +1507,7 @@ namespace Treeline.Sim
             a.Band = b;
             a.BandIndex = b.Members.Count;
             b.Members.Add(a);
+            if (b.Bounding) SetRun(a, a.BoundHalf == b.MovingHalf);
         }
 
         // Once a step, before anyone moves: who holds and how fast each member goes.
@@ -1508,6 +1522,7 @@ namespace Treeline.Sim
                 if (!alive) continue;
                 if (b.Style == SquadStyle.Column) UpdateColumn(b);
                 else if (b.Style == SquadStyle.Herd) UpdateHerd(b, dt);
+                else if (b.Style == SquadStyle.Bounding) UpdateBounding(b);
             }
         }
 
@@ -1567,6 +1582,106 @@ namespace Treeline.Sim
                 m.StyleSpeedMult = left < mean - cells ? 1f - rules.HerdGatherMult
                     : left > mean + cells ? 1f + rules.HerdGatherMult : 1f;
             }
+        }
+
+        // Bounding (regulars, Claude's proposal on #153): while the squad is in contact (a member fired or was hit within
+        // bound_contact_s) it splits into two halves by spawn order. One half runs bound_distance_m while the other
+        // stands and fires; when every runner has run its distance (or is down in cover), the halves swap. Out of
+        // contact the squad moves as before. A runner that is hit drops into cover (TryCoverDash).
+        void UpdateBounding(Band b)
+        {
+            if (RoundTime >= b.ContactUntil)
+            {
+                if (!b.Bounding) return;
+                b.Bounding = false;
+                foreach (var m in b.Members)
+                {
+                    if (!m.Alive) continue;
+                    m.Holding = false;
+                    m.CoverDash = false;
+                    if (m.OffRoute) PathFromHere(m);
+                }
+                return;
+            }
+            if (!b.Bounding)
+            {
+                b.Bounding = true;
+                b.MovingHalf = 0;
+                foreach (var m in b.Members) if (m.Alive) SetRun(m, m.BoundHalf == 0);
+            }
+            bool running = false, other = false;
+            foreach (var m in b.Members)
+            {
+                if (!m.Alive || m.Stuck) continue;
+                if (m.BoundHalf == b.MovingHalf) { if (!m.Holding) running = true; }
+                else other = true;
+            }
+            if (running) return;
+            if (other) b.MovingHalf ^= 1;   // with the other half gone, the same half runs again
+            foreach (var m in b.Members) if (m.Alive) SetRun(m, m.BoundHalf == b.MovingHalf);
+        }
+
+        void SetRun(Attacker m, bool run)
+        {
+            m.CoverDash = false;
+            m.Holding = !run;
+            if (!run) return;
+            m.BoundLeft = rules.BoundDistanceM;
+            if (m.OffRoute) PathFromHere(m);   // back from cover onto a route
+        }
+
+        // A bounding runner that is hit: if it already stands in cover from every side (tree belt, grove, trench, dugout)
+        // it gets down there; otherwise it dashes to the nearest such cover within bound_cover_m, if the way there is
+        // walkable, and waits there for its next run.
+        void TryCoverDash(Attacker a)
+        {
+            if (vision == null || rules.BoundCoverM <= 0f || a.MoveCost == null) return;
+            if (vision.InsideCoverAt(a.X, a.Y)) { a.Holding = true; a.BoundLeft = 0f; return; }
+            int reach = (int)Math.Ceiling(rules.BoundCoverM / NavGrid.CellSize);
+            int here = grid.CellAt(a.X, a.Y), c0 = here % grid.Cols, r0 = here / grid.Cols;
+            float best = rules.BoundCoverM * rules.BoundCoverM, bx = 0f, by = 0f;
+            bool found = false;
+            for (int r = Math.Max(0, r0 - reach); r <= Math.Min(grid.Rows - 1, r0 + reach); r++)
+                for (int c = Math.Max(0, c0 - reach); c <= Math.Min(grid.Cols - 1, c0 + reach); c++)
+                {
+                    int cell = r * grid.Cols + c;
+                    float x = grid.CenterX(cell), y = grid.CenterY(cell);
+                    float dx = x - a.X, dy = y - a.Y, d2 = dx * dx + dy * dy;
+                    if (d2 > best || float.IsPositiveInfinity(a.MoveCost[cell]) || !vision.InsideCoverAt(x, y)) continue;
+                    if (!WalkableLine(a, x, y)) continue;
+                    best = d2; bx = x; by = y; found = true;
+                }
+            if (!found) return;
+            a.CoverDash = true;
+            a.CoverX = bx;
+            a.CoverY = by;
+        }
+
+        bool WalkableLine(Attacker a, float x, float y)
+        {
+            float dx = x - a.X, dy = y - a.Y, d = (float)Math.Sqrt(dx * dx + dy * dy);
+            for (float s = 1f; s < d; s += 1f)
+                if (float.IsPositiveInfinity(a.MoveCost[grid.CellAt(a.X + dx / d * s, a.Y + dy / d * s)])) return false;
+            return true;
+        }
+
+        // Straight at the cover; there it holds, off its route, until its half runs again.
+        void DashToCover(Attacker a, float speed, float dt)
+        {
+            float dx = a.CoverX - a.X, dy = a.CoverY - a.Y, d = (float)Math.Sqrt(dx * dx + dy * dy), step = speed * dt;
+            if (d > 1e-3f) a.Heading = (float)Math.Atan2(dy, dx);
+            if (d <= step)
+            {
+                a.X = a.CoverX; a.Y = a.CoverY;
+                a.CoverDash = false;
+                a.Holding = true;
+                a.BoundLeft = 0f;
+                a.OffRoute = true;
+                a.HasRoutePoint = false;
+                return;
+            }
+            a.X += dx / d * step;
+            a.Y += dy / d * step;
         }
 
         // ---- squads (#153) ---------------------------------------------------------------------------------------
@@ -2236,6 +2351,12 @@ namespace Treeline.Sim
             }
             StatsFor(target.Def).DamageTaken += done;
             target.Hp -= dmg;
+            if (target is Attacker hitA && hitA.Band != null)
+            {
+                // Squad styles (#153): a hit puts the squad in contact; a bounding runner drops into cover.
+                hitA.Band.ContactUntil = RoundTime + rules.BoundContactS;
+                if (hitA.Hp > 0f && hitA.Band.Bounding && !hitA.Holding && !hitA.CoverDash) TryCoverDash(hitA);
+            }
             if (target.Hp <= 0f)
             {
                 target.Alive = false;
@@ -2359,6 +2480,7 @@ namespace Treeline.Sim
                 }
                 if (target != null && !FriendBlocks(a, target))
                 {
+                    if (a.Band != null) a.Band.ContactUntil = RoundTime + rules.BoundContactS;   // in contact (#153)
                     BeginShot(a);
                     FireLine(a, target, AimAt(a, target, own), moving);
                 }
