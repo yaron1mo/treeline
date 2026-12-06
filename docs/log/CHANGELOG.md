@@ -1,3 +1,5 @@
+2026-12-06 — [mistral] balance — issue #171 in progress: waves-v1 generator (40 waves strictly by docs/design/waves.md: mass + 0-3 threat packets, blocks of 5, intro order, 20-40 s, directions), model-only test tree (i1 dropped, next-wave view = row-1 Recon node), smart-bot harness with directions and structures on the coming lanes. No data file changed; report and PR follow.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
