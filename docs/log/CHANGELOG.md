@@ -1,3 +1,7 @@
+2026-12-06 ? [codex] Render and Data ? Add armour and use the game camera for the recipe previews.
+
+2026-12-06 ? [codex] tools and CI ? Repair the Mono test build and skip empty HP values in the balance summary.
+
 2026-12-06 ? [codex] Render and Data ? Adjust the first recipes to follow the approved unit shapes and colours.
 
 2026-12-03 ? [codex] Render ? Add a Unity mesh with cube faces and corner shading.

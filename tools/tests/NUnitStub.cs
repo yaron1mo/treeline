@@ -4,7 +4,9 @@
 using System;
 namespace NUnit.Framework {
   public class TestAttribute : Attribute {}
+  [AttributeUsage(AttributeTargets.Method, AllowMultiple=true)] public class TestCaseAttribute : Attribute { public object[] Args; public TestCaseAttribute(params object[] args) { Args=args; } }
   public static class Assert {
+    public static void Throws<T>(Action action) where T:Exception { try { action(); } catch (T) { return; } throw new Exception("Expected "+typeof(T).Name); }
     public static void GreaterOrEqual(float a,float b,string m=null){ if(!(a>=b)) throw new Exception("GreaterOrEqual "+a+" "+b+" "+m);}
     public static void LessOrEqual(float a,float b,string m=null){ if(!(a<=b)) throw new Exception("LessOrEqual "+a+" "+b+" "+m);}
     public static void IsNull(object o,string m=null){ if(o!=null) throw new Exception("IsNull "+m);}
@@ -25,9 +27,13 @@ public static class Runner {
   public static int Main(){
     int fail=0, n=0;
     foreach (var t in typeof(Runner).Assembly.GetTypes()) foreach (var m in t.GetMethods()) {
-      if (m.GetCustomAttributes(typeof(NUnit.Framework.TestAttribute), false).Length==0) continue;
-      n++; try { m.Invoke(Activator.CreateInstance(t), null); if (Environment.GetEnvironmentVariable("TREELINE_VERBOSE") != null) Console.WriteLine("PASS "+t.Name+"."+m.Name); }
-      catch (Exception e) { fail++; Console.WriteLine("FAIL "+t.Name+"."+m.Name+": "+(e.InnerException??e).Message); }
+      var cases = Array.ConvertAll(m.GetCustomAttributes(typeof(NUnit.Framework.TestCaseAttribute), false), x => (NUnit.Framework.TestCaseAttribute)x);
+      if (cases.Length==0 && m.GetCustomAttributes(typeof(NUnit.Framework.TestAttribute), false).Length==0) continue;
+      if (cases.Length==0) cases = new[] { new NUnit.Framework.TestCaseAttribute() };
+      foreach (var c in cases) {
+        n++; try { m.Invoke(Activator.CreateInstance(t), c.Args); if (Environment.GetEnvironmentVariable("TREELINE_VERBOSE") != null) Console.WriteLine("PASS "+t.Name+"."+m.Name); }
+        catch (Exception e) { fail++; Console.WriteLine("FAIL "+t.Name+"."+m.Name+": "+(e.InnerException??e).Message); }
+      }
     }
     Console.WriteLine(n+" tests, "+fail+" failed"); return fail;
   }

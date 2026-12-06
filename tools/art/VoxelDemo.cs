@@ -25,7 +25,7 @@ static class VoxelDemo
             for (int f = 0; f < 72; f++)
             {
                 for (int i = 0; i < pixels.Length; i++) { pixels[i] = 0xFF84B2C4; zbuffer[i] = float.NegativeInfinity; }
-                unit.Draw(pixels, zbuffer, W, H, f * 5, 12, 3, 0);
+                unit.Draw(pixels, zbuffer, W, H, f * 5, 45, 3, 0);
                 var bytes = new byte[W * H * 4]; Buffer.BlockCopy(pixels, 0, bytes, 0, bytes.Length);
                 File.WriteAllBytes(Path.Combine(outDir, "turn_" + f.ToString("D3") + ".raw"), bytes);
             }
@@ -40,7 +40,7 @@ static class VoxelDemo
                 if (f == 10) u.Hit(kind, 1);
                 u.Step(1f / Fps);
                 for (int i = 0; i < frame.Length; i++) { frame[i] = 0xFF84B2C4; depth[i] = float.NegativeInfinity; }
-                u.Draw(frame, depth, W, H, yaw, 12, a.Length > 5 ? 3 : 2, f * 0.9f);
+                u.Draw(frame, depth, W, H, yaw, 45, a.Length > 5 ? 3 : 2, f * 0.9f);
                 var bytes = new byte[W * H * 4];
                 Buffer.BlockCopy(frame, 0, bytes, 0, bytes.Length);
                 File.WriteAllBytes(Path.Combine(outDir, kind + "_" + f.ToString("D3") + ".raw"), bytes);

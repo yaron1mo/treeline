@@ -29,7 +29,7 @@ jobs:
           # A dead defender counts as 0%; 100% means no damage taken.
           # Do not confuse the mean with survival probability (still reported separately).
           with open('unity/Assets/Data/units.csv', newline='') as f:
-              max_hp = {r['id']: float(r['hp']) for r in csv.DictReader(f)}
+              max_hp = {r['id']: float(r['hp']) for r in csv.DictReader(f) if r['hp']}
           groups = collections.defaultdict(list)
           for row in rows:
               groups[(row['defender'],row['attacker'],int(row['count']))].append(row)
