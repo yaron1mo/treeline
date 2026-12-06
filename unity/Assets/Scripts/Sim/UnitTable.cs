@@ -4,6 +4,20 @@ using System.Globalization;
 
 namespace Treeline.Sim
 {
+    /// <summary>How the members of a squad move together (units.csv <c>squad_style</c>, #153, Yaroslav 2026-12-06).</summary>
+    public enum SquadStyle
+    {
+        /// <summary>Empty: moves as before.</summary>
+        None,
+        /// <summary>One behind another on the route, column_spacing_m apart, column_speed_mult faster (special forces).</summary>
+        Column,
+        /// <summary>A loose, jostling clump around the route (recruits): an easy target for blasts.</summary>
+        Herd,
+        /// <summary>In contact the squad splits into two halves: one runs bound_distance_m while the other stops and
+        /// fires, then they swap; a running member that is hit drops into cover within bound_cover_m (regulars).</summary>
+        Bounding,
+    }
+
     /// <summary>One row of the units table (unity/Assets/Data/units.csv). Only the columns the Sim uses so far.</summary>
     public sealed class UnitDef
     {
@@ -29,6 +43,8 @@ namespace Treeline.Sim
         /// <summary>Ground attackers: how fast it can turn, degrees per second (#90: a turning radius of speed / turn rate,
         /// so units do not hug obstacle contours). 0 (empty) = no limit, the unit stays on its route.</summary>
         public float MaxTurnDegPerS;
+        /// <summary>How its squad moves together (#153); None = as before.</summary>
+        public SquadStyle SquadStyle;
         public bool FireOnMove;
         public string CarriesUnit = "";
         public int CarriesCount;
@@ -212,6 +228,13 @@ namespace Treeline.Sim
                     AuraAccuracyPct = Num(col, r, "aura_accuracy_pct"),
                     AuraSpeedPct = Num(col, r, "aura_speed_pct"),
                 };
+                string style = Cell(col, r, "squad_style");
+                if (style.Length > 0)
+                {
+                    if (!Enum.TryParse(style, true, out SquadStyle st) || st == SquadStyle.None)
+                        throw new FormatException("Unit '" + id + "': unknown squad_style '" + style + "' (column, herd or bounding)");
+                    u.SquadStyle = st;
+                }
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");
                 if (inc.EndsWith("%"))

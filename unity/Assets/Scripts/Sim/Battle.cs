@@ -182,6 +182,33 @@ namespace Treeline.Sim
         Line,
     }
 
+    /// <summary>A wave group with its own route (#153): every member enters at one point and follows one lane.</summary>
+    internal sealed class Squad
+    {
+        public int Wave;
+        public string Name;
+        public RouteMode Mode;
+        /// <summary>The squad's route to the rear edge; null until the first member plans it (or after the ground changed).</summary>
+        public FlowField Flow;
+        public int Start = -1;
+        /// <summary>The cells from the entry point to the rear edge.</summary>
+        public List<int> Lane;
+    }
+
+    /// <summary>The members of one wave that move in one squad style (#153): the same squad (waves.csv group), or
+    /// without a group the same unit type. In spawn order.</summary>
+    internal sealed class Band
+    {
+        public string Key;
+        public int Wave;
+        public SquadStyle Style;
+        public readonly List<Attacker> Members = new List<Attacker>();
+        /// <summary>Bounding: which half runs now (0 or 1), whether the squad is bounding (in contact), and until when.</summary>
+        public int MovingHalf;
+        public bool Bounding;
+        public float ContactUntil = float.NegativeInfinity;
+    }
+
     public sealed class Attacker : Unit
     {
         public UnitClass Class;
@@ -199,6 +226,28 @@ namespace Treeline.Sim
         public bool Dismounting;
         /// <summary>No way to the rear edge from where it stands.</summary>
         public bool Stuck;
+        /// <summary>Squad name from waves.csv <c>group</c> (#153), or null when it plans its route alone.</summary>
+        public string SquadName => Squad?.Name;
+
+        internal Squad Squad;
+
+        /// <summary>How its squad moves (units.csv squad_style, #153).</summary>
+        public SquadStyle Style => Band != null ? Band.Style : SquadStyle.None;
+        /// <summary>Stands still this step because of its squad style: a column member waiting for the spacing, or a
+        /// bounding member whose half is covering the other. A unit that holds counts as not moving when it fires.</summary>
+        public bool Holding { get; internal set; }
+        /// <summary>Bounding: which half of its squad it belongs to (0 or 1).</summary>
+        public int BoundHalf => BandIndex % 2;
+        internal Band Band;
+        internal int BandIndex;
+        /// <summary>Squad style speed multiplier this step (column: faster; herd: catching up or waiting).</summary>
+        internal float StyleSpeedMult = 1f;
+        /// <summary>Herd: seconds until it picks a new place in the clump.</summary>
+        internal float JostleTimer;
+        /// <summary>Bounding: metres left of its run; dashing to cover at (CoverX, CoverY); standing off its route.</summary>
+        internal float BoundLeft;
+        internal bool CoverDash, OffRoute;
+        internal float CoverX, CoverY;
 
         internal bool Crossed, Handled;
         internal float DismountTimer;
@@ -254,7 +303,7 @@ namespace Treeline.Sim
 
         const float VisionInterval = 0.25f;
 
-        struct Spawn { public float Time; public string UnitId; public int Wave; }
+        struct Spawn { public float Time; public string UnitId; public int Wave; public string Squad; }
 
         sealed class SpawnOrder : IComparer<Spawn>
         {
@@ -272,6 +321,7 @@ namespace Treeline.Sim
         {
             public RouteMode Mode;
             public FlowField Flow;       // the chosen mode
+            public float[] FlowCost;     // the per-cell cost 'Flow' was built from
             public FlowField Fallback;   // used from a cell the chosen mode cannot reach
             public int[] Starts;         // entry cells worth taking
             public float[] MoveCost;     // real terrain cost for walking speed
@@ -294,6 +344,12 @@ namespace Treeline.Sim
         readonly List<Spawn> spawns = new List<Spawn>();
         readonly List<Sighting> sightings = new List<Sighting>();
         readonly Dictionary<string, Route> routes = new Dictionary<string, Route>();
+        // Squads (#153) by "wave|name", in the order they planned.
+        readonly Dictionary<string, Squad> squads = new Dictionary<string, Squad>();
+        readonly List<Squad> squadOrder = new List<Squad>();
+        // Squad styles (#153): bands by key, in the order they formed.
+        readonly Dictionary<string, Band> bands = new Dictionary<string, Band>();
+        readonly List<Band> bandOrder = new List<Band>();
         readonly Dictionary<string, UnitStats> stats = new Dictionary<string, UnitStats>();
         int routesVersion;
         int nextId = 1;
@@ -338,6 +394,7 @@ namespace Treeline.Sim
             LineHealth = lineHealth > 0f ? lineHealth : this.rules.LineHealth;
             rng = new Random(seed);
             formationRng = new Random(unchecked(seed * 7919 + 17));   // apart from combat rolls
+            styleRng = new Random(unchecked(seed * 104729 + 31));
             Budget = budget;
             if (this.rules.EdgeMarginM > 0f && grid.EdgeMarginM <= 0f) grid.BlockEdges(this.rules.EdgeMarginM);
             routesVersion = grid.Version;
@@ -347,12 +404,18 @@ namespace Treeline.Sim
         }
 
         readonly Random formationRng;
+        // Squad styles (#153): their own random numbers, so units without a style move exactly as before.
+        readonly Random styleRng;
 
         /// <summary>Formation from the route: column while the way is free or can go round known defence, assault
         /// line when every way crosses it. Sets the place beside the route.</summary>
         void SetFormation(Attacker a)
         {
+            // Squad style column (#153): one behind another on the route itself.
+            if (a.Style == SquadStyle.Column) { a.Formation = Formation.Column; a.Offset = 0f; return; }
             var f = a.Mode == RouteMode.Safest ? Formation.Line : Formation.Column;
+            // Herd: a random place in the clump, whatever the formation (no clean line).
+            if (a.Style == SquadStyle.Herd) { a.Formation = f; a.Offset = HerdOffset(HerdRadius(a.Band)); return; }
             if (f == a.Formation && (a.Offset != 0f || a.CurrentOffset != 0f)) return;
             a.Formation = f;
             bool vehicle = a.Class == UnitClass.Vehicle;
@@ -856,14 +919,16 @@ namespace Treeline.Sim
         /// Queue attackers into the current wave: <paramref name="count"/> units of <paramref name="unitId"/>, the first
         /// after <paramref name="delay"/> seconds from now, then one every <paramref name="interval"/> seconds.
         /// Starts wave 1 if no wave was begun. Aircraft fly straight in from the top edge (see FlyAircraft).
+        /// <paramref name="squad"/> (#153, waves.csv <c>group</c>): units queued into the current wave with the same
+        /// squad name take one route together; null = each plans alone.
         /// </summary>
-        public bool QueueWave(string unitId, int count, float delay, float interval)
+        public bool QueueWave(string unitId, int count, float delay, float interval, string squad = null)
         {
             if (!units.TryGet(unitId, out var def) || def.IsDefence) return false;
             if (WaveNumber == 0) BeginWave();
             // Times count from now, so a second wave can be sent while the round runs (or after a won wave).
             for (int i = 0; i < count; i++)
-                spawns.Add(new Spawn { Time = RoundTime + delay + i * interval, UnitId = unitId, Wave = WaveNumber });
+                spawns.Add(new Spawn { Time = RoundTime + delay + i * interval, UnitId = unitId, Wave = WaveNumber, Squad = squad });
             // Sort only what has not spawned yet.
             spawns.Sort(nextSpawn, spawns.Count - nextSpawn, new SpawnOrder());
             waveQueued = true;
@@ -879,6 +944,7 @@ namespace Treeline.Sim
 
             SpawnDue();
             ApplyAuras();
+            UpdateBands(dt);
             foreach (var u in attackers) { u.PrevX = u.X; u.PrevY = u.Y; }
             foreach (var u in defenders) { u.PrevX = u.X; u.PrevY = u.Y; }
             MoveDefenders(dt);
@@ -1085,8 +1151,9 @@ namespace Treeline.Sim
                     continue;
                 }
 
-                if (a.Stuck || a.Def.SpeedMps <= 0f) continue;
-                float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                if (a.Stuck || a.Def.SpeedMps <= 0f || a.Holding) continue;
+                float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * a.StyleSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                if (a.CoverDash) { DashToCover(a, speed, dt); continue; }
                 bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
                 float bodyX = a.X, bodyY = a.Y;
                 float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;
@@ -1099,6 +1166,13 @@ namespace Treeline.Sim
                     float mx = a.X - lastX, my = a.Y - lastY;
                     a.X = bodyX; a.Y = bodyY;
                     Steer(a, (float)Math.Sqrt(mx * mx + my * my), dt);
+                }
+                if (!crossed && a.Band != null && a.Band.Bounding)
+                {
+                    // Bounding: count the run; at its end it stops and covers the other half.
+                    float mx = a.X - bodyX, my = a.Y - bodyY;
+                    a.BoundLeft -= (float)Math.Sqrt(mx * mx + my * my);
+                    if (a.BoundLeft <= 0f) a.Holding = true;
                 }
                 if (crossed)
                 {
@@ -1267,10 +1341,11 @@ namespace Treeline.Sim
             var t = new Attacker
             {
                 Id = nextId++, Def = def, Hp = def.Hp, Class = ClassOfUnit(def), Wave = carrier.Wave,
-                X = carrier.X, Y = carrier.Y,
+                X = carrier.X, Y = carrier.Y, Squad = carrier.Squad,
             };
             attackers.Add(t);
             StatsFor(def).Spawned++;
+            JoinBand(t);
             PathFromHere(t);
         }
 
@@ -1296,16 +1371,19 @@ namespace Treeline.Sim
                 }
                 var route = RouteFor(def, sp.Wave);
                 if (route.Starts.Length == 0) continue;   // no way across this field for this unit
-                int start = route.Starts[rng.Next(route.Starts.Length)];
+                var squad = sp.Squad != null ? SquadFor(sp.Wave, sp.Squad, route) : null;
+                bool onLane = squad != null && Passable(squad.Lane, route.MoveCost);
+                int start = onLane ? squad.Start : route.Starts[rng.Next(route.Starts.Length)];
                 var a = new Attacker
                 {
                     Id = nextId++, Def = def, Hp = def.Hp, Class = ClassOfUnit(def), Wave = sp.Wave,
-                    Mode = route.Mode, MoveCost = route.MoveCost,
+                    Mode = onLane ? squad.Mode : route.Mode, MoveCost = route.MoveCost, Squad = squad,
                     Passengers = def.CarriesCount > 0 && units.TryGet(def.CarriesUnit, out _) ? def.CarriesCount : 0,
                 };
-                a.Path = route.Flow.Trace(start);
+                a.Path = onLane ? new List<int>(squad.Lane) : route.Flow.Trace(start);
                 a.X = grid.CenterX(start);
                 a.Y = grid.CenterY(start);
+                JoinBand(a);
                 SetFormation(a);
                 attackers.Add(a);
                 StatsFor(def).Spawned++;
@@ -1315,10 +1393,29 @@ namespace Treeline.Sim
         // A new path from where the unit stands (after dismounting, or when a wreck changed the ground).
         void PathFromHere(Attacker a)
         {
+            a.OffRoute = false;
             var route = RouteFor(a.Def, a.Wave);
             a.MoveCost = route.MoveCost;
             a.Mode = route.Mode;
             int cell = grid.CellAt(a.X, a.Y);
+            // A squad member keeps to its squad's lane while that route is good for it (#153).
+            var sq = a.Squad;
+            if (sq != null && sq.Flow != null && sq.Flow.Reachable(cell))
+            {
+                var path = sq.Flow.Trace(cell);
+                if (Passable(path, route.MoveCost))
+                {
+                    a.Mode = sq.Mode;
+                    a.Stuck = false;
+                    a.Path = path;
+                    a.PathIndex = 0;
+                    a.SegmentDone = 0f;
+                    SetFormation(a);
+                    a.CurrentOffset = 0f;
+                    a.HasRoutePoint = false;
+                    return;
+                }
+            }
             FlowField flow = route.Flow;
             if (!flow.Reachable(cell)) { flow = route.Fallback; a.Mode = RouteMode.Safest; }
             if (!flow.Reachable(cell)) cell = NearestReachable(flow, cell);
@@ -1349,6 +1446,8 @@ namespace Treeline.Sim
         void Reroute()
         {
             routes.Clear();
+            // The ground changed: squads plan their lane again with the next member that enters (#153).
+            foreach (var sq in squadOrder) { sq.Flow = null; sq.Lane = null; sq.Start = -1; }
             routesVersion = grid.Version;
             foreach (var a in attackers)
                 if (a.Alive && !a.Dismounting) PathFromHere(a);
@@ -1390,6 +1489,268 @@ namespace Treeline.Sim
 
         float ArmourFactor(string damageType, string armourLevel) => armour != null ? armour.Factor(damageType, armourLevel) : 1f;
 
+        // ---- squad styles (#153, Yaroslav 2026-12-06) -------------------------------------------------------------
+        // units.csv squad_style says how the members of one wave that share a squad (waves.csv group; without a group:
+        // the same unit type) move together. Empty = as before. Numbers in battle_rules.csv.
+
+        void JoinBand(Attacker a)
+        {
+            var style = rules.SquadStyles ? a.Def.SquadStyle : SquadStyle.None;
+            if (style == SquadStyle.None) return;
+            string key = a.Wave + "|" + (a.Squad != null ? "s:" + a.Squad.Name : "u:" + a.Def.Id) + "|" + style;
+            if (!bands.TryGetValue(key, out var b))
+            {
+                b = new Band { Key = key, Wave = a.Wave, Style = style };
+                bands[key] = b;
+                bandOrder.Add(b);
+            }
+            a.Band = b;
+            a.BandIndex = b.Members.Count;
+            b.Members.Add(a);
+            if (b.Bounding) SetRun(a, a.BoundHalf == b.MovingHalf);
+        }
+
+        // Once a step, before anyone moves: who holds and how fast each member goes.
+        void UpdateBands(float dt)
+        {
+            for (int i = bandOrder.Count - 1; i >= 0; i--)
+            {
+                var b = bandOrder[i];
+                bool alive = false;
+                foreach (var m in b.Members) if (m.Alive) { alive = true; break; }
+                if (!alive && b.Wave < WaveNumber) { bands.Remove(b.Key); bandOrder.RemoveAt(i); continue; }
+                if (!alive) continue;
+                if (b.Style == SquadStyle.Column) UpdateColumn(b);
+                else if (b.Style == SquadStyle.Herd) UpdateHerd(b, dt);
+                else if (b.Style == SquadStyle.Bounding) UpdateBounding(b);
+            }
+        }
+
+        // Column: a little faster, and a member waits while one ahead of it (spawned earlier) is closer than the spacing.
+        // The first one never waits, so the column cannot lock up.
+        void UpdateColumn(Band b)
+        {
+            float s2 = rules.ColumnSpacingM * rules.ColumnSpacingM;
+            for (int i = 0; i < b.Members.Count; i++)
+            {
+                var m = b.Members[i];
+                if (!m.Alive) continue;
+                m.StyleSpeedMult = rules.ColumnSpeedMult;
+                bool wait = false;
+                for (int j = 0; j < i && !wait; j++)
+                {
+                    var o = b.Members[j];
+                    if (!o.Alive || o.Stuck) continue;
+                    float dx = o.X - m.X, dy = o.Y - m.Y;
+                    if (dx * dx + dy * dy < s2) wait = true;
+                }
+                m.Holding = wait;
+            }
+        }
+
+        // Herd: the clump is herd_radius_per_unit_m either side of the route per living member.
+        float HerdRadius(Band b)
+        {
+            int n = 0;
+            if (b != null) foreach (var m in b.Members) if (m.Alive) n++;
+            return rules.HerdRadiusPerUnitM * Math.Max(1, n);
+        }
+
+        float HerdOffset(float radius) => (float)(styleRng.NextDouble() * 2.0 - 1.0) * radius;
+
+        // Herd: every member now and then picks a new place in the clump (they jostle; PlaceBesideRoute walks it there
+        // as far as the ground lets it), and one far ahead of the herd's middle slows down, one far behind hurries, so
+        // they stay a clump instead of a file. Progress is the path left to walk.
+        void UpdateHerd(Band b, float dt)
+        {
+            int n = 0;
+            float sum = 0f;
+            foreach (var m in b.Members)
+                if (m.Alive && m.Path != null) { n++; sum += m.Path.Count - m.PathIndex; }
+            if (n == 0) return;
+            float mean = sum / n, radius = rules.HerdRadiusPerUnitM * n, cells = radius / NavGrid.CellSize;
+            foreach (var m in b.Members)
+            {
+                if (!m.Alive || m.Path == null) continue;
+                m.JostleTimer -= dt;
+                if (m.JostleTimer <= 0f)
+                {
+                    m.Offset = HerdOffset(radius);
+                    m.JostleTimer = Math.Max(0.05f, rules.HerdJostleS) * (0.5f + (float)styleRng.NextDouble());
+                }
+                float left = m.Path.Count - m.PathIndex;
+                m.StyleSpeedMult = left < mean - cells ? 1f - rules.HerdGatherMult
+                    : left > mean + cells ? 1f + rules.HerdGatherMult : 1f;
+            }
+        }
+
+        // Bounding (regulars, Claude's proposal on #153): while the squad is in contact (a member fired or was hit within
+        // bound_contact_s) it splits into two halves by spawn order. One half runs bound_distance_m while the other
+        // stands and fires; when every runner has run its distance (or is down in cover), the halves swap. Out of
+        // contact the squad moves as before. A runner that is hit drops into cover (TryCoverDash).
+        void UpdateBounding(Band b)
+        {
+            if (RoundTime >= b.ContactUntil)
+            {
+                if (!b.Bounding) return;
+                b.Bounding = false;
+                foreach (var m in b.Members)
+                {
+                    if (!m.Alive) continue;
+                    m.Holding = false;
+                    m.CoverDash = false;
+                    if (m.OffRoute) PathFromHere(m);
+                }
+                return;
+            }
+            if (!b.Bounding)
+            {
+                b.Bounding = true;
+                b.MovingHalf = 0;
+                foreach (var m in b.Members) if (m.Alive) SetRun(m, m.BoundHalf == 0);
+            }
+            bool running = false, other = false;
+            foreach (var m in b.Members)
+            {
+                if (!m.Alive || m.Stuck) continue;
+                if (m.BoundHalf == b.MovingHalf) { if (!m.Holding) running = true; }
+                else other = true;
+            }
+            if (running) return;
+            if (other) b.MovingHalf ^= 1;   // with the other half gone, the same half runs again
+            foreach (var m in b.Members) if (m.Alive) SetRun(m, m.BoundHalf == b.MovingHalf);
+        }
+
+        void SetRun(Attacker m, bool run)
+        {
+            m.CoverDash = false;
+            m.Holding = !run;
+            if (!run) return;
+            m.BoundLeft = rules.BoundDistanceM;
+            if (m.OffRoute) PathFromHere(m);   // back from cover onto a route
+        }
+
+        // A bounding runner that is hit: if it already stands in cover from every side (tree belt, grove, trench, dugout)
+        // it gets down there; otherwise it dashes to the nearest such cover within bound_cover_m, if the way there is
+        // walkable, and waits there for its next run.
+        void TryCoverDash(Attacker a)
+        {
+            if (vision == null || rules.BoundCoverM <= 0f || a.MoveCost == null) return;
+            if (vision.InsideCoverAt(a.X, a.Y)) { a.Holding = true; a.BoundLeft = 0f; return; }
+            int reach = (int)Math.Ceiling(rules.BoundCoverM / NavGrid.CellSize);
+            int here = grid.CellAt(a.X, a.Y), c0 = here % grid.Cols, r0 = here / grid.Cols;
+            float best = rules.BoundCoverM * rules.BoundCoverM, bx = 0f, by = 0f;
+            bool found = false;
+            for (int r = Math.Max(0, r0 - reach); r <= Math.Min(grid.Rows - 1, r0 + reach); r++)
+                for (int c = Math.Max(0, c0 - reach); c <= Math.Min(grid.Cols - 1, c0 + reach); c++)
+                {
+                    int cell = r * grid.Cols + c;
+                    float x = grid.CenterX(cell), y = grid.CenterY(cell);
+                    float dx = x - a.X, dy = y - a.Y, d2 = dx * dx + dy * dy;
+                    if (d2 > best || float.IsPositiveInfinity(a.MoveCost[cell]) || !vision.InsideCoverAt(x, y)) continue;
+                    if (!WalkableLine(a, x, y)) continue;
+                    best = d2; bx = x; by = y; found = true;
+                }
+            if (!found) return;
+            a.CoverDash = true;
+            a.CoverX = bx;
+            a.CoverY = by;
+        }
+
+        bool WalkableLine(Attacker a, float x, float y)
+        {
+            float dx = x - a.X, dy = y - a.Y, d = (float)Math.Sqrt(dx * dx + dy * dy);
+            for (float s = 1f; s < d; s += 1f)
+                if (float.IsPositiveInfinity(a.MoveCost[grid.CellAt(a.X + dx / d * s, a.Y + dy / d * s)])) return false;
+            return true;
+        }
+
+        // Straight at the cover; there it holds, off its route, until its half runs again.
+        void DashToCover(Attacker a, float speed, float dt)
+        {
+            float dx = a.CoverX - a.X, dy = a.CoverY - a.Y, d = (float)Math.Sqrt(dx * dx + dy * dy), step = speed * dt;
+            if (d > 1e-3f) a.Heading = (float)Math.Atan2(dy, dx);
+            if (d <= step)
+            {
+                a.X = a.CoverX; a.Y = a.CoverY;
+                a.CoverDash = false;
+                a.Holding = true;
+                a.BoundLeft = 0f;
+                a.OffRoute = true;
+                a.HasRoutePoint = false;
+                return;
+            }
+            a.X += dx / d * step;
+            a.Y += dy / d * step;
+        }
+
+        // ---- squads (#153) ---------------------------------------------------------------------------------------
+
+        // The squad's route, planned by its first member: the member's own route mode and one entry point.
+        Squad SquadFor(int wave, string name, Route route)
+        {
+            string key = wave + "|" + name;
+            if (!squads.TryGetValue(key, out var sq))
+            {
+                sq = new Squad { Wave = wave, Name = name };
+                squads[key] = sq;
+                squadOrder.Add(sq);
+            }
+            if (sq.Flow != null) return sq;
+            sq.Mode = route.Mode;
+            sq.Flow = route.Flow;
+            var spread = SpreadCost(sq, route);
+            int[] starts = route.Starts;
+            if (spread != null)
+            {
+                var flow = new FlowField(grid, spread);
+                var best = BestStarts(flow, route.MoveCost);
+                if (best.Length > 0) { sq.Flow = flow; starts = best; }
+            }
+            sq.Start = starts[rng.Next(starts.Length)];
+            sq.Lane = sq.Flow.Trace(sq.Start);
+            return sq;
+        }
+
+        // Two squads of one wave prefer different routes (#153): the route cost of the cells within group_route_spread_m
+        // of an earlier squad's lane is multiplied by (1 + group_route_spread_cost). Still finite, so on a field with one
+        // way they share it. Null when there is no earlier lane in this wave or the rule is off.
+        float[] SpreadCost(Squad sq, Route route)
+        {
+            if (rules.GroupRouteSpreadCost <= 0f || route.FlowCost == null) return null;
+            int reach = Math.Max(0, (int)Math.Ceiling(rules.GroupRouteSpreadM / NavGrid.CellSize));
+            float r2 = rules.GroupRouteSpreadM * rules.GroupRouteSpreadM;
+            bool[] near = null;
+            foreach (var other in squadOrder)
+            {
+                if (other == sq || other.Wave != sq.Wave || other.Lane == null) continue;
+                if (near == null) near = new bool[grid.Count];
+                foreach (int cell in other.Lane)
+                {
+                    int c0 = cell % grid.Cols, r0 = cell / grid.Cols;
+                    for (int r = Math.Max(0, r0 - reach); r <= Math.Min(grid.Rows - 1, r0 + reach); r++)
+                        for (int c = Math.Max(0, c0 - reach); c <= Math.Min(grid.Cols - 1, c0 + reach); c++)
+                        {
+                            float dx = (c - c0) * NavGrid.CellSize, dy = (r - r0) * NavGrid.CellSize;
+                            if (dx * dx + dy * dy <= r2) near[r * grid.Cols + c] = true;
+                        }
+                }
+            }
+            if (near == null) return null;
+            var cost = (float[])route.FlowCost.Clone();
+            for (int i = 0; i < cost.Length; i++)
+                if (near[i] && !float.IsPositiveInfinity(cost[i])) cost[i] *= 1f + rules.GroupRouteSpreadCost;
+            return cost;
+        }
+
+        // Every cell of the path can be crossed with these costs (a vehicle cannot follow infantry through a belt).
+        static bool Passable(List<int> path, float[] move)
+        {
+            if (path == null || path.Count == 0) return false;
+            foreach (int c in path) if (float.IsPositiveInfinity(move[c])) return false;
+            return true;
+        }
+
         Route RouteFor(UnitDef def, int wave)
         {
             int lag = Math.Max(1, def.AdaptationLagWaves);
@@ -1428,6 +1789,7 @@ namespace Treeline.Sim
             {
                 route.Mode = RouteMode.Fastest;
                 route.Flow = route.Fallback = baseFlow;
+                route.FlowCost = pathCost;
                 route.Starts = AllStarts(baseFlow, move);
                 routes[key] = route;
                 return route;
@@ -1474,12 +1836,14 @@ namespace Treeline.Sim
             {
                 route.Mode = RouteMode.Evade;
                 route.Flow = evade;
+                route.FlowCost = evadeCost;
                 route.Starts = evadeStarts;
             }
             else
             {
                 route.Mode = RouteMode.Safest;
                 route.Flow = safest;
+                route.FlowCost = safeCost;
                 route.Starts = BestStarts(safest, move);
             }
             route.Fallback = safest;
@@ -1987,6 +2351,12 @@ namespace Treeline.Sim
             }
             StatsFor(target.Def).DamageTaken += done;
             target.Hp -= dmg;
+            if (target is Attacker hitA && hitA.Band != null)
+            {
+                // Squad styles (#153): a hit puts the squad in contact; a bounding runner drops into cover.
+                hitA.Band.ContactUntil = RoundTime + rules.BoundContactS;
+                if (hitA.Hp > 0f && hitA.Band.Bounding && !hitA.Holding && !hitA.CoverDash) TryCoverDash(hitA);
+            }
             if (target.Hp <= 0f)
             {
                 target.Alive = false;
@@ -2076,7 +2446,7 @@ namespace Treeline.Sim
             foreach (var a in attackers)
             {
                 if (!a.Alive || !ReadyToShoot(a, dt)) continue;
-                bool moving = !a.Dismounting && !a.Stuck && a.Def.SpeedMps > 0f;
+                bool moving = !a.Dismounting && !a.Stuck && !a.Holding && a.Def.SpeedMps > 0f;
                 if (moving && !a.Def.FireOnMove) continue;
                 float range = RangeOf(a);
                 bool own = OwnSightOnly(a.Def);
@@ -2110,6 +2480,7 @@ namespace Treeline.Sim
                 }
                 if (target != null && !FriendBlocks(a, target))
                 {
+                    if (a.Band != null) a.Band.ContactUntil = RoundTime + rules.BoundContactS;   // in contact (#153)
                     BeginShot(a);
                     FireLine(a, target, AimAt(a, target, own), moving);
                 }

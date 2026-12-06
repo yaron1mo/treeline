@@ -51,8 +51,9 @@ namespace Treeline.Tests
         [Test]
         public void OnAnOpenField_AUnitEnteringAtTheEdge_DoesNotFollowIt()
         {
-            float with = ShareNearEdge(Make(new[] { 12f }), "recruit", 5, 4f);
-            float without = ShareNearEdge(Make(new[] { 12f }, r => r.EdgeAvoidM = 0f), "recruit", 5, 4f);
+            // Recruits without their herd style (#153): the herd's side offsets would blur the route under test.
+            float with = ShareNearEdge(Make(new[] { 12f }, r => r.SquadStyles = false), "recruit", 5, 4f);
+            float without = ShareNearEdge(Make(new[] { 12f }, r => { r.EdgeAvoidM = 0f; r.SquadStyles = false; }), "recruit", 5, 4f);
             Assert.Greater(without, 0.8f, "without the edge cost the route runs down the edge: " + without);
             Assert.Less(with, 0.15f, "with the edge cost it moves away from the edge: " + with);
         }

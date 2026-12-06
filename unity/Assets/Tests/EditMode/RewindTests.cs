@@ -18,7 +18,8 @@ namespace Treeline.Tests
             var units = UnitTable.Parse(Data("units.csv"));
             var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
             var armour = ArmourTable.Parse(Data("armour.csv"));
-            var rules = BattleRules.Parse(Data("battle_rules.csv"));
+            // Without squad styles (#153): with them the wave-1 herd kills the rifle squad this test upgrades later.
+            var rules = BattleRules.Parse(Data("battle_rules.csv") + "squad_styles,FALSE,test\n");
             var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,5,0,1\n2,regular,6,0,1\n2,buggy,2,4,2\n3,regular,8,0,1\n");
             var field = new Field { Name = "t", Width = 120f, Height = 300f };
             field.Spawns.Add(40f);

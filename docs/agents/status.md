@@ -4,6 +4,10 @@ Acting CTO: Claude since 2026-12-03 14:00 UTC (Astra's session of 2026-12-02 end
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
+## Session 2026-12-06 (Claude, #153)
+
+PR #156 (branch `codex/issue-153`, taken over from Codex): wave squads with their own route (`waves.csv` `group`, `make_waves.py groups=`), and squad styles from `units.csv` `squad_style`: special forces column, recruits herd, regulars bounding in contact. All new keys are proposals; Mistral re-measures in #154. Waiting for Yaroslav's review and merge.
+
 ## Decided today (2026-12-02)
 
 - Base trees 8/8/8 (#118, PR #120 merged): `meta_nodes.csv`, costs = row ± 1 by strength (`docs/design/meta-costs.md`). Start units: rifleman, grenadier, mortar (HE), 1 recon drone. MLRS = kill milestone (~20%). Pepper smoke: slow + misses with a "MISS" pop-up. Radio intercepts I–III in Recon.
