@@ -1755,7 +1755,9 @@ namespace Treeline.Sim
         {
             int lag = Math.Max(1, def.AdaptationLagWaves);
             int asOf = Math.Max(0, wave - lag);
-            string key = def.Id + "|" + asOf;
+            // units.csv route_mode direct (#161): cannon fodder knows nothing, so one route for every wave.
+            bool direct = def.RouteStyle == RouteStyle.Direct;
+            string key = direct ? def.Id + "|direct" : def.Id + "|" + asOf;
             if (routes.TryGetValue(key, out var have)) return have;
 
             var cls = ClassOfUnit(def);
@@ -1773,7 +1775,7 @@ namespace Treeline.Sim
             var baseFlow = new FlowField(grid, pathCost);
 
             // Known defenders that can hurt this unit, and how hard (per second, before cover and sight).
-            var threats = Known(wave, lag);
+            var threats = direct ? new List<Threat>() : Known(wave, lag);
             var hurt = new List<Threat>();
             var rate = new List<float>();
             foreach (var t in threats)
