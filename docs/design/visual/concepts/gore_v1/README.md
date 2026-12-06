@@ -14,3 +14,6 @@ The prompts requested the parts in issue #151, transparent backgrounds, and 2 to
 The separate helmet draft removes the ears and shows a dark interior.
 It is 1373 x 1146 px and has 10112 colours. It is not a native-size sprite.
 The built-in image generator made it from the approved recruit and an intermediate helmet draft.
+
+The third helmet draft shows 2 helmets. It is 1254 x 1254 px and has 20039 nontransparent colours.
+The prompt requested 1 helmet on an 80 x 80 px canvas. The result is not a native-size sprite.
