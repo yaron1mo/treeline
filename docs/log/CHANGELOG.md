@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
+
 - 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
 
 - 2026-12-06 — [claude] data/tests — #161 step 3: `battle_rules.csv` `aviation_loiter_s` 60 → 20 (Yaroslav agreed: the recon UAV hovering 60 s held every wave with it open); the code default follows. No old test needed 60 s. New test `AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut` checks the table value and that the UAV leaves its spot 20 s after arriving (checked that it fails with 60).
