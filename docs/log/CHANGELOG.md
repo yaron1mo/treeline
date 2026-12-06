@@ -1,3 +1,5 @@
+2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
+
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
 2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.

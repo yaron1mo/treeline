@@ -217,6 +217,26 @@ namespace Treeline.Render
             }
         }
 
+        readonly Dictionary<string, Sprite[]> terraFrames = new Dictionary<string, Sprite[]>();
+
+        public Sprite TerraFrame(string unitId, string pose, int frame)
+        {
+            string key = unitId + "_" + pose;
+            if (!terraFrames.TryGetValue(key, out var frames))
+            {
+                var texture = Resources.Load<Texture2D>("Art/Units/terra_" + key);
+                if (texture == null) throw new InvalidOperationException("Missing infantry art: " + key);
+                texture.filterMode = FilterMode.Point;
+                int count = texture.width / 80;
+                frames = new Sprite[count];
+                for (int i = 0; i < count; i++)
+                    frames[i] = Sprite.Create(texture, new Rect(i * 80, 0, 80, 80),
+                        new Vector2(0.5f, 0.15f), 80f / 12f, 0, SpriteMeshType.FullRect);
+                terraFrames[key] = frames;
+            }
+            return frames[frame % frames.Length];
+        }
+
         public Sprite GetWalkFrame(string unitId, int frame, int variant = 0) =>
             unitId == "recruit" && variant == 0 ? recruitCrutchFrames[frame] : walkFrames[unitId][frame];
 
@@ -398,6 +418,9 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            foreach (var frames in terraFrames.Values)
+                foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
+            terraFrames.Clear();
             foreach (var frames in infantryShootFrames.Values)
                 foreach (var frame in frames) UnityEngine.Object.Destroy(frame);
             infantryShootFrames.Clear();
