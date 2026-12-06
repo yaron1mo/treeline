@@ -37,6 +37,15 @@ wave 5, and the commander, from wave 10); the model mode keeps the types of mode
 Commander (#103, Yaroslav 2026-12-01): threat mode only (model.json has no commander yet).
 It joins from wave 10, never alone (a wave with a commander has at least one other type),
 at most commander_cap per wave (default 1).
+
+Squads (#153, Yaroslav 2026-12-06): the output has a `group` column (waves.csv; rows of one
+wave with the same value form one squad that takes one route, and two squads of a wave
+prefer different routes). Option groups=none|type|sf (default none):
+  none: the column stays empty, every unit plans its route alone (as before);
+  type: each unit type of a wave is its own squad (group = unit id);
+  sf:   special forces are one squad "sf", all other types one squad "main"
+        (Yaroslav's brief: special forces on one way, the regulars on another).
+The squads change routes only; the wave composition and the predicted cost stay the same.
 """
 import csv
 import json
@@ -62,6 +71,10 @@ if PREDICT not in ("model", "threat"):
 THREAT_SCALE = float(kv.get("threat_scale", 5))
 # #103 (Yaroslav 2026-12-01): the commander joins the mixed waves from wave 10, at most this many per wave.
 COMMANDER_CAP = int(kv.get("commander_cap", 1))
+# #153: how the rows of a wave are put into squads (waves.csv group column).
+GROUPS = kv.get("groups", "none")
+if GROUPS not in ("none", "type", "sf"):
+    sys.exit("groups must be none, type or sf")
 rng = random.Random(SEED)
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(units_path)))))
 targets = {}
@@ -219,6 +232,18 @@ def predict(comp):
     return p
 
 
+def squad_of(u, comp):
+    """The waves.csv group of type u in a wave (#153); empty = plans its route alone."""
+    if GROUPS == "type":
+        return u
+    if GROUPS == "sf":
+        # Two squads only when the wave has special forces and something else; otherwise one route for all is moot.
+        if len([t for t in comp if comp[t] > 0]) < 2 or not comp.get("special_forces"):
+            return ""
+        return "sf" if u == "special_forces" else "main"
+    return ""
+
+
 def violations(comp, w, prev_pred, has_new):
     """Count the broken rules of the task spec for wave w (0 when all rules hold)."""
     v = 0
@@ -317,7 +342,7 @@ for w in range(1, N + 1):
     for u in order:
         n = comp[u]
         note = "new" if u in fresh else ""
-        rows.append([w, u, n, round(delay, 1), interval(u), note])
+        rows.append([w, u, n, round(delay, 1), interval(u), squad_of(u, comp), note])
         delay += min(12.0, 4.0 + n * interval(u) * 0.5)
     prev_pred = pred
     print(f"wave {w:2}: target {target:6.0f}, predicted {pred:6.0f} "
@@ -326,5 +351,5 @@ for w in range(1, N + 1):
 
 with open(out, "w", newline="", encoding="utf-8") as fh:
     wr = csv.writer(fh, lineterminator="\n")
-    wr.writerow(["wave", "unit", "count", "delay_s", "interval_s", "notes"])
+    wr.writerow(["wave", "unit", "count", "delay_s", "interval_s", "group", "notes"])
     wr.writerows(rows)
