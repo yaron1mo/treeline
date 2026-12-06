@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
+
 - 2026-12-06 — [claude] data/tests — #161 step 3: `battle_rules.csv` `aviation_loiter_s` 60 → 20 (Yaroslav agreed: the recon UAV hovering 60 s held every wave with it open); the code default follows. No old test needed 60 s. New test `AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut` checks the table value and that the UAV leaves its spot 20 s after arriving (checked that it fails with 60).
 
 - 2026-12-06 — [claude] sim — #161 step 2: the battle uses `route_mode` per attacker. A `direct` unit plans its route as if it knew no defender (always the quickest way, mode Fastest, entering anywhere along the edge), and one route serves every wave, so what earlier waves saw never changes it. Empty or `smart` = the code path as before (same seed → same result). Effect in play: recruits no longer go round known defence; special forces and regulars still do.
