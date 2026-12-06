@@ -1,3 +1,5 @@
+2026-12-06 — [codex] visual — Record a fourth helmet draft and its sprite limits.
+
 2026-12-06 — [codex] visual — Record a third helmet draft and its sprite limits.
 
 2026-12-06 — [Codex] visual — Add a second helmet draft to record the sprite generator limit.
