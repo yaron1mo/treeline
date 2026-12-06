@@ -119,6 +119,49 @@ namespace Treeline.Tests
             Assert.AreEqual(6, b.Stats["motorbike"].Crossed, "both squads get through the one ford");
         }
 
+        // Two waves on Forest belts with a small defence; a fingerprint of every step (positions, hp, outcome).
+        internal static string Fingerprint(string wavesCsv, int seed)
+        {
+            var plan = WavePlan.Parse(wavesCsv);
+            var b = Make(ForestBelts(), seed);
+            b.TryPlace("rifle_squad", 60f, 300f, out _, out _);
+            b.TryPlace("rifle_squad", 140f, 300f, out _, out _);
+            var sb = new System.Text.StringBuilder();
+            for (int w = 1; w <= plan.WaveCount && b.Outcome != BattleOutcome.Lost; w++)
+            {
+                plan.Queue(b, w);
+                b.StartRound();
+                for (int i = 0; i < 1200 && b.Phase == BattlePhase.Round; i++)
+                {
+                    b.Step(0.05f);
+                    if (i % 20 != 0) continue;
+                    foreach (var a in b.Attackers)
+                        sb.Append(a.Id).Append(':').Append(a.X.ToString("F3")).Append(',').Append(a.Y.ToString("F3"))
+                          .Append(',').Append(a.Hp.ToString("F2")).Append(',').Append(a.Mode).Append(';');
+                    sb.Append('|').Append(b.LineDamage.ToString("F2")).Append('\n');
+                }
+            }
+            return sb.ToString();
+        }
+
+        const string OldWaves = "wave,unit,count,delay_s,interval_s,notes\n" +
+                                "1,recruit,6,0,1,\n1,special_forces,3,2,1,\n2,regular,5,0,1,\n2,buggy,2,3,2.5,\n";
+
+        [Test]
+        public void AWaveWithoutGroup_BehavesExactlyAsBefore()
+        {
+            // The same waves with an empty group column (as make_waves.py groups=none writes them) and without the
+            // column: the same battle step by step for the same seed. No squad = no extra random draws, no lane cost.
+            const string withEmptyColumn = "wave,unit,count,delay_s,interval_s,group,notes\n" +
+                                           "1,recruit,6,0,1,,\n1,special_forces,3,2,1,,\n2,regular,5,0,1,,\n2,buggy,2,3,2.5,,\n";
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                string old = Fingerprint(OldWaves, seed);
+                Assert.Greater(old.Length, 1000, "the battle ran");
+                Assert.AreEqual(old, Fingerprint(withEmptyColumn, seed), "seed " + seed);
+            }
+        }
+
         [Test]
         public void TheShippedWaves_StillRead()
         {
