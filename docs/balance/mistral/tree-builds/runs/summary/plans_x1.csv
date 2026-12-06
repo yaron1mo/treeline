@@ -1,0 +1,10 @@
+plan,n,mean_last_wave,median_last_wave,min,max
+balanced,32,12.53,12.0,10,19
+cheap_first,32,13.22,12.0,9,22
+first_assault,32,12.53,11.0,9,21
+first_drones,32,10.94,11.0,9,15
+first_intelligence,32,11.12,11.0,10,14
+rush_a3,32,13.47,12.5,10,20
+rush_d5,32,11.44,11.0,10,14
+rush_d8,32,11.31,11.0,9,16
+rush_i8,32,11.44,11.0,9,15
