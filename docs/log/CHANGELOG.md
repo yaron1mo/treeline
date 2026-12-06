@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] data/tests — #161 step 3: `battle_rules.csv` `aviation_loiter_s` 60 → 20 (Yaroslav agreed: the recon UAV hovering 60 s held every wave with it open); the code default follows. No old test needed 60 s. New test `AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut` checks the table value and that the UAV leaves its spot 20 s after arriving (checked that it fails with 60).
+
 - 2026-12-06 — [claude] sim — #161 step 2: the battle uses `route_mode` per attacker. A `direct` unit plans its route as if it knew no defender (always the quickest way, mode Fastest, entering anywhere along the edge), and one route serves every wave, so what earlier waves saw never changes it. Empty or `smart` = the code path as before (same seed → same result). Effect in play: recruits no longer go round known defence; special forces and regulars still do.
 
 - 2026-12-06 — [claude] sim/data — #161 step 1: new `units.csv` column `route_mode` (empty = as before; an unknown value is an error). `direct` = cannon fodder: the shortest way to the line, no danger memory, no evading; `smart` = as now (evade or safest way by what the attackers know). Set: `recruit` direct, `special_forces` smart, `regular` and all others empty (as now). Read into `UnitDef.RouteStyle`; the battle does not use it yet (step 2). Taken over from Codex (branch `codex/issue-161`).
