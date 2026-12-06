@@ -18,6 +18,17 @@ namespace Treeline.Sim
         Bounding,
     }
 
+    /// <summary>How an attacker plans its route (units.csv <c>route_mode</c>, #161, Yaroslav 2026-12-06).</summary>
+    public enum RouteStyle
+    {
+        /// <summary>Empty: as before (the same as Smart).</summary>
+        None,
+        /// <summary>Cannon fodder (recruits): always the shortest way to the line; no danger memory, no evading.</summary>
+        Direct,
+        /// <summary>Plans from what the attackers know: evades known defence or takes the safest way (special forces).</summary>
+        Smart,
+    }
+
     /// <summary>One row of the units table (unity/Assets/Data/units.csv). Only the columns the Sim uses so far.</summary>
     public sealed class UnitDef
     {
@@ -45,6 +56,8 @@ namespace Treeline.Sim
         public float MaxTurnDegPerS;
         /// <summary>How its squad moves together (#153); None = as before.</summary>
         public SquadStyle SquadStyle;
+        /// <summary>How it plans its route (#161); None = as before (smart).</summary>
+        public RouteStyle RouteStyle;
         public bool FireOnMove;
         public string CarriesUnit = "";
         public int CarriesCount;
@@ -234,6 +247,13 @@ namespace Treeline.Sim
                     if (!Enum.TryParse(style, true, out SquadStyle st) || st == SquadStyle.None)
                         throw new FormatException("Unit '" + id + "': unknown squad_style '" + style + "' (column, herd or bounding)");
                     u.SquadStyle = st;
+                }
+                string routeMode = Cell(col, r, "route_mode");
+                if (routeMode.Length > 0)
+                {
+                    if (!Enum.TryParse(routeMode, true, out RouteStyle rs) || rs == RouteStyle.None)
+                        throw new FormatException("Unit '" + id + "': unknown route_mode '" + routeMode + "' (direct or smart)");
+                    u.RouteStyle = rs;
                 }
                 if (table.byId.ContainsKey(id)) throw new FormatException("Unit '" + id + "' appears twice");
                 string inc = Cell(col, r, "cost_increase");
