@@ -97,7 +97,7 @@ namespace Treeline.Render.Voxel
             for (int i = 0; i < 4; i++)
             {
                 vertices.Add(Rotate(piece.Rotation, corners[i]) + new Vector3(piece.X, piece.Y, piece.Z));
-                float shade = light * (1 - ao[i]*0.15f);
+                float shade = light * (1 - ao[i]*0.08f);
                 colors.Add(new Color32((byte)Mathf.Clamp((face.Color & 255)*shade, 0, 255),
                     (byte)Mathf.Clamp(((face.Color >> 8) & 255)*shade, 0, 255),
                     (byte)Mathf.Clamp(((face.Color >> 16) & 255)*shade, 0, 255), 255));

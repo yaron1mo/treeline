@@ -1,3 +1,5 @@
+2026-12-06 ? [codex] Render and Data ? Adjust the first recipes to match the unit references.
+
 2026-12-06 ? [codex] Render and Data ? Add armour and use the game camera for the recipe previews.
 
 2026-12-06 ? [codex] tools and CI ? Repair the Mono test build and skip empty HP values in the balance summary.

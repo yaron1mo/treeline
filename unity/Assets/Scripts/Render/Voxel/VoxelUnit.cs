@@ -540,7 +540,7 @@ namespace Treeline.Render.Voxel
                     float tx=src.Px+r[0]*px+r[1]*py+r[2]*pz, ty=src.Py+r[3]*px+r[4]*py+r[5]*pz, tz=src.Pz+r[6]*px+r[7]*py+r[8]*pz;
                     float rx=tx*c.Ca+tz*c.Sa, rz=tz*c.Ca-tx*c.Sa;
                     vertices[k]=new ScreenVertex { X=c.Ox+rx*c.Scale, Y=c.Oy+(-ty*c.Cp+rz*c.Sp)*c.Scale,
-                        Z=rz*c.Cp+ty*c.Sp, Light=light*(1-ao*0.15f) };
+                        Z=rz*c.Cp+ty*c.Sp, Light=light*(1-ao*0.08f) };
                 }
                 Triangle(c, vertices[0], vertices[1], vertices[2], voxel.Color);
                 Triangle(c, vertices[0], vertices[2], vertices[3], voxel.Color);
