@@ -64,6 +64,27 @@ namespace Treeline.Sim
         public float LineSpeedMult = 0.75f;
         /// <summary>Column: infantry steps up to this far beside the route, so they do not walk inside each other.</summary>
         public float ColumnJitterM = 1.5f;
+        /// <summary>Squad style column (units.csv squad_style, #153): a member keeps at least this far from the members
+        /// ahead of it, so one drone or grenade kills at most one.</summary>
+        public float ColumnSpacingM = 8f;
+        /// <summary>Squad styles (units.csv squad_style, #153) are used. FALSE = every unit moves as before (for tests of
+        /// the default movement).</summary>
+        public bool SquadStyles = true;
+        /// <summary>Squad style column: speed multiplier.</summary>
+        public float ColumnSpeedMult = 1.1f;
+        /// <summary>Squad style herd: the clump's half-width grows by this much per living member, metres.</summary>
+        public float HerdRadiusPerUnitM = 0.6f;
+        /// <summary>Squad style herd: how often (on average) a member picks a new place in the clump, seconds.</summary>
+        public float HerdJostleS = 1.5f;
+        /// <summary>Squad style herd: a member further than the clump's radius ahead of (behind) the herd's middle walks
+        /// this share slower (faster), so the herd stays a clump.</summary>
+        public float HerdGatherMult = 0.3f;
+        /// <summary>Squad style bounding: how far a running half runs before it stops and the other half runs, metres.</summary>
+        public float BoundDistanceM = 25f;
+        /// <summary>Squad style bounding: the squad bounds while a member fired or was hit within this many seconds.</summary>
+        public float BoundContactS = 6f;
+        /// <summary>Squad style bounding: a running member that is hit drops into cover (tree belt, trench) this near.</summary>
+        public float BoundCoverM = 10f;
         /// <summary>Direct fire is held when one of the shooter's own side stands within this many metres of the line
         /// of fire (a column shoots with its front only).</summary>
         public float FriendlyBlockM = 1.5f;
@@ -135,6 +156,15 @@ namespace Treeline.Sim
             r.LineWidthVehicleM = Num(values, "line_width_vehicle_m", r.LineWidthVehicleM);
             r.LineSpeedMult = Num(values, "line_speed_mult", r.LineSpeedMult);
             r.ColumnJitterM = Num(values, "column_jitter_m", r.ColumnJitterM);
+            r.SquadStyles = Flag(values, "squad_styles", r.SquadStyles);
+            r.ColumnSpacingM = Num(values, "column_spacing_m", r.ColumnSpacingM);
+            r.ColumnSpeedMult = Num(values, "column_speed_mult", r.ColumnSpeedMult);
+            r.HerdRadiusPerUnitM = Num(values, "herd_radius_per_unit_m", r.HerdRadiusPerUnitM);
+            r.HerdJostleS = Num(values, "herd_jostle_s", r.HerdJostleS);
+            r.HerdGatherMult = Num(values, "herd_gather_mult", r.HerdGatherMult);
+            r.BoundDistanceM = Num(values, "bound_distance_m", r.BoundDistanceM);
+            r.BoundContactS = Num(values, "bound_contact_s", r.BoundContactS);
+            r.BoundCoverM = Num(values, "bound_cover_m", r.BoundCoverM);
             r.FriendlyBlockM = Num(values, "friendly_block_m", r.FriendlyBlockM);
             r.TrenchRadiusM = Num(values, "trench_radius_m", r.TrenchRadiusM);
             r.EwLinkLossChance = Num(values, "ew_link_loss_chance", r.EwLinkLossChance);

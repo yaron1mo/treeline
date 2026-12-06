@@ -195,6 +195,20 @@ namespace Treeline.Sim
         public List<int> Lane;
     }
 
+    /// <summary>The members of one wave that move in one squad style (#153): the same squad (waves.csv group), or
+    /// without a group the same unit type. In spawn order.</summary>
+    internal sealed class Band
+    {
+        public string Key;
+        public int Wave;
+        public SquadStyle Style;
+        public readonly List<Attacker> Members = new List<Attacker>();
+        /// <summary>Bounding: which half runs now (0 or 1), whether the squad is bounding (in contact), and until when.</summary>
+        public int MovingHalf;
+        public bool Bounding;
+        public float ContactUntil = float.NegativeInfinity;
+    }
+
     public sealed class Attacker : Unit
     {
         public UnitClass Class;
@@ -216,6 +230,18 @@ namespace Treeline.Sim
         public string SquadName => Squad?.Name;
 
         internal Squad Squad;
+
+        /// <summary>How its squad moves (units.csv squad_style, #153).</summary>
+        public SquadStyle Style => Band != null ? Band.Style : SquadStyle.None;
+        /// <summary>Stands still this step because of its squad style: a column member waiting for the spacing, or a
+        /// bounding member whose half is covering the other. A unit that holds counts as not moving when it fires.</summary>
+        public bool Holding { get; internal set; }
+        /// <summary>Bounding: which half of its squad it belongs to (0 or 1).</summary>
+        public int BoundHalf => BandIndex % 2;
+        internal Band Band;
+        internal int BandIndex;
+        /// <summary>Squad style speed multiplier this step (column: faster; herd: catching up or waiting).</summary>
+        internal float StyleSpeedMult = 1f;
 
         internal bool Crossed, Handled;
         internal float DismountTimer;
@@ -315,6 +341,9 @@ namespace Treeline.Sim
         // Squads (#153) by "wave|name", in the order they planned.
         readonly Dictionary<string, Squad> squads = new Dictionary<string, Squad>();
         readonly List<Squad> squadOrder = new List<Squad>();
+        // Squad styles (#153): bands by key, in the order they formed.
+        readonly Dictionary<string, Band> bands = new Dictionary<string, Band>();
+        readonly List<Band> bandOrder = new List<Band>();
         readonly Dictionary<string, UnitStats> stats = new Dictionary<string, UnitStats>();
         int routesVersion;
         int nextId = 1;
@@ -373,6 +402,8 @@ namespace Treeline.Sim
         /// line when every way crosses it. Sets the place beside the route.</summary>
         void SetFormation(Attacker a)
         {
+            // Squad style column (#153): one behind another on the route itself.
+            if (a.Style == SquadStyle.Column) { a.Formation = Formation.Column; a.Offset = 0f; return; }
             var f = a.Mode == RouteMode.Safest ? Formation.Line : Formation.Column;
             if (f == a.Formation && (a.Offset != 0f || a.CurrentOffset != 0f)) return;
             a.Formation = f;
@@ -902,6 +933,7 @@ namespace Treeline.Sim
 
             SpawnDue();
             ApplyAuras();
+            UpdateBands(dt);
             foreach (var u in attackers) { u.PrevX = u.X; u.PrevY = u.Y; }
             foreach (var u in defenders) { u.PrevX = u.X; u.PrevY = u.Y; }
             MoveDefenders(dt);
@@ -1108,8 +1140,8 @@ namespace Treeline.Sim
                     continue;
                 }
 
-                if (a.Stuck || a.Def.SpeedMps <= 0f) continue;
-                float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
+                if (a.Stuck || a.Def.SpeedMps <= 0f || a.Holding) continue;
+                float speed = a.Def.SpeedMps * rules.AttackerMoveMult * a.AuraSpeedMult * a.StyleSpeedMult * (a.Formation == Formation.Line ? rules.LineSpeedMult : 1f);
                 bool steer = a.Def.MaxTurnDegPerS > 0f && rules.SteerLeashM > 0f;
                 float bodyX = a.X, bodyY = a.Y;
                 float lastX = a.HasRoutePoint ? a.RouteX : bodyX, lastY = a.HasRoutePoint ? a.RouteY : bodyY;
@@ -1294,6 +1326,7 @@ namespace Treeline.Sim
             };
             attackers.Add(t);
             StatsFor(def).Spawned++;
+            JoinBand(t);
             PathFromHere(t);
         }
 
@@ -1331,6 +1364,7 @@ namespace Treeline.Sim
                 a.Path = onLane ? new List<int>(squad.Lane) : route.Flow.Trace(start);
                 a.X = grid.CenterX(start);
                 a.Y = grid.CenterY(start);
+                JoinBand(a);
                 SetFormation(a);
                 attackers.Add(a);
                 StatsFor(def).Spawned++;
@@ -1434,6 +1468,62 @@ namespace Treeline.Sim
         }
 
         float ArmourFactor(string damageType, string armourLevel) => armour != null ? armour.Factor(damageType, armourLevel) : 1f;
+
+        // ---- squad styles (#153, Yaroslav 2026-12-06) -------------------------------------------------------------
+        // units.csv squad_style says how the members of one wave that share a squad (waves.csv group; without a group:
+        // the same unit type) move together. Empty = as before. Numbers in battle_rules.csv.
+
+        void JoinBand(Attacker a)
+        {
+            var style = rules.SquadStyles ? a.Def.SquadStyle : SquadStyle.None;
+            if (style == SquadStyle.None) return;
+            string key = a.Wave + "|" + (a.Squad != null ? "s:" + a.Squad.Name : "u:" + a.Def.Id) + "|" + style;
+            if (!bands.TryGetValue(key, out var b))
+            {
+                b = new Band { Key = key, Wave = a.Wave, Style = style };
+                bands[key] = b;
+                bandOrder.Add(b);
+            }
+            a.Band = b;
+            a.BandIndex = b.Members.Count;
+            b.Members.Add(a);
+        }
+
+        // Once a step, before anyone moves: who holds and how fast each member goes.
+        void UpdateBands(float dt)
+        {
+            for (int i = bandOrder.Count - 1; i >= 0; i--)
+            {
+                var b = bandOrder[i];
+                bool alive = false;
+                foreach (var m in b.Members) if (m.Alive) { alive = true; break; }
+                if (!alive && b.Wave < WaveNumber) { bands.Remove(b.Key); bandOrder.RemoveAt(i); continue; }
+                if (!alive) continue;
+                if (b.Style == SquadStyle.Column) UpdateColumn(b);
+            }
+        }
+
+        // Column: a little faster, and a member waits while one ahead of it (spawned earlier) is closer than the spacing.
+        // The first one never waits, so the column cannot lock up.
+        void UpdateColumn(Band b)
+        {
+            float s2 = rules.ColumnSpacingM * rules.ColumnSpacingM;
+            for (int i = 0; i < b.Members.Count; i++)
+            {
+                var m = b.Members[i];
+                if (!m.Alive) continue;
+                m.StyleSpeedMult = rules.ColumnSpeedMult;
+                bool wait = false;
+                for (int j = 0; j < i && !wait; j++)
+                {
+                    var o = b.Members[j];
+                    if (!o.Alive || o.Stuck) continue;
+                    float dx = o.X - m.X, dy = o.Y - m.Y;
+                    if (dx * dx + dy * dy < s2) wait = true;
+                }
+                m.Holding = wait;
+            }
+        }
 
         // ---- squads (#153) ---------------------------------------------------------------------------------------
 
@@ -2191,7 +2281,7 @@ namespace Treeline.Sim
             foreach (var a in attackers)
             {
                 if (!a.Alive || !ReadyToShoot(a, dt)) continue;
-                bool moving = !a.Dismounting && !a.Stuck && a.Def.SpeedMps > 0f;
+                bool moving = !a.Dismounting && !a.Stuck && !a.Holding && a.Def.SpeedMps > 0f;
                 if (moving && !a.Def.FireOnMove) continue;
                 float range = RangeOf(a);
                 bool own = OwnSightOnly(a.Def);

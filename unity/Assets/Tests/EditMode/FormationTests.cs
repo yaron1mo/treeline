@@ -16,7 +16,7 @@ namespace Treeline.Tests
         {
             var table = ObstacleTable.Parse(Data("obstacles.csv"));
             return new Battle(new NavGrid(field, table), UnitTable.Parse(Data("units.csv")), 50000f, new VisionMap(field, table),
-                ArmourTable.Parse(Data("armour.csv")), 1000f, 3, BattleRules.Parse(Data("battle_rules.csv") + extraRules));
+                ArmourTable.Parse(Data("armour.csv")), 1000f, 3, BattleRules.Parse(Data("battle_rules.csv") + "squad_styles,FALSE,test\n" + extraRules));
         }
 
         static void RunWave(Battle b, string unit, int count, float gap)

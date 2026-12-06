@@ -146,6 +146,15 @@ namespace Treeline.Sim
 
         public Obstacle ObstacleAt(float x, float y) => ObstacleInCell(CellOf(x, y));
 
+        /// <summary>Standing here gives cover from every side (trench, tree belt, grove, dugout): cover_applies inside.</summary>
+        public bool InsideCoverAt(float x, float y)
+        {
+            int c = CellOf(x, y);
+            if (coverCells[c] >= 0 && used[coverCells[c]].CoverApplies == "inside") return true;
+            var o = ObstacleInCell(c);
+            return o != null && o.CoverApplies == "inside";
+        }
+
         /// <summary>Sight radius for a unit standing at this point (a hill gives a bonus).</summary>
         public float SightRadius(float x, float y, float baseSight)
         {
