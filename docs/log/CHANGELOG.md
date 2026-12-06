@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] art — #165 attempt 1: aligned the level-B old tank starts, made palette strip, PixelLab palette call (0.1 generations), masks and flat guides in `docs/design/visual/candidates/issue-165/work/`. Stopped before the Bitforge art calls: PixelLab rejects the 80 × 80 recruit `style_image` on a 128 × 128 canvas (HTTP 422). Asked Astra for a fix in the issue.
+
 - 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
 
 - 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
