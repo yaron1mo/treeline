@@ -58,6 +58,67 @@ namespace Treeline.Tests
             }
         }
 
+        // Where the lane crosses the middle of the field (y = half the depth), x in metres.
+        static float XAtMiddle(Attacker a, float depth)
+        {
+            foreach (int c in a.PathCells)
+                if ((c / 100 + 0.5f) * NavGrid.CellSize >= depth / 2f) return (c % 100 + 0.5f) * NavGrid.CellSize;
+            return float.NaN;
+        }
+
+        static Attacker FirstOfSquad(Battle b, string name)
+        {
+            foreach (var a in b.Attackers) if (a.SquadName == name) return a;
+            return null;
+        }
+
+        [Test]
+        public void TwoSquadsOfOneWave_OnForestBelts_TakeDifferentLanes()
+        {
+            // Yaroslav: four special forces together on one way, the regulars on another. Forest belts is 200 m wide
+            // (100 cells) and 400 m deep; at its middle the two lanes must be well apart.
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = Make(ForestBelts(), seed);
+                b.BeginWave();
+                b.QueueWave("special_forces", 4, 0f, 0.5f, "sf");
+                b.QueueWave("regular", 6, 0f, 0.5f, "main");
+                b.StartRound();
+                for (int i = 0; i < 80 && b.Attackers.Count < 10; i++) b.Step(0.05f);
+                float sf = XAtMiddle(FirstOfSquad(b, "sf"), 400f), main = XAtMiddle(FirstOfSquad(b, "main"), 400f);
+                Assert.Greater(System.Math.Abs(sf - main), 40f, "seed " + seed + ": lanes at x " + sf + " and " + main);
+            }
+        }
+
+        [Test]
+        public void OnAFieldWithOneWay_TwoSquadsShareIt()
+        {
+            // A river across the field with one ford: vehicles have one way, and the extra cost never closes it.
+            var field = new Field { Name = "ford", Width = 100f, Height = 120f };
+            field.Features.Add(new Feature { Type = "river", Width = 6f, Line = new[] { new Pt(-5, 60), new Pt(105, 60) } });
+            field.Features.Add(new Feature { Type = "ford", Poly = new[] { new Pt(44, 54), new Pt(56, 54), new Pt(56, 66), new Pt(44, 66) } });
+            var b = Make(field);
+            b.BeginWave();
+            b.QueueWave("motorbike", 3, 0f, 1f, "a");
+            b.QueueWave("motorbike", 3, 0f, 1f, "b");
+            b.StartRound();
+            for (int i = 0; i < 80 && b.Attackers.Count < 6; i++) b.Step(0.05f);
+            Assert.AreEqual(6, b.Attackers.Count);
+            foreach (var a in b.Attackers)
+            {
+                Assert.IsFalse(a.Stuck);
+                bool viaFord = false;
+                foreach (int c in a.PathCells)
+                {
+                    float x = (c % 50 + 0.5f) * NavGrid.CellSize, y = (c / 50 + 0.5f) * NavGrid.CellSize;
+                    if (y > 56f && y < 64f && x > 42f && x < 58f) viaFord = true;
+                }
+                Assert.IsTrue(viaFord, "squad " + a.SquadName + " crosses at the ford");
+            }
+            for (float t = 0f; t < 120f && b.Outcome == BattleOutcome.Ongoing; t += 0.05f) b.Step(0.05f);
+            Assert.AreEqual(6, b.Stats["motorbike"].Crossed, "both squads get through the one ford");
+        }
+
         [Test]
         public void TheShippedWaves_StillRead()
         {

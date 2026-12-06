@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [claude] sim/data — #153 step 3: two squads of one wave prefer different routes. When a squad plans, the route cost within `group_route_spread_m` (12 m) of an earlier squad's lane of that wave is multiplied by 1 + `group_route_spread_cost` (2), and it enters where that route is best. The cost stays finite, so on a field with one way they share it. Both are new proposal keys in `battle_rules.csv` (start values for Mistral, #154). Measured on Forest belts, 8 seeds: cost 0 → the squads often share a lane; 2 → always at least 56 m apart at mid-field; 4 → always on opposite sides. Tests: `TwoSquadsOfOneWave_OnForestBelts_TakeDifferentLanes` (> 40 m apart), `OnAFieldWithOneWay_TwoSquadsShareIt`.
+
 - 2026-12-06 — [claude] sim — #153 step 2: a squad (rows of one wave with the same `group`) plans one route: its first member picks the route mode and one entry point, every member enters there and follows the same lane (formation offsets as before). A member that cannot cross the lane (a vehicle behind infantry through a belt) plans alone. Dismounted troops stay in their carrier's squad; when the ground changes the squad plans again. Test: `ASquad_EntersAtOnePoint_AndFollowsOneLane`.
 
 - 2026-12-06 — [claude] sim — #153 step 1 (taking over from Codex): `waves.csv` may have an optional `group` column. `WavePlan` reads it (`Group.Squad`, empty = null) and passes it to `Battle.QueueWave(..., squad)`. No behaviour change yet; a file without the column reads as before. Tests: `SquadTests`.

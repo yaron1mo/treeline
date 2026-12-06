@@ -289,6 +289,7 @@ namespace Treeline.Sim
         {
             public RouteMode Mode;
             public FlowField Flow;       // the chosen mode
+            public float[] FlowCost;     // the per-cell cost 'Flow' was built from
             public FlowField Fallback;   // used from a cell the chosen mode cannot reach
             public int[] Starts;         // entry cells worth taking
             public float[] MoveCost;     // real terrain cost for walking speed
@@ -1449,9 +1450,48 @@ namespace Treeline.Sim
             if (sq.Flow != null) return sq;
             sq.Mode = route.Mode;
             sq.Flow = route.Flow;
-            sq.Start = route.Starts[rng.Next(route.Starts.Length)];
+            var spread = SpreadCost(sq, route);
+            int[] starts = route.Starts;
+            if (spread != null)
+            {
+                var flow = new FlowField(grid, spread);
+                var best = BestStarts(flow, route.MoveCost);
+                if (best.Length > 0) { sq.Flow = flow; starts = best; }
+            }
+            sq.Start = starts[rng.Next(starts.Length)];
             sq.Lane = sq.Flow.Trace(sq.Start);
             return sq;
+        }
+
+        // Two squads of one wave prefer different routes (#153): the route cost of the cells within group_route_spread_m
+        // of an earlier squad's lane is multiplied by (1 + group_route_spread_cost). Still finite, so on a field with one
+        // way they share it. Null when there is no earlier lane in this wave or the rule is off.
+        float[] SpreadCost(Squad sq, Route route)
+        {
+            if (rules.GroupRouteSpreadCost <= 0f || route.FlowCost == null) return null;
+            int reach = Math.Max(0, (int)Math.Ceiling(rules.GroupRouteSpreadM / NavGrid.CellSize));
+            float r2 = rules.GroupRouteSpreadM * rules.GroupRouteSpreadM;
+            bool[] near = null;
+            foreach (var other in squadOrder)
+            {
+                if (other == sq || other.Wave != sq.Wave || other.Lane == null) continue;
+                if (near == null) near = new bool[grid.Count];
+                foreach (int cell in other.Lane)
+                {
+                    int c0 = cell % grid.Cols, r0 = cell / grid.Cols;
+                    for (int r = Math.Max(0, r0 - reach); r <= Math.Min(grid.Rows - 1, r0 + reach); r++)
+                        for (int c = Math.Max(0, c0 - reach); c <= Math.Min(grid.Cols - 1, c0 + reach); c++)
+                        {
+                            float dx = (c - c0) * NavGrid.CellSize, dy = (r - r0) * NavGrid.CellSize;
+                            if (dx * dx + dy * dy <= r2) near[r * grid.Cols + c] = true;
+                        }
+                }
+            }
+            if (near == null) return null;
+            var cost = (float[])route.FlowCost.Clone();
+            for (int i = 0; i < cost.Length; i++)
+                if (near[i] && !float.IsPositiveInfinity(cost[i])) cost[i] *= 1f + rules.GroupRouteSpreadCost;
+            return cost;
         }
 
         // Every cell of the path can be crossed with these costs (a vehicle cannot follow infantry through a belt).
@@ -1500,6 +1540,7 @@ namespace Treeline.Sim
             {
                 route.Mode = RouteMode.Fastest;
                 route.Flow = route.Fallback = baseFlow;
+                route.FlowCost = pathCost;
                 route.Starts = AllStarts(baseFlow, move);
                 routes[key] = route;
                 return route;
@@ -1546,12 +1587,14 @@ namespace Treeline.Sim
             {
                 route.Mode = RouteMode.Evade;
                 route.Flow = evade;
+                route.FlowCost = evadeCost;
                 route.Starts = evadeStarts;
             }
             else
             {
                 route.Mode = RouteMode.Safest;
                 route.Flow = safest;
+                route.FlowCost = safeCost;
                 route.Starts = BestStarts(safest, move);
             }
             route.Fallback = safest;

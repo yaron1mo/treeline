@@ -14,6 +14,11 @@ namespace Treeline.Sim
         public float MemoryDecayPerWave = 0.3f;
         public float MemoryForgetBelow = 0.25f;
         public float RouteChoiceSlack = 0.1f;
+        /// <summary>Squads (#153): the route cost near an earlier squad's lane of the same wave is multiplied by 1 + this,
+        /// so the next squad comes from another side when the field allows it. 0 = squads do not spread.</summary>
+        public float GroupRouteSpreadCost;
+        /// <summary>Squads (#153): how far from an earlier squad's lane the extra cost reaches, metres.</summary>
+        public float GroupRouteSpreadM = 10f;
         public bool DismountBlastKills = true;
         /// <summary>Direct fire hits only what the shooter itself sees; shared vision then serves indirect fire (mortars) only.</summary>
         public bool DirectFireNeedsOwnSight;
@@ -106,6 +111,8 @@ namespace Treeline.Sim
             r.MemoryDecayPerWave = Num(values, "memory_decay_per_wave", r.MemoryDecayPerWave);
             r.MemoryForgetBelow = Num(values, "memory_forget_below", r.MemoryForgetBelow);
             r.RouteChoiceSlack = Num(values, "route_choice_slack", r.RouteChoiceSlack);
+            r.GroupRouteSpreadCost = Num(values, "group_route_spread_cost", r.GroupRouteSpreadCost);
+            r.GroupRouteSpreadM = Num(values, "group_route_spread_m", r.GroupRouteSpreadM);
             r.DismountBlastKills = Flag(values, "dismount_blast_kills", r.DismountBlastKills);
             r.DirectFireNeedsOwnSight = Flag(values, "direct_fire_needs_own_sight", r.DirectFireNeedsOwnSight);
             r.DirectFireNeedsLineOfSight = Flag(values, "direct_fire_needs_line_of_sight", r.DirectFireNeedsLineOfSight);
