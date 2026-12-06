@@ -1,0 +1,127 @@
+name: Android build
+# Signed Android App Bundle (.aab) for Google Play (2026-11-24).
+# Start it: push a tag build-android-<anything> (for example build-android-closed-1), or push to a release/** branch.
+# Daily test build (#170, 2026-12-06): a tag build-android-daily-YYYYMMDD, or a manual run with "apk" ticked, makes an
+# APK instead (to install by hand on Yaroslav's phone). The APK is kept as a run artifact and sent to the Telegram bot
+# with the commit and the date. Telegram bots can send files up to 50 MB; a bigger APK goes as a link to the run.
+# The daily start lives on main (a scheduled workflow cannot run on another branch): it creates the tag and starts this
+# workflow by hand (workflow_dispatch), because a tag pushed with the Actions token does not start workflows.
+# Secrets (repository settings > Secrets and variables > Actions):
+#   UNITY_LICENSE           contents of the Unity licence file (Unity_lic.ulf)
+#   UNITY_EMAIL, UNITY_PASSWORD   the Unity account
+#   ANDROID_KEYSTORE_BASE64 the upload keystore file, base64
+#   ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS
+# Google Play App Signing keeps the real signing key; this keystore is only the upload key.
+on:
+  push:
+    tags: ['build-android-*']
+    branches: ['release/**']
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Build an APK for the phone (not the Play .aab)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # APK for daily tags and manual runs with "apk"; App Bundle for everything else.
+      APK: ${{ startsWith(github.ref_name, 'build-android-daily-') || (github.event_name == 'workflow_dispatch' && inputs.apk) }}
+    steps:
+      - name: Free disk space (the Android build image is large)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Android-${{ hashFiles('unity/Packages/packages-lock.json', 'unity/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+
+      - name: Build the App Bundle or the APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          unityVersion: 6000.3.28f1
+          buildName: Treeline
+          androidExportType: ${{ env.APK == 'true' && 'androidPackage' || 'androidAppBundle' }}
+          androidVersionCode: ${{ github.run_number }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          androidKeystoreName: treeline-upload.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treeline-android-${{ github.run_number }}
+          path: build/Android
+          retention-days: 30
+
+      - name: Send the APK to Telegram
+        if: env.APK == 'true'
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF: ${{ github.ref_name }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then echo "No Telegram secrets"; exit 1; fi
+          apk=$(find build/Android -name '*.apk' | head -1)
+          [ -n "$apk" ] || { echo "No APK found in build/Android"; exit 1; }
+          size=$(stat -c %s "$apk")
+          day=$(TZ=Europe/Lisbon date +%Y-%m-%d)
+          commit=$(git log -1 --format='%h %s' | cut -c1-120)
+          text="📱 Treeline APK $day
+          $REF @ $commit
+          build ${{ github.run_number }}, $((size / 1048576)) MB
+          $RUN_URL"
+          if [ "$size" -lt 49000000 ]; then
+            resp=$(curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendDocument" \
+              --form-string "chat_id=${TG_CHAT}" -F "document=@${apk};filename=treeline-${day}-${{ github.run_number }}.apk" \
+              --form-string "caption=${text}")
+          else
+            resp=$(curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "disable_web_page_preview=true" \
+              --data-urlencode "text=${text}
+          The APK is bigger than 50 MB (Telegram bot limit): download it from the run page (Artifacts).")
+          fi
+          # Print only ok and the error text, never the token.
+          echo "$resp" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("telegram ok:", d.get("ok"), d.get("description", "")); sys.exit(0 if d.get("ok") else 1)'
+
+      - name: Tell Telegram the build failed
+        if: failure() && env.APK == 'true'
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF: ${{ github.ref_name }}
+        run: |
+          [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ] || exit 0
+          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "disable_web_page_preview=true" \
+            --data-urlencode "text=❌ Treeline APK build failed: $REF
+          $RUN_URL" > /dev/null
