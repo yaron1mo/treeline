@@ -1,0 +1,54 @@
+name: Android daily
+# Daily APK for Yaroslav's phone (#170, 2026-12-06). Lives on main: GitHub runs scheduled workflows only from the
+# default branch. At 06:30 Lisbon time it tags the head of the integration branch build-android-daily-YYYYMMDD and
+# starts android-build.yml on that tag (APK, sent to Telegram). A tag pushed with the Actions token does not start
+# workflows, so the build is started by hand (workflow_dispatch), which the Actions token may do.
+# Lisbon is UTC+0 in winter and UTC+1 in summer: the 05:30 and 06:30 UTC runs cover both; the later runs are
+# fallbacks, because GitHub often delays or drops scheduled runs. The tag makes it one build per day.
+# Needs .github/workflows/android-build.yml on main too (workflow_dispatch only works for files on main).
+on:
+  schedule:
+    - cron: '30 5 * * *'
+    - cron: '30 6 * * *'
+    - cron: '0 8 * * *'
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Build now, even before 06:30 Lisbon or if today is already tagged (adds -2, -3...)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: android-daily
+  cancel-in-progress: false
+
+jobs:
+  tag-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BRANCH: codex/playable-steppe-patch-integration
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+    steps:
+      - name: Tag the integration branch and start the APK build
+        run: |
+          now=$(TZ=Europe/Lisbon date +%H%M)
+          day=$(TZ=Europe/Lisbon date +%Y%m%d)
+          tag="build-android-daily-$day"
+          if [ "$FORCE" != "true" ] && [ "$now" -lt 0630 ]; then echo "Lisbon time $now, before 06:30: nothing to do"; exit 0; fi
+          if gh api "repos/$REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+            if [ "$FORCE" != "true" ]; then echo "$tag exists: today's build was already started"; exit 0; fi
+            n=2; while gh api "repos/$REPO/git/ref/tags/$tag-$n" > /dev/null 2>&1; do n=$((n + 1)); done
+            tag="$tag-$n"
+          fi
+          sha=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha)
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" > /dev/null
+          echo "Tagged $BRANCH at $sha as $tag"
+          gh workflow run android-build.yml --repo "$REPO" --ref "$tag" -f apk=true
+          echo "Started android-build.yml on $tag"
