@@ -10,6 +10,8 @@
 
 # Change log
 
+- 2026-12-06 — [mistral] balance — Issue #150: measured where a level's game time goes (per-wave split: spawn window / walk / fight / tail) and tested the levers for a 10–15 min level in the #148 smart-bot setup on the integration-branch data (24 seeds per config, x5 + x1, `endless_waves.csv`; no data value changed). Report `docs/balance/mistral/level-time/report.md`: now a 15-wave level = 23.1 min; spawn interval and attacker speed do not save time and change difficulty; recommendation: 10 waves per level + field length 80% = 10.9 min with hold rate and mean last wave within ±10% at both paces.
+
 - 2026-12-04 — [claude] sim — Yaroslav (#137): new rule `kill_reward_group_discount` = TRUE in `battle_rules.csv`. Kills of one type in a wave are paid like a crowd (reward × n^`group_threat_exponent`, the wave planner's discount), so horde waves do not give extra money. `Battle.Rewards` is now computed from the unpaid kills by type. Test `KillRewards_WithGroupDiscount_PayACrowdLikeTheWavePlanner`; EditMode 150, 0 failed.
 
 - 2026-12-03 — [claude] render — Voxel helmet is now a shell 2 voxels thick, open at the bottom, dark inside (Yaroslav: a flying helmet was a solid green block). The voxels inside it become the pig's head top (skin) and stay on the body.

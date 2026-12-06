@@ -1,0 +1,14 @@
+lever,what,pace,level_min_10w,level_min_12w,level_min_15w,hold_level10,hold_level12,hold_level15,mean_last_wave,mlw_delta_pct,hold15,hold15_delta_pct
+baseline (now),"field 100%, interval x1, speed x1; 10/12/15-wave levels from the same runs",x5,12.67,15.6,23.05,1.0,0.958,0.833,20.708,0.0,0.833,0.0
+field length 80%,spawn distance x0.8 (field height 400->320 m),x5,10.89,13.64,20.35,0.958,0.917,0.833,20.542,-0.8,0.833,0.0
+field length 65%,spawn distance x0.65 (field height 400->260 m),x5,9.95,12.5,18.48,1.0,0.917,0.792,20.292,-2.0,0.792,-4.9
+spawn interval x0.6,"interval_s x0.6 in the wave file, delay_s unchanged",x5,12.94,15.95,23.12,1.0,0.875,0.667,19.083,-7.8,0.667,-19.9
+spawn interval x0.4,"interval_s x0.4 in the wave file, delay_s unchanged",x5,12.98,16.08,23.37,0.958,0.917,0.792,19.667,-5.0,0.792,-4.9
+attacker speed +15%,attacker speed_mps x1.15 on top of the current speeds,x5,11.83,14.79,21.8,1.0,0.917,0.708,19.125,-7.6,0.708,-15.0
+combo field80 + interval x0.6,,x5,11.0,13.75,20.15,1.0,0.917,0.833,20.542,-0.8,0.833,0.0
+combo interval x0.6 + speed +15%,,x5,12.01,14.86,21.88,1.0,0.875,0.708,18.5,-10.7,0.708,-15.0
+combo field80 + interval x0.6 + speed +15%,,x5,10.26,12.7,18.81,0.958,0.833,0.75,19.167,-7.4,0.75,-10.0
+combo field65 + interval x0.4,,x5,10.0,12.62,18.77,0.958,0.958,0.875,20.125,-2.8,0.875,5.0
+"baseline (now), x1 pace",star_test_mult 1 (real-game pace),x1,12.76,15.77,22.82,0.792,0.667,0.458,15.625,0.0,0.458,0.0
+"field length 80%, x1 pace",,x1,10.92,13.9,20.76,0.792,0.792,0.583,16.33,4.5,0.583,27.3
+"combo field80+interval x0.6+speed+15%, x1 pace",,x1,9.97,12.59,19.18,0.625,0.542,0.5,14.875,-4.8,0.5,9.2
