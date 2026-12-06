@@ -37,7 +37,7 @@ namespace Treeline.Sim
         /// <summary>Area fire with spread_m: share of rounds landing in each equally wide ring, inner to outer.</summary>
         public float[] SpreadRingShares = { 0.4f, 0.35f, 0.25f };
         /// <summary>How long an enemy spotter (recon UAV) stays over its spot before flying out.</summary>
-        public float AviationLoiterS = 60f;
+        public float AviationLoiterS = 20f;
         /// <summary>Aircraft weave: a shooter aiming at one is off by about this much (standard deviation).</summary>
         public float AircraftEvasionM = 1f;
         /// <summary>Budget at the start of a run (playtest economy, 2026-11-16).</summary>

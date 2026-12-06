@@ -16,7 +16,7 @@ drone_altitude_m,30,Proposal. Height bomber drones drop grenades from (the grena
 guided_miss_m,6,"Proposal. When guidance fails (ATGM, FPV: chance 1 - accuracy) the round lands 0.5 to 1.5 times this far from the target."
 blind_aim_error_m,4,"Proposal. A target that is only partly seen (seen chance below 1, e.g. in a forest belt): with chance 1 - seen the shooter aims at a guess this far off (standard deviation), so concealment still protects at close range."
 spread_ring_shares,0.4 0.35 0.25,"Proposal (Yaroslav: a 30-40 m zone with rings). Area fire with spread_m (mortar): share of rounds landing in each equally wide ring of the zone, inner to outer; uniform inside a ring."
-aviation_loiter_s,60,Proposal. How long an enemy spotter (recon UAV) stays over its spot (40% down the field) before flying out.
+aviation_loiter_s,20,Yaroslav 2026-12-06 (#161): 60 -> 20 (at 60 s the recon UAV held waves open). How long an enemy spotter (recon UAV) stays over its spot (40% down the field) before flying out.
 aircraft_evasion_m,1,"Proposal. Aircraft weave and change speed: anyone shooting at one aims about this far off (standard deviation). With hit_radius_m 0.2 an FPV is then hard to hit with a rifle."
 start_budget,250,"Yaroslav 2026-11-16: rifle squad = 100, two of them at the start."
 wave_income,100,"Proposal (economy test, 2026-11-16). Money added after each wave the defence holds, on top of kill rewards. #88 (2026-11-30): kept at 100; the wave generator sizes waves from this money, and 200-400 did not move the endless median past wave 10 (docs/balance/economy-xp.md)."
