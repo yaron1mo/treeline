@@ -685,7 +685,7 @@ namespace Treeline.Game
                 if (selected.State == DefenderState.Running) GUILayout.Label("Running in from our line...", small);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(mode == ClickMode.Move ? "Click the map..." : "Move")) mode = ClickMode.Move;
-                float refund = selected.PaidCost * rules.SellRefund;
+                float refund = battle.RefundOf(selected);
                 if (GUILayout.Button($"Sell +{refund:0}"))
                 {
                     run.Sell(selected.Id, out _);

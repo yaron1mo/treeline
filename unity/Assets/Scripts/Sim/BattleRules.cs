@@ -46,6 +46,8 @@ namespace Treeline.Sim
         public float WaveIncome = 300f;
         /// <summary>Share of a defender's build_cost given back when it is removed.</summary>
         public float SellRefund = 0.5f;
+        /// <summary>Share given back for a defender bought in the build phase that is still running (#184; 1 = full).</summary>
+        public float SellRefundSamePhase = 1f;
         /// <summary>Early call (#184, #183 item 1): seconds of the gap between waves; the countdown starts when a wave is
         /// held. Calling the next wave before it runs out pays <see cref="EarlyCallMoneyPerS"/> per second left. 0 = no gap.</summary>
         public float WaveGapS;
@@ -155,6 +157,7 @@ namespace Treeline.Sim
             r.StartBudget = Num(values, "start_budget", r.StartBudget);
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
+            r.SellRefundSamePhase = Num(values, "sell_refund_same_phase", r.SellRefundSamePhase);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
             r.KillRewardOnlyIfHeld = Flag(values, "kill_reward_only_if_held", r.KillRewardOnlyIfHeld);
             r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);

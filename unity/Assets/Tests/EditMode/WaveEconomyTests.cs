@@ -142,5 +142,68 @@ namespace Treeline.Tests
             Assert.AreEqual(2000f - spent, b.Budget, 0.01f);
             Assert.AreEqual(b.WaveRewards, b.Rewards, 0.01f, "earned, never paid");
         }
+
+        // ---- 3. refunds ------------------------------------------------------------------------------------------
+
+        static void HoldAWave(Battle b)
+        {
+            b.QueueWave("recruit", 1, 0f, 1f);
+            b.StartRound();
+            Fight(b);
+            Assert.AreEqual(BattleOutcome.Won, b.Outcome);
+            b.PayWave();
+            Assert.IsTrue(b.BackToPreparation());
+        }
+
+        [Test]
+        public void TheRules_HaveBothRefunds()
+        {
+            Assert.AreEqual(0.7f, Rules().SellRefund, 0.001f);
+            Assert.AreEqual(1f, Rules().SellRefundSamePhase, 0.001f);
+        }
+
+        [Test]
+        public void AUnitBoughtInThisBuildPhase_SellsBackInFull()
+        {
+            var b = Make();
+            Assert.IsTrue(b.TryPlace("rifle_squad", 30f, 280f, out var d, out _));
+            Assert.AreEqual(d.PaidCost, b.RefundOf(d), 0.01f, "before the first wave too");
+            HoldAWave(b);
+            Assert.IsTrue(b.TryPlace("machine_gun", 20f, 280f, out var mg, out _));
+            float money = b.Budget;
+            Assert.IsTrue(b.TrySell(mg.Id, out float refund));
+            Assert.AreEqual(mg.PaidCost, refund, 0.01f);
+            Assert.AreEqual(money + mg.PaidCost, b.Budget, 0.01f);
+        }
+
+        [Test]
+        public void AUnitBoughtBeforeThisBuildPhase_SellsBackAt70Percent()
+        {
+            var b = Make();
+            Assert.IsTrue(b.TryPlace("rifle_squad", 30f, 280f, out var d, out _));
+            HoldAWave(b);
+            Assert.AreEqual(d.PaidCost * 0.7f, b.RefundOf(d), 0.01f);
+
+            // An upgrade bought now is this phase's money: back in full, the old price at 70%.
+            float before = d.PaidCost;
+            Assert.IsTrue(b.TryUpgrade(d.Id, "marksman", out string why), why);
+            float up = d.PaidCost - before;
+            Assert.Greater(up, 0f);
+            Assert.AreEqual(before * 0.7f + up, b.RefundOf(d), 0.01f);
+
+            // Bought during a wave: not this build phase's money, during the wave or after it.
+            b.QueueWave("recruit", 1, 30f, 1f);
+            b.StartRound();
+            Assert.IsTrue(b.TryPlace("machine_gun", 20f, 280f, out var late, out _));
+            Assert.AreEqual(late.PaidCost * 0.7f, b.RefundOf(late), 0.01f);
+            Fight(b);
+            b.PayWave();
+            Assert.IsTrue(b.BackToPreparation());
+            Assert.AreEqual(late.PaidCost * 0.7f, b.RefundOf(late), 0.01f);
+            float money = b.Budget;
+            Assert.IsTrue(b.TrySell(late.Id, out float refund));
+            Assert.AreEqual(late.PaidCost * 0.7f, refund, 0.01f);
+            Assert.AreEqual(money + refund, b.Budget, 0.01f);
+        }
     }
 }

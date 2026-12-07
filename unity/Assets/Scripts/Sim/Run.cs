@@ -122,7 +122,7 @@ namespace Treeline.Sim
         {
             refund = 0f;
             if (Over) return false;
-            bool ok = Battle.TrySell(defenderId, rules.SellRefund, out refund);
+            bool ok = Battle.TrySell(defenderId, out refund);
             if (ok) Record(new Act { Kind = ActKind.Sell, DefenderId = defenderId });
             return ok;
         }
@@ -174,7 +174,7 @@ namespace Treeline.Sim
             {
                 case ActKind.Place: Battle.TryPlace(a.UnitId, a.X, a.Y, out _, out _); break;
                 case ActKind.Move: Battle.TryMove(a.DefenderId, a.X, a.Y, out _); break;
-                case ActKind.Sell: Battle.TrySell(a.DefenderId, rules.SellRefund, out _); break;
+                case ActKind.Sell: Battle.TrySell(a.DefenderId, out _); break;
                 case ActKind.Dig: Battle.TryDig(a.X, a.Y, out _); break;
                 case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, a.AngleDeg, out _); break;
                 case ActKind.Call: Battle.TryCallSupport(a.UnitId, a.X, a.Y, out _); break;

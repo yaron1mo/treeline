@@ -56,6 +56,11 @@ namespace Treeline.Sim
         public float DroneWaypointX, DroneWaypointY;
         /// <summary>What was paid for it (prices can rise with each purchase); selling gives back a share of this.</summary>
         public float PaidCost;
+        /// <summary>The build phase (#184) in which <see cref="PhasePaid"/> was paid, or -1 (bought during a wave).</summary>
+        public int PaidInPhase = -1;
+        /// <summary>The part of <see cref="PaidCost"/> paid in build phase <see cref="PaidInPhase"/> (placing, upgrades);
+        /// sold in that same phase it comes back in full (battle_rules sell_refund_same_phase).</summary>
+        public float PhasePaid;
         /// <summary>The index of the house this defender stands in (or runs to), or -1 (2026-11-27).</summary>
         public int House = -1;
         /// <summary>Experience points (#88, unit-progression.md section 4): threat of what it killed times xp_per_threat,
@@ -525,9 +530,13 @@ namespace Treeline.Sim
 
         public void StartRound()
         {
-            if (Phase == BattlePhase.Preparation) { Phase = BattlePhase.Round; ResetWaveKills(); }
+            if (Phase == BattlePhase.Preparation) { Phase = BattlePhase.Round; ResetWaveKills(); BuildPhase++; }
             SecondsToNextWave = 0f;
         }
+
+        /// <summary>The current build phase (#184): 0 before the first wave, +1 with each wave started. Units bought in
+        /// the build phase that is still running sell back at sell_refund_same_phase.</summary>
+        public int BuildPhase { get; private set; }
 
         /// <summary>Early call (#184): seconds left in the gap between waves (battle_rules wave_gap_s, counted from the
         /// moment a wave is held). 0 before the first wave and while a wave runs.</summary>
@@ -575,6 +584,7 @@ namespace Treeline.Sim
             bought.TryGetValue(unitId, out int n);
             bought[unitId] = n + 1;
             var d = new Defender { Id = nextId++, Def = def, Hp = def.Hp, PaidCost = cost };
+            NotePaid(d, cost);
             defenders.Add(d);
             StatsFor(def).Spawned++;
             if (house >= 0) { d.House = house; houseOccupant[house] = d.Id; }
@@ -897,6 +907,7 @@ namespace Treeline.Sim
             d.Def = to;
             d.Hp = to.Hp * share;
             d.PaidCost += cost;
+            NotePaid(d, cost);
             d.ReloadLeft = 0f;
             d.DroneInFlight = false;
             if (!to.CanBeVeteran) d.VeteranLevel = 0;
@@ -905,18 +916,49 @@ namespace Treeline.Sim
             return true;
         }
 
+        // Money paid for a defender now: in preparation it belongs to this build phase (#184).
+        void NotePaid(Defender d, float cost)
+        {
+            if (Phase != BattlePhase.Preparation) { d.PaidInPhase = -1; d.PhasePaid = 0f; return; }
+            if (d.PaidInPhase != BuildPhase) { d.PaidInPhase = BuildPhase; d.PhasePaid = 0f; }
+            d.PhasePaid += cost;
+        }
+
+        /// <summary>
+        /// What selling this defender gives back now (#184, Yaroslav 2026-12-07): what was paid for it in the build phase
+        /// that is still running comes back × sell_refund_same_phase (full), everything paid earlier × sell_refund.
+        /// </summary>
+        public float RefundOf(Defender d)
+        {
+            if (d == null) return 0f;
+            float same = Phase == BattlePhase.Preparation && d.PaidInPhase == BuildPhase ? Math.Min(d.PhasePaid, d.PaidCost) : 0f;
+            return Math.Max(0f, same * rules.SellRefundSamePhase + (d.PaidCost - same) * rules.SellRefund);
+        }
+
+        /// <summary>Sell a defender for <see cref="RefundOf"/> (battle_rules sell_refund and sell_refund_same_phase).</summary>
+        public bool TrySell(int defenderId, out float refund)
+        {
+            var d = defenders.Find(e => e.Id == defenderId);
+            return TrySell(d, d != null ? RefundOf(d) : 0f, out refund);
+        }
+
         /// <summary>Take a defender off the field and give back <paramref name="refundShare"/> of its build cost. Its
         /// drones in the air are lost.</summary>
         public bool TrySell(int defenderId, float refundShare, out float refund)
         {
-            refund = 0f;
             var d = defenders.Find(e => e.Id == defenderId);
+            return TrySell(d, d != null ? d.PaidCost * refundShare : 0f, out refund);
+        }
+
+        bool TrySell(Defender d, float amount, out float refund)
+        {
+            refund = 0f;
             if (d == null) return false;
             foreach (var dr in drones) if (dr.Alive && dr.Owner == d) { dr.Alive = false; }
             drones.RemoveAll(dr => !dr.Alive);
             LeaveHouse(d);
             defenders.Remove(d);
-            refund = Math.Max(0f, d.PaidCost * refundShare);
+            refund = Math.Max(0f, amount);
             Budget += refund;
             return true;
         }
