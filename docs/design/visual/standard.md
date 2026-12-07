@@ -144,3 +144,9 @@ PixelLab draws well only from a picture (a template). From text alone, or from a
 
 PixelLab does not invent a new unit. It finishes and animates an approved picture.
 
+
+## 10c. Concept to sprite: Claude first, PixelLab only for what is missing (Yaroslav, 2026-12-06)
+
+#159 showed that a PixelLab redraw of a detailed concept loses the detail at game size. New order after Yaroslav approves a concept:
+1. Claude brings the concept to the game grid directly (cut parts, downscale to the unit's scale, palette, outline) and shows it.
+2. PixelLab only adds what the concept does not have: other views, animations, a missing part. It does not redraw an approved image.

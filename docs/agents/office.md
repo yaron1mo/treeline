@@ -111,3 +111,10 @@ The `Notify` workflow sends a Telegram message to Yaroslav when an issue or PR g
 - The repo is public. The self-hosted runner runs only the workflow `mistral-task.yml`, which starts on a label. Only people with write access can add a label.
 - Set "Require approval for all external contributors" in Settings > Actions > General, so that a PR from a fork cannot start a workflow without Yaroslav.
 - Mistral pushes and opens PRs with Yaroslav's own git and gh login on his computer. A push with `GITHUB_TOKEN` does not start other workflows.
+
+## 6e. Who does what (Yaroslav, 2026-12-06)
+
+- **Codex (Terra)** is the bottleneck (one session, Unity, a usage limit). Give it only what needs Unity or the image generator: Unity scenes, Render, UI, concept art.
+- **Claude in GitHub Actions** (`claude-task.yml`) takes all work without Unity in parallel: Sim, data, tests, tools, docs. Its PRs go to the integration branch.
+- **Mistral** balance runs; **Astra** design questions and art review; **PixelLab** only finishes approved images (`standard.md` 10c).
+- **Decisions for Yaroslav** are collected by the acting CTO and sent once a day as one list (`status.md` "Waiting for Yaroslav").

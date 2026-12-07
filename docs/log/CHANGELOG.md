@@ -1,3 +1,8 @@
+2026-12-06 ? [Codex] Render ? Add a phone-size battle capture for the infantry sprites.
+
+2026-12-06 ? [Codex] Render ? Add Terra special forces sprites at the recruit size.
+
+2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
 2026-12-06 — [codex] art — Record aircraft concept checks and limits.
 
 2026-12-06 — [codex] art — Refine the helicopter and add an aircraft scale sheet.
@@ -21,6 +26,25 @@
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
 
 # Change log
+
+- 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
+
+- 2026-12-06 — [claude] design — `waves.md` 6–7 (Yaroslav): 3 entry points per map; the next wave's direction is always shown; no flank threats on the first levels; bots must build engineering structures in the tests.
+
+- 2026-12-06 — [claude] design — New `docs/design/waves.md` (Yaroslav): a wave = the mass (recruits) + 0–3 threats (regulars, special forces, vehicles, aircraft); 4 knobs; blocks of 5 waves with a new type introduced alone, a peak and a breather; 20–40 s per wave; playtest rule for the next-wave view.
+
+- 2026-12-06 — [claude] art/office — Yaroslav approved the recruit gore parts (variant B, 26 sprites, `approved/recruit/gore/`; body parts reused for regular and special forces). `standard.md` 10c: Claude brings an approved concept to the grid, PixelLab only adds what is missing. `office.md` 6e: Codex only for Unity and concepts, Claude in Actions for all non-Unity work in parallel, decisions for Yaroslav once a day.
+
+- 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
+
+- 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
+
+- 2026-12-06 — [claude] data/tests — #161 step 3: `battle_rules.csv` `aviation_loiter_s` 60 → 20 (Yaroslav agreed: the recon UAV hovering 60 s held every wave with it open); the code default follows. No old test needed 60 s. New test `AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut` checks the table value and that the UAV leaves its spot 20 s after arriving (checked that it fails with 60).
+
+- 2026-12-06 — [claude] sim — #161 step 2: the battle uses `route_mode` per attacker. A `direct` unit plans its route as if it knew no defender (always the quickest way, mode Fastest, entering anywhere along the edge), and one route serves every wave, so what earlier waves saw never changes it. Empty or `smart` = the code path as before (same seed → same result). Effect in play: recruits no longer go round known defence; special forces and regulars still do.
+
+- 2026-12-06 — [claude] sim/data — #161 step 1: new `units.csv` column `route_mode` (empty = as before; an unknown value is an error). `direct` = cannon fodder: the shortest way to the line, no danger memory, no evading; `smart` = as now (evade or safest way by what the attackers know). Set: `recruit` direct, `special_forces` smart, `regular` and all others empty (as now). Read into `UnitDef.RouteStyle`; the battle does not use it yet (step 2). Taken over from Codex (branch `codex/issue-161`).
+- 2026-12-06 — [claude] sim — #158 part 1: death events with a cause, for the death animations (Render, Codex, part 2). `Battle.Deaths` lists the attackers that died in the last `Step` (cleared at the start of every Step, also after the battle ends): `DeathEvent { Time, AttackerId, UnitId, X, Y, Cause, DirX, DirY, Region, BlastX, BlastY, BlastRadiusM }`. `Cause` comes from the killing weapon's table row, not from unit names (`Battle.CauseOf`): any round with a blast (`blast_radius_m` > 0: mortar, howitzer, grenadier, RPG/anti-tank, FPV, bomber, a carrier blowing up) = Explosive with the blast point and radius; otherwise `weapon_class` small_arms = Rifle (rifle squad, marksman), machine_gun = MachineGun (machine gunner, ugv_mg; air_defence too), sniper = Sniper; an aircraft falling in an EW zone = Other. Note: the issue listed ugv_mg under rifle; its weapon_class is machine_gun, so it gives MachineGun. `Region` = Head for a sniper kill with chance = the sniper's accuracy, else Body; that roll has its own random stream. `DirX/DirY` = unit push direction, from the shooter or the blast point to the victim. No 'crushed' cause: the Sim has no crushing yet. Checked by hand: 30 battles (6 weapons × 5 seeds) give the same result, time and kills as the code before. Tests: `DeathEventTests` (each cause for its weapon, blast point and push, sniper head share ≈ accuracy, EW fall = Other, list cleared each step, one event per kill). EditMode 177, 0 failed.
 
 - 2026-12-06 — [claude] sim/data — #153 squad styles, part 3: style **bounding** for `regular` (Claude's proposal). While the squad is in contact (one of them fired or was hit within `bound_contact_s`, 6 s) it splits into two halves by spawn order: one half runs `bound_distance_m` (25 m) while the other stands, then they swap; out of contact it moves as before (checked: same positions as without the style). A runner that is hit drops into cover from every side (tree belt, grove, trench, dugout) if one is within `bound_cover_m` (10 m) and the way is walkable, and waits there for its next run. A unit that holds counts as not moving when it fires. Note: regulars already fire on the move with no accuracy loss, so standing gives them no better aim yet; the gain is cover and the cost is speed. New `VisionMap.InsideCoverAt`. Tests: `Bounding_OutOfContact_MovesAsBefore`, `Bounding_InContact_TheHalvesTakeTurns` (8 regulars at two machine guns: 3 swaps, never both halves running at once), `Bounding_ARunnerThatIsHit_DropsIntoNearbyCover`. With `squad_styles,FALSE` a battle is still byte-for-byte the same as before #153. EditMode 163, 0 failed.
 

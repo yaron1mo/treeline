@@ -82,6 +82,30 @@ namespace Treeline.Tests
         }
 
         [Test]
+        public void AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut()
+        {
+            // #161 (Yaroslav 2026-12-06): aviation_loiter_s 60 -> 20; at 60 s the recon UAV held the wave open.
+            Assert.AreEqual(20f, BattleRules.Parse(Data("battle_rules.csv")).AviationLoiterS, 1e-3f);
+            var b = Make();
+            b.QueueWave("recon_uav", 1, 0f, 1f);
+            b.StartRound();
+            float arrived = -1f, left = -1f, lastY = -1f;
+            for (float t = 0f; t < 120f && left < 0f; t += 0.05f)
+            {
+                b.Step(0.05f);
+                Attacker uav = null;
+                foreach (var a in b.Attackers) if (a.Def.Id == "recon_uav") uav = a;
+                if (uav == null) break;
+                if (arrived < 0f && lastY >= 0f && uav.Y == lastY) arrived = t;
+                else if (arrived >= 0f && uav.Y < lastY) left = t;
+                lastY = uav.Y;
+            }
+            Assert.GreaterOrEqual(arrived, 0f, "it reaches its spot");
+            Assert.Greater(left, 0f, "and flies out again");
+            Assert.AreEqual(20f, left - arrived, 0.2f, "after the loiter time");
+        }
+
+        [Test]
         public void AMachineGun_HitsAHelicopterOnlyWhileItSitsOnTheGround()
         {
             // Yaroslav, 2026-11-29: the machine gun can shoot the helicopter while it drops its troops.
