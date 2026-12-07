@@ -1,3 +1,5 @@
+2026-12-07 ? [codex] game ? Add WebGL data for Forest belts and the 40 test waves. Copy the current economy data for the browser.
+
 2026-12-07 ? [codex] build ? Add a WebGL build method and manual workflow for the demo.
 
 2026-12-07 — [codex] build — Check Unity WebGL support for issue #185. The runner needs the WebGL module.

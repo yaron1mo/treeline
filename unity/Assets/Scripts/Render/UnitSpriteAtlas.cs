@@ -116,6 +116,18 @@ namespace Treeline.Render
                     0, SpriteMeshType.FullRect);
             }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            for (int i = 3; i <= 13; i++)
+            {
+                var texture = Resources.Load<Texture2D>("Art/Demo/" + Ids[i]);
+                if (texture == null) continue;
+                texture.filterMode = FilterMode.Point;
+                UnityEngine.Object.Destroy(byId[Ids[i]]);
+                byId[Ids[i]] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+            }
+#endif
+
             for (int unit = 0; unit < 3; unit++)
             {
                 const int frameCount = 4;

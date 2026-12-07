@@ -91,6 +91,9 @@ namespace Treeline.Game
             {
                 try
                 {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    if (asset.name != "forest-belts") continue;
+#endif
                     var f = FieldParser.Parse(asset.text);
                     if (f.Name != "Vision test") { fields.Add(f); fieldFiles.Add(asset.name); }
                 }
@@ -122,8 +125,16 @@ namespace Treeline.Game
 
         T Load<T>(string file, System.Func<string, T> parse) where T : class
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            try
+            {
+                var asset = Resources.Load<TextAsset>("DemoData/" + System.IO.Path.GetFileNameWithoutExtension(file));
+                return asset != null ? parse(asset.text) : null;
+            }
+#else
             string path = System.IO.Path.Combine(Application.dataPath, "Data", file);
             try { return System.IO.File.Exists(path) ? parse(System.IO.File.ReadAllText(path)) : null; }
+#endif
             catch (System.Exception e) { Debug.LogError($"{file}: {e.Message}"); return null; }
         }
 
