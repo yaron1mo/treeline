@@ -17,6 +17,11 @@ def load(p):
     return im.crop(im.getbbox())
 
 
+def load_full(p):
+    """No crop: keeps walk frames on one shared grid, so they do not jitter."""
+    return Image.open(V + p).convert("RGBA")
+
+
 def ground():
     g = Image.new("RGBA", (W, H), (0x67, 0x7a, 0x4b, 255))
     px = g.load()
@@ -49,12 +54,12 @@ def main(gif, png):
         "buggy": load("concepts/vehicles_v1/buggy_b_straight.png"),
         "motorbike": load("concepts/vehicles_v1/motorbike_b_straight.png"),
         "van": load("concepts/vehicles_v1/van_b_straight.png"),
-        "armoured": load("approved/armoured_recruit/v2/straight.png"),
-        "commander": load("approved/commander/straight.png"),
-        "heli": load("concepts/aircraft_v1/helicopter_straight.png"),
-        "shahed": load("concepts/aircraft_v1/one_way_drone_straight.png"),
-        "fpv": load("concepts/aircraft_v1/fpv_straight.png"),
-        "uav": load("concepts/aircraft_v1/recon_uav_straight.png"),
+        "armoured": [load_full(f"approved/armoured_recruit/walk-south/armoured_recruit-walk-south-0{i}.png") for i in range(1, 5)],
+        "commander": [load_full(f"approved/commander/walk-south/commander-walk-south-0{i}.png") for i in range(1, 5)],
+        "heli": load("approved/aircraft/helicopter/straight.png"),
+        "shahed": load("approved/aircraft/one_way_drone/straight.png"),
+        "fpv": load("approved/aircraft/fpv/straight.png"),
+        "uav": load("approved/aircraft/recon_uav/straight.png"),
     }
     # (sprite, x, start y, speed px/frame); vehicles slower than the herd
     units = [("old_tank", 110, 100, 0.8), ("modern_tank", 520, 90, 0.8), ("ifv", 300, 60, 0.9),
@@ -69,7 +74,11 @@ def main(gif, png):
         im = bg.copy()
         items = []
         for name, x, y0, sp in units:
-            items.append((y0 + sp * f, sprites[name], x, (f // 3) % 2))
+            spr = sprites[name]
+            if isinstance(spr, list):           # walking units: 4-frame cycle, no bob
+                items.append((y0 + sp * f, spr[(f // 2) % 4], x, 0))
+            else:
+                items.append((y0 + sp * f, spr, x, (f // 3) % 2))
         for x, y0, ph in herd:
             items.append((y0 + 1.9 * f, walk[(f + ph) % 8], x, 0))
         for yy, sp, x, bob in sorted(items, key=lambda t: t[0] + t[1].height):
