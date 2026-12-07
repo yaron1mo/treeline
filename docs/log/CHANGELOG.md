@@ -46,6 +46,9 @@
 2026-12-06 — [codex] art — Add FPV concepts with ground shadows.
 
 2026-12-06 — [codex] art — Add reconnaissance UAV concepts with ground shadows.
+2026-12-07 — [mistral] balance — issue #178 test-levels: 8 test levels x 5 waves (L1 recruits … L5 Shahed raid, L7 mostly air, L8 everything) measured with a preparing bot that sees the next level's make-up (node i2), re-picks its squad per level and buys counters first; best bot wave 19 (max 21) at the real economy — L4 blocks on money for Stugna, L5/L7 on Igla-vs-Shahed throughput; proposal only, no data changes — docs/balance/mistral/test-levels/report.md
+
+2026-12-06 — [mistral] balance — issue #174 tree-builds: tree balance measured by builds, not by a greedy bot (loadout test, saving build plans, evolutionary search over build orders; proposal only, no data changes) — docs/balance/mistral/tree-builds/report.md
 
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 

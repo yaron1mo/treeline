@@ -1,0 +1,6 @@
+level,waves,make-up (peak wave),reach%,held_waves,mean_line_per_wave,spawned,killed,crossed,line_damage,top leaks (crossed/line)
+1,1-5,"2 recr, 1 regu (reg)",100,160/160,0.43,320,251,69,69.0,recr 62/62; regu 7/7
+2,6-10,"3 recr, 1 regu (reg), 1 moto (veh), 1 uav (air)",100,160/160,1.00,608,427,160,160.0,recr 102/102; regu 32/32; bugg 23/23; moto 3/3
+3,11-15,"4 recr, 2 spec (sf), 1 bugg (veh)",100,160/160,1.02,768,604,164,164.0,recr 98/98; spec 62/62; bugg 4/4
+4,16-20,"5 recr, 2 spec (sf), 1 ifv (arm), 1 oldt (arm), 1 uav (air)",91,133/145,9.50,988,725,230,1378.0,ifv 76/904; oldt 80/400; recr 55/55; spec 13/13
+5,21-23,"6 recr, 1 spec (sf), 1 shahed (raid)",26,5/25,10.00,156,131,25,250.0,shahed 25/250
