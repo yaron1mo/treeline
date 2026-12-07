@@ -1,2 +1,11 @@
 build/
 __pycache__/
+search.out
+confirm.out
+runs/dbg*
+runs/smoke*
+runs/timing*
+runs/*.units.csv
+runs/*.wave_times.csv
+runs/*.wave_types.csv
+runs/*.step_times.csv

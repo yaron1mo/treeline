@@ -344,6 +344,10 @@ def build_harness():
     ver = subprocess.run([dotnet, "--version"], capture_output=True, text=True).stdout.strip()
     major, minor = ver.split(".")[:2]
     tfm = f"net{major}.{minor}"
+    dll = os.path.join(BUILD, "bin", "Release", tfm, "learning-bot.dll")
+    srcs = [os.path.join(BUILD, "EndlessModel.cs"), os.path.join(BUILD, "Battle.cs")]
+    if os.path.exists(dll) and all(os.path.getmtime(d) <= os.path.getmtime(s) for s in srcs for d in [dll]):
+        return dotnet, dll   # already built
     csproj = os.path.join(BUILD, "learning-bot.csproj")
     sim_files = [f for f in os.listdir(SIM) if f.endswith(".cs") and f != "Battle.cs"]
     sim_includes = "\n".join(
@@ -369,7 +373,7 @@ def build_harness():
 </Project>
 """ % (tfm, sim_includes))
     subprocess.run([dotnet, "build", csproj, "-c", "Release", "-v", "q"], check=True, cwd=BUILD)
-    return dotnet, os.path.join(BUILD, "bin", "Release", tfm, "learning-bot.dll")
+    return dotnet, dll
 
 
 def run_batch(runner, tag, rows):
