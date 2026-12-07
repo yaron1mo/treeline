@@ -39,7 +39,7 @@ namespace UnityEngine
         public Quaternion rotation, localRotation;
         public void SetParent(Transform p, bool worldPositionStays) { }
     }
-    public sealed class SpriteRenderer : Component { public Sprite sprite; public Color color; public int sortingOrder; public bool enabled; }
+    public sealed class SpriteRenderer : Component { public Sprite sprite; public Color color; public int sortingOrder; public bool enabled; public bool flipX, flipY; }
     public sealed class Sprite : Object
     {
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float pixelsPerUnit) => null;
