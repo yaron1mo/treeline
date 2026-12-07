@@ -19,9 +19,9 @@ jobs:
     runs-on: [self-hosted, Windows]
     # Job-level concurrency: only runs that pass the label check wait in line (a workflow-level group
     # would also queue the skipped runs of other issues and cancel a real pending run).
-    concurrency:
-      group: codex
-      cancel-in-progress: false
+    # No concurrency group (Claude, 2026-12-07): a GitHub concurrency group keeps only 1 pending run, so a
+    # new Codex task cancelled the waiting one (#181, #158, #185 were dropped). The self-hosted runner runs
+    # one job at a time and keeps every queued job, so the runner itself is the queue.
     timeout-minutes: 240
     permissions:
       contents: read

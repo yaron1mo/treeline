@@ -1,3 +1,5 @@
+2026-12-07 — [claude] ci — codex-task.yml: remove the concurrency group; it kept only 1 pending run and cancelled waiting Codex tasks. The self-hosted runner is the queue.
+
 # Change log
 
 Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. Do not edit old entries.
