@@ -116,11 +116,13 @@ namespace Treeline.Tests
             b.StartRound();
             for (float t = 0f; t < 120f && b.Outcome == BattleOutcome.Ongoing; t += 0.05f) b.Step(0.05f);
             Assert.AreEqual(BattleOutcome.Won, b.Outcome);
-            float rewards = b.Rewards, budget = b.Budget;
-            Assert.Greater(rewards, 0f);
-            Assert.AreEqual(rewards + rules.WaveIncome, b.PayWave(), 0.01f);
-            Assert.AreEqual(budget + rewards + rules.WaveIncome, b.Budget, 0.01f);
-            Assert.AreEqual(0f, b.Rewards);
+            // Kill rewards are paid at each kill (kill_reward_only_if_held FALSE, #184); PayWave adds the wave income.
+            float budget = b.Budget;
+            Assert.Greater(b.WaveRewards, 0f);
+            Assert.AreEqual(0f, b.Rewards, 0.01f, "nothing left unpaid");
+            Assert.AreEqual(rules.WaveIncome, b.PayWave(), 0.01f);
+            Assert.AreEqual(budget + rules.WaveIncome, b.Budget, 0.01f);
+            Assert.AreEqual(0f, b.Rewards, 0.01f);
         }
     }
 }

@@ -4,6 +4,10 @@ Acting CTO: none (Claude's #161 session of 2026-12-06 ended)
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
+## Session 2026-12-07 (Claude, #184, taken over from Codex)
+
+PR #188 (branch `codex/issue-184` → `codex/playable-steppe-patch-integration`): #183 items 1–5 in the Sim with rules in `battle_rules.csv` and tests in `WaveEconomyTests` (197 tests pass): early call (+3 per second left of a new proposal gap `wave_gap_s` = 30), kill rewards paid at each kill (`kill_reward_only_if_held` FALSE), full refund in the same build phase, peak bonus 300 every 5th wave, reinforcements (2 free rifle squads, 20 s, cooldown 60 s). Balance hook: `ActiveBot` in `tools/balance/Routes.cs`, `PLAYTEST_ACTIVE=1` in PlaytestRun. Open for Yaroslav: confirm `wave_gap_s` 30, and whether the next wave should start by itself when the gap runs out (now it does not). Unity-only, for Codex: phone UI for the early-call arrow and the reinforcements button (the playtest IMGUI view has both), checking the playtest view in Unity. Next: Mistral re-measures with `PLAYTEST_ACTIVE=1`.
+
 ## Session 2026-12-06 (Claude, #161, taken over from Codex)
 
 Branch `codex/issue-161`, PR opened: `units.csv` `route_mode` (recruit `direct` = cannon fodder, shortest way, no danger memory; special forces `smart` = as before; regulars and others empty = as before), battle uses it per attacker; `aviation_loiter_s` 60 → 20; new `RouteModeTests` + a recon UAV loiter test (168 tests pass). No Unity-only items in this issue. Next: Yaroslav reviews and merges; then Mistral re-measures in #162. Open question for Yaroslav: should `armoured_recruit` also be `direct` (the issue named only `recruit`)?

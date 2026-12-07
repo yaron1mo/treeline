@@ -66,7 +66,7 @@ namespace Treeline.Game
         const string TrenchId = "#trench";
         int trenchesDrawn;
         Defender selected;
-        enum ClickMode { Normal, Move, Waypoint }
+        enum ClickMode { Normal, Move, Waypoint, Reinforce }
         ClickMode mode;
 
         // Drawing
@@ -202,7 +202,12 @@ namespace Treeline.Game
                     stepClock -= Run.Dt;
                 }
             }
-            else stepClock = 0f;
+            else
+            {
+                stepClock = 0f;
+                // The gap between waves runs in real time (#184: early call pays for the seconds left).
+                if (battle.Phase == BattlePhase.Preparation && !runOver && !paused) run.TickGap(Time.deltaTime);
+            }
             Draw();
         }
 
@@ -215,7 +220,11 @@ namespace Treeline.Game
             else if (run.Won)
                 Say($"Victory: all {plan.WaveCount} waves held, line {battle.LineDamage:0.#} / {battle.LineHealth:0}.", 999f);
             else
-                Say($"Wave {wave} held. +{rules.WaveIncome + run.LastReward:0} money ({run.LastReward:0} for kills). Get ready for wave {wave + 1}.", 6f);
+            {
+                float peak = battle.PeakBonus(wave);
+                string peakText = peak > 0f ? $", {peak:0} peak bonus" : "";
+                Say($"Wave {wave} held. +{rules.WaveIncome + run.LastReward + peak:0} money ({run.LastReward:0} for kills{peakText}). Get ready for wave {wave + 1}.", 6f);
+            }
             rewindTo = wave;   // "Back to wave" offers this wave again by default (retry it)
         }
 
@@ -241,7 +250,7 @@ namespace Treeline.Game
             waveStartLine = battle.LineDamage;
             waveStartKills = Kills();
             placing = null;
-            Say($"Wave {next}: {Describe(next)}", 6f);
+            Say(run.LastEarlyBonus > 0f ? $"Wave {next} called early: +{run.LastEarlyBonus:0}. {Describe(next)}" : $"Wave {next}: {Describe(next)}", 6f);
         }
 
         int Kills()
@@ -302,6 +311,14 @@ namespace Treeline.Game
                     if (!units.TryGet(placing, out var def) || battle.Budget < battle.CostOf(placing)) placing = null;
                 }
                 else Say(why + ".", 3f);
+                return;
+            }
+            if (mode == ClickMode.Reinforce)
+            {
+                // #184: free reinforcements on the clicked point.
+                if (run.CallReinforcements(x, y, out string why)) Say("Reinforcements are coming in.", 3f);
+                else Say(why + ".", 3f);
+                mode = ClickMode.Normal;
                 return;
             }
             if (selected != null && mode == ClickMode.Move)
@@ -590,6 +607,7 @@ namespace Treeline.Game
             GUILayout.Label($"Wave {Mathf.Min(shownWave, plan.WaveCount)} / {plan.WaveCount}     Money {battle.Budget:0}", label);
             GUILayout.Label($"Line {battle.LineDamage:0.#} / {battle.LineHealth:0}     Enemies killed {Kills()}", label);
             if (battle.Rewards > 0f) GUILayout.Label($"Kill rewards this wave: {battle.Rewards:0} (paid when the wave is held)", small);
+            else if (battle.WaveRewards > 0f) GUILayout.Label($"Kill rewards this wave: {battle.WaveRewards:0} (paid at each kill)", small);
             if (battle.Phase == BattlePhase.Round && !runOver)
                 GUILayout.Label($"On the field {battle.Attackers.Count}, still coming {battle.Pending}", small);
 
@@ -616,7 +634,9 @@ namespace Treeline.Game
                 {
                     int next = battle.WaveNumber + 1;
                     GUILayout.Label("Next: " + Describe(next), small);
-                    if (GUILayout.Button($"Start wave {next}", GUILayout.Height(36))) StartNextWave();
+                    float early = battle.EarlyCallBonus;
+                    string call = early > 0f ? $"Call wave {next} early (+{early:0}, {battle.SecondsToNextWave:0} s)" : $"Start wave {next}";
+                    if (GUILayout.Button(call, GUILayout.Height(36))) StartNextWave();
                 }
                 else
                 {
@@ -625,6 +645,12 @@ namespace Treeline.Game
                     foreach (int sp in new[] { 1, 2, 4 })
                         if (GUILayout.Toggle(simSpeed == sp, "x" + sp, "Button", GUILayout.Height(30))) simSpeed = sp;
                     GUILayout.EndHorizontal();
+                    // #184: reinforcements on a point, with their cooldown.
+                    GUI.enabled = battle.CanCallReinforcements;
+                    string rein = mode == ClickMode.Reinforce ? "Click the map..."
+                        : battle.ReinforceCooldownLeft > 0f ? $"Reinforcements in {battle.ReinforceCooldownLeft:0} s" : "Reinforcements";
+                    if (GUILayout.Button(rein, GUILayout.Height(30))) { mode = ClickMode.Reinforce; placing = null; }
+                    GUI.enabled = true;
                 }
             }
             // Back to the start of an earlier wave (or retry the one lost): the run is played again from its record.
@@ -677,7 +703,7 @@ namespace Treeline.Game
                 if (selected.State == DefenderState.Running) GUILayout.Label("Running in from our line...", small);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(mode == ClickMode.Move ? "Click the map..." : "Move")) mode = ClickMode.Move;
-                float refund = selected.PaidCost * rules.SellRefund;
+                float refund = battle.RefundOf(selected);
                 if (GUILayout.Button($"Sell +{refund:0}"))
                 {
                     run.Sell(selected.Id, out _);

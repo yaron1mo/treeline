@@ -1,3 +1,51 @@
+2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
+
+2026-12-07 — [claude] tools — #184 harness hook: ActiveBot (in tools/balance/Routes.cs, which every harness already compiles) lets any balance bot call the next wave early (between waves no attacker is alive; PLAYTEST_GAP_USED_S of the gap spent shopping first) and call reinforcements in front of the leading ground attacker once the line takes damage in the wave. PlaytestRun uses it with PLAYTEST_ACTIVE=1 (two more columns: early_bonus, reinforce_calls). Smoke run, seed 1, saver: 9-11 waves held without, 11-14 with.
+
+2026-12-07 — [claude] sim — #184 item 5, reinforcements (Yaroslav, #183): new rules reinforce_unit = rifle_squad, reinforce_count = 2, reinforce_cooldown_s = 60, reinforce_lifetime_s = 20. Battle.CallReinforcements(x, y) during a wave puts 2 free rifle squads within 1.5 m of the point at once; they leave after 20 s or when the wave ends, pay nothing back, get no experience, are not losses, cannot be moved and do not raise the price. Battle.ReinforceCooldownLeft / CanCallReinforcements (cooldown counts wave time). Run.CallReinforcements records the call for rewinds. Playtest view: a Reinforcements button.
+
+2026-12-07 — [claude] sim — #184 item 4, peak bonus (Yaroslav, #183): new rules peak_bonus_every = 5, peak_bonus_money = 300. Battle.PayWave adds 300 after a held wave 5, 10, 15, ... (Battle.PeakBonus(wave)); the playtest "wave held" message shows it.
+
+2026-12-07 — [claude] sim — #184 item 3, refunds (Yaroslav, #183): new rule sell_refund_same_phase = 1. Battle counts build phases (BuildPhase: 0 before wave 1, +1 per wave started); money paid for a defender in the build phase still running (placing, upgrades) comes back in full, money from earlier phases at sell_refund (0.7). New Battle.RefundOf(d) and TrySell(id, out refund); Run.Sell uses them; the playtest Sell button shows RefundOf. TrySell(id, share) stays for tools and tests.
+
+2026-12-07 — [claude] sim — #184 item 2, kill rewards always paid (Yaroslav, #183): new rule kill_reward_only_if_held = FALSE: every kill pays into the budget at once (the crowd discount still counts per wave), so a wave that breaks the line keeps its kill money and it can be spent during the wave. TRUE = old rule (kept until the wave is held). New Battle.WaveRewards (kill money of this wave); Run.LastReward uses it. Tests adjusted: EconomyTests.PayWave now expects only the wave income; the old-rule RunTests case sets the flag TRUE.
+
+2026-12-07 — [claude] sim — #184 item 1, early call (Yaroslav, #183): new rules early_call_money_per_s = 3 and wave_gap_s = 30 (proposal: the Sim had no gap timer). After a held wave a gap counts down (Battle.SecondsToNextWave, TickGap; Run.TickGap); starting the next wave inside it (Battle.CallNextWaveEarly, Run.StartNextWave / CallNextWaveEarly) pays seconds left x 3, rounded down. The seconds left are recorded, so a rewind pays the same. Playtest view counts the gap and shows the bonus on the button. The battle never starts a wave by itself when the gap runs out.
+
+2026-12-07 — [claude] balance — Yaroslav (#183): one_way_drone hp 150 → 100 and targetable by machine_gun; line_health 60 → 100; sell_refund 0.5 → 0.7.
+
+2026-12-07 — [claude] balance — Yaroslav (#178): stugna build_cost 500 → 350; wave_income 100 → 180.
+
+2026-12-07 — [claude] art — Clean aircraft sprites (remove drawn shadow bar, grey haze, stray dots; add outline) into approved/aircraft/. Add 4-frame front walk for armoured_recruit and commander (tools/art/walk_from_still.py). Scene mock-up updated.
+
+2026-12-07 — [claude] art — Decision: vehicles are drawn sprites, not code stacks (stacking only for rotors and drones). Add attack scene mock-up from game sprites (tools/art/attack_scene.py). Open #181 for Terra: vehicle fixes, side views, separate turrets.
+
+2026-12-07 — [claude] art — Add stacked models for all 11 attacker vehicles and aircraft (stack_lib.py, stack_attackers.py, GIFs).
+
+2026-12-07 — [claude] art — Tank stack v2: sloped hull, road wheels, darker tracks, pig face and nostrils face forward.
+
+2026-12-07 — [claude] maps — Add a draft map scoring method (6 bot metrics, 3 player questions).
+
+2026-12-07 — [claude] art — Add a sprite stacking prototype of the old tank (slices, 360° GIF, drive GIF with a free turret).
+
+2026-12-07 — [claude] tests — Add flipX and flipY to the SpriteRenderer stand-in. The Game compile check passes again.
+
+2026-12-06 ? [Codex] Render ? Add a phone-size battle capture for the infantry sprites.
+
+2026-12-06 ? [Codex] Render ? Add Terra special forces sprites at the recruit size.
+
+2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
+2026-12-06 — [codex] art — Record aircraft concept checks and limits.
+
+2026-12-06 — [codex] art — Refine the helicopter and add an aircraft scale sheet.
+
+2026-12-06 — [codex] art — Add transport helicopter concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add one-way drone concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add FPV concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add reconnaissance UAV concepts with ground shadows.
 2026-12-07 — [mistral] balance — issue #178 test-levels: 8 test levels x 5 waves (L1 recruits … L5 Shahed raid, L7 mostly air, L8 everything) measured with a preparing bot that sees the next level's make-up (node i2), re-picks its squad per level and buys counters first; best bot wave 19 (max 21) at the real economy — L4 blocks on money for Stugna, L5/L7 on Igla-vs-Shahed throughput; proposal only, no data changes — docs/balance/mistral/test-levels/report.md
 
 2026-12-06 — [mistral] balance — issue #174 tree-builds: tree balance measured by builds, not by a greedy bot (loadout test, saving build plans, evolutionary search over build orders; proposal only, no data changes) — docs/balance/mistral/tree-builds/report.md
@@ -13,6 +61,8 @@
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
 
 # Change log
+
+- 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
 
 - 2026-12-06 — [claude] design — `waves.md` 6–7 (Yaroslav): 3 entry points per map; the next wave's direction is always shown; no flank threats on the first levels; bots must build engineering structures in the tests.
 
