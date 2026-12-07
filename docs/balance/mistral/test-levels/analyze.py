@@ -200,7 +200,7 @@ def compare():
              ("prepare_x1", "prepfixed_x1"), ("prepare_x5", "prepfixed_x5"),
              ("prepare_x1", "dumb_x1"), ("prepare_x1", "smart_x1"),
              ("prepare_x5", "dumb_x5"), ("prepare_x5", "smart_x5"),
-             ("prepare_rich_x1", "prepare_x1")]
+             ("prepare_rich200_x1", "prepare_x1"), ("prepare_rich400_x1", "prepare_x1")]
 
     def by_seed(rows):
         return {int(r["seed"]): int(r["last_wave"]) for r in rows if not r["error"]}

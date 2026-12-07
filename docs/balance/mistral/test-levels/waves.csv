@@ -47,11 +47,11 @@ wave,unit,count,delay_s,interval_s,notes,group,direction
 21,recruit,5,0.0,1.0,,main,centre
 21,one_way_drone,1,6.0,2.5,,raid,centre
 22,recruit,5,0.0,0.9,,main,centre
-22,one_way_drone,2,6.0,2.5,,raid,centre
+22,one_way_drone,1,6.0,2.5,,raid,centre
 22,fpv,1,0.0,0.8,,air,right
 23,recruit,6,0.0,0.9,,main,centre
 23,special_forces,1,0.0,0.8,,sf,right
-23,one_way_drone,2,6.0,2.5,,raid,centre
+23,one_way_drone,1,6.0,2.5,,raid,centre
 24,recruit,6,0.0,0.9,,main,centre
 24,one_way_drone,2,6.0,2.5,,raid,centre
 24,fpv,2,0.0,0.8,,air,right
@@ -90,7 +90,7 @@ wave,unit,count,delay_s,interval_s,notes,group,direction
 32,fpv,2,0.0,0.8,,air,right
 32,recon_uav,1,0.0,0.8,,air,centre
 33,recruit,5,0.0,0.9,,main,centre
-33,one_way_drone,3,4.0,2.5,,raid,centre
+33,one_way_drone,2,4.0,2.5,,raid,centre
 33,fpv,3,0.0,0.8,,air,right
 34,recruit,5,0.0,0.9,,main,centre
 34,special_forces,2,0.0,0.8,,sf,right
@@ -119,7 +119,7 @@ wave,unit,count,delay_s,interval_s,notes,group,direction
 38,special_forces,3,0.0,0.8,,sf,right
 38,modern_tank,1,0.0,0.8,,arm,centre
 38,ifv,1,2.0,0.8,,arm,left
-38,one_way_drone,3,4.0,2.5,,raid,centre
+38,one_way_drone,2,4.0,2.5,,raid,centre
 38,fpv,3,0.0,0.8,,air,right
 38,helicopter,1,6.0,0.8,,air,centre
 39,recruit,7,0.0,0.8,,main,centre
@@ -137,7 +137,7 @@ wave,unit,count,delay_s,interval_s,notes,group,direction
 40,old_tank,1,2.0,0.8,everything,arm,left
 40,ifv,1,3.0,0.8,everything,arm,left
 40,buggy,1,4.0,0.8,everything,veh,left
-40,one_way_drone,4,4.0,2.5,everything,raid,centre
+40,one_way_drone,3,4.0,2.5,everything,raid,centre
 40,fpv,4,0.0,0.8,everything,air,right
 40,recon_uav,1,0.0,0.8,everything,air,centre
 40,helicopter,1,6.0,0.8,everything,air,centre

@@ -157,10 +157,11 @@ def sets():
         # blind prepare: the next-wave node is never owned -> only the direction is known
         for seed in range(1, SEEDS + 1):
             out.append((f"prepare_blind_{pace}", "prepare", "", BASE_PLAN, mult, "zzz_none", None, seed))
-    # money-lever probe (#178): 2x wave income in the harness rules only (no data change) -
+    # money-lever probes (#178): 2x/4x wave income in the harness rules only (no data change) -
     # shows whether the L4/L5 block is money, not counters or slots
-    for seed in range(1, SEEDS + 1):
-        out.append(("prepare_rich_x1", "prepare", "", BASE_PLAN, 1, None, 200, seed))
+    for inc in (200, 400):
+        for seed in range(1, SEEDS + 1):
+            out.append((f"prepare_rich{inc}_x1", "prepare", "", BASE_PLAN, 1, None, inc, seed))
     return out
 
 

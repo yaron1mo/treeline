@@ -1,0 +1,17 @@
+unit,placed,kills,damage_dealt,damage_taken,line_damage_dealt
+rifle_squad,631,316,9651,3942,0.0
+machine_gun,91,0,7852,1137,0.0
+marksman,163,0,6163,535,0.0
+grenadier,32,13,3420,344,0.0
+old_tank,89,5,2696,1649,400.0
+recruit,1971,1653,1702,16827,317.0
+special_forces,301,226,1037,3547,75.0
+regular,152,107,522,1042,45.0
+howitzer,0,0,243,0,0.0
+recon_drone,115,0,0,0,0.0
+buggy,96,69,0,2210,27.0
+motorbike,64,61,0,915,3.0
+recon_uav,57,11,0,88,0.0
+ifv,81,2,0,1034,904.0
+one_way_drone,25,0,0,0,250.0
+fpv,4,4,0,16,0.0
