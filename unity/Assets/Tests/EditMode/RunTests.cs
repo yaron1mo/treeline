@@ -103,14 +103,14 @@ namespace Treeline.Tests
             Assert.Greater(killed, 1);
             float v = units.Get("recruit").ThreatValue;
             float expected = WavePlan.GroupThreat(v, killed, rules.GroupThreatExponent) * 0.5f;
-            Assert.AreEqual(expected, b.Rewards, 0.01f);
-            Assert.Less(b.Rewards, killed * v * 0.5f, "a crowd pays less than the sum");
+            Assert.AreEqual(expected, b.WaveRewards, 0.01f);
+            Assert.Less(b.WaveRewards, killed * v * 0.5f, "a crowd pays less than the sum");
         }
 
         [Test]
         public void KillRewards_AreAShareOfThreatValue_AndArePaidWhenCollected()
         {
-            var rules = BattleRules.Parse(Data("battle_rules.csv") + "kill_reward_share,0.5,test\nkill_reward_group_discount,FALSE,test\n");
+            var rules = BattleRules.Parse(Data("battle_rules.csv") + "kill_reward_share,0.5,test\nkill_reward_group_discount,FALSE,test\nkill_reward_only_if_held,TRUE,test (old rule)\n");
             var field = new Field { Name = "t", Width = 60f, Height = 300f };
             var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
             var units = UnitTable.Parse(Data("units.csv"));

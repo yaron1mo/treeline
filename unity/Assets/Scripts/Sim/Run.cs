@@ -16,7 +16,7 @@ namespace Treeline.Sim
         /// <summary>Length of one simulation step, seconds.</summary>
         public const float Dt = 1f / 30f;
 
-        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call, Upgrade }
+        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call, Upgrade, Reinforce }
 
         public struct Act
         {
@@ -41,7 +41,8 @@ namespace Treeline.Sim
         /// <summary>The run has ended: the line broke or the last wave was held.</summary>
         public bool Over { get; private set; }
         public bool Won { get; private set; }
-        /// <summary>Kill rewards paid when the last wave was held.</summary>
+        /// <summary>Kill money of the last held wave (paid at each kill, or when the wave was held with
+        /// kill_reward_only_if_held TRUE).</summary>
         public float LastReward { get; private set; }
         /// <summary>True while a rewind is playing the record back (the game should not log or show messages).</summary>
         public bool Replaying { get; private set; }
@@ -117,11 +118,20 @@ namespace Treeline.Sim
             return ok;
         }
 
+        /// <summary>Call free reinforcements on a point during a wave (#184; see <see cref="Battle.CallReinforcements(float, float, out string)"/>).</summary>
+        public bool CallReinforcements(float x, float y, out string why)
+        {
+            if (Over) { why = "The run is over"; return false; }
+            bool ok = Battle.CallReinforcements(x, y, out why);
+            if (ok) Record(new Act { Kind = ActKind.Reinforce, X = x, Y = y });
+            return ok;
+        }
+
         public bool Sell(int defenderId, out float refund)
         {
             refund = 0f;
             if (Over) return false;
-            bool ok = Battle.TrySell(defenderId, rules.SellRefund, out refund);
+            bool ok = Battle.TrySell(defenderId, out refund);
             if (ok) Record(new Act { Kind = ActKind.Sell, DefenderId = defenderId });
             return ok;
         }
@@ -134,14 +144,30 @@ namespace Treeline.Sim
             return ok;
         }
 
-        /// <summary>Start the next wave. False when there is nothing to start (a wave running, the run over).</summary>
+        /// <summary>Money the last <see cref="StartNextWave"/> paid for calling the wave early (#184).</summary>
+        public float LastEarlyBonus { get; private set; }
+
+        /// <summary>Start the next wave. Started while the gap between waves still runs, it is an early call (#184):
+        /// seconds left × early_call_money_per_s is paid (<see cref="LastEarlyBonus"/>). False when there is nothing to
+        /// start (a wave running, the run over).</summary>
         public bool StartNextWave()
         {
             int next = Battle.WaveNumber + 1;
             if (Over || Battle.Phase != BattlePhase.Preparation || next > plan.WaveCount) return false;
-            Apply(new Act { Kind = ActKind.StartWave });
-            Record(new Act { Kind = ActKind.StartWave });
+            // The seconds left are recorded, so a rewind pays the same bonus (the gap is real time, not steps).
+            var a = new Act { Kind = ActKind.StartWave, X = Battle.SecondsToNextWave };
+            Apply(a);
+            Record(a);
             return true;
+        }
+
+        /// <summary>Same as <see cref="StartNextWave"/> (#184 API name).</summary>
+        public bool CallNextWaveEarly() => StartNextWave();
+
+        /// <summary>Count the gap between waves down (real time in preparation; #184).</summary>
+        public void TickGap(float dt)
+        {
+            if (!Over) Battle.TickGap(dt);
         }
 
         void Record(Act a)
@@ -157,15 +183,17 @@ namespace Treeline.Sim
             {
                 case ActKind.Place: Battle.TryPlace(a.UnitId, a.X, a.Y, out _, out _); break;
                 case ActKind.Move: Battle.TryMove(a.DefenderId, a.X, a.Y, out _); break;
-                case ActKind.Sell: Battle.TrySell(a.DefenderId, rules.SellRefund, out _); break;
+                case ActKind.Sell: Battle.TrySell(a.DefenderId, out _); break;
                 case ActKind.Dig: Battle.TryDig(a.X, a.Y, out _); break;
                 case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, a.AngleDeg, out _); break;
                 case ActKind.Call: Battle.TryCallSupport(a.UnitId, a.X, a.Y, out _); break;
                 case ActKind.Upgrade: Battle.TryUpgrade(a.DefenderId, a.UnitId, out _); break;
+                case ActKind.Reinforce: Battle.CallReinforcements(a.X, a.Y, out _); break;
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.StartWave:
                     plan.Queue(Battle, Battle.WaveNumber + 1);
-                    Battle.StartRound();
+                    Battle.SecondsToNextWave = Math.Max(0f, a.X);
+                    LastEarlyBonus = Battle.CallNextWaveEarly();
                     break;
             }
         }
@@ -196,7 +224,7 @@ namespace Treeline.Sim
                     WaveEnded?.Invoke(WavesHeld, "held");
                     return;
                 }
-                LastReward = Battle.Rewards;
+                LastReward = Battle.WaveRewards;
                 Battle.PayWave();
                 Battle.BackToPreparation();
                 WaveEnded?.Invoke(WavesHeld, "held");
@@ -219,6 +247,7 @@ namespace Treeline.Sim
             Over = false;
             Won = false;
             LastReward = 0f;
+            LastEarlyBonus = 0f;
             log.Clear();
             Replaying = true;
             try
