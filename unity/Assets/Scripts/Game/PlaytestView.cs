@@ -60,6 +60,9 @@ namespace Treeline.Game
         float messageUntil;
         int simSpeed = 1;
         bool paused;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        bool demoStarted;
+#endif
 
         // Input modes
         string placing;       // unit id to place on the next click, TrenchId to dig, or null
@@ -191,6 +194,9 @@ namespace Treeline.Game
 
         void Update()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (!demoStarted) return;
+#endif
             if (battle == null) return;
             if ((!overArt || !spritesBound) && Time.frameCount % 15 == 0)
                 ShowArt(); // art and unit layer may awake after the Game playtest
@@ -565,6 +571,29 @@ namespace Treeline.Game
 
         void OnGUI()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (loadError.Length == 0 && (!demoStarted || runOver))
+            {
+                GUI.color = new Color(0.07f, 0.08f, 0.07f, 1f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                float scale = Mathf.Clamp(Screen.height / 720f, 0.7f, 2f);
+                GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+                float width = Screen.width / scale;
+                float height = Screen.height / scale;
+                EnsureStyles();
+                GUILayout.BeginArea(new Rect((width - 300f) / 2f, (height - 150f) / 2f, 300f, 150f));
+                GUILayout.Label("Treeline ? demo", title);
+                if (demoStarted) GUILayout.Label($"Wave reached: {battle.WaveNumber} / {plan.WaveCount}", label);
+                if (GUILayout.Button(demoStarted ? "Play again" : "Play", GUILayout.Height(48)))
+                {
+                    if (demoStarted) NewRun();
+                    demoStarted = true;
+                }
+                GUILayout.EndArea();
+                return;
+            }
+#endif
             if (Screen.width != lastW || Screen.height != lastH)
             {
                 lastW = Screen.width; lastH = Screen.height;
