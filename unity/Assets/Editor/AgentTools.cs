@@ -37,6 +37,30 @@ public static class AgentTools
         EditorApplication.Exit(0);
     }
 
+    public static void BuildWebGL()
+    {
+        try
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new InvalidOperationException("Install WebGL Build Support for this Unity version.");
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            string output = Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/webgl-demo"));
+            Directory.CreateDirectory(output);
+            string[] scenes = Array.ConvertAll(Array.FindAll(EditorBuildSettings.scenes, s => s.enabled), s => s.path);
+            var report = BuildPipeline.BuildPlayer(scenes, output, BuildTarget.WebGL, BuildOptions.None);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new InvalidOperationException("WebGL build failed: " + report.summary.result);
+            Debug.Log("[AgentTools] WebGL build: " + output + ", bytes: " + report.summary.totalSize);
+            EditorApplication.Exit(0);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[AgentTools] " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
     public static void CaptureEdit()
     {
         try

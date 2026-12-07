@@ -1,3 +1,5 @@
+2026-12-07 ? [codex] build ? Add a WebGL build method and manual workflow for the demo.
+
 2026-12-07 — [codex] build — Check Unity WebGL support for issue #185. The runner needs the WebGL module.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
