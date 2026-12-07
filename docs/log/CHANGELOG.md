@@ -1,3 +1,7 @@
+2026-12-07 ? [codex] tools ? Keep the Unity process handle so the runner can read the Editor exit code.
+
+2026-12-07 ? [codex] build ? Check the WebGL build size against the 60 MB limit. Remove the old output before each build.
+
 2026-12-07 ? [codex] render ? Use the approved recruit walk frames in the WebGL demo.
 
 2026-12-07 ? [codex] UI ? Add start and result screens for the WebGL demo.

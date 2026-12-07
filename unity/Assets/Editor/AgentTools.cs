@@ -46,6 +46,7 @@ public static class AgentTools
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             string output = Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/webgl-demo"));
+            if (Directory.Exists(output)) Directory.Delete(output, true);
             Directory.CreateDirectory(output);
             string[] scenes = Array.ConvertAll(Array.FindAll(EditorBuildSettings.scenes, s => s.enabled), s => s.path);
             var report = BuildPipeline.BuildPlayer(scenes, output, BuildTarget.WebGL, BuildOptions.None);
