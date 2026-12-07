@@ -1,3 +1,5 @@
+2026-12-07 — [claude] art — #179 side view, art attempt 1 (pixel artist operator): 3 PixelLab /v2/inpaint variants (seeds 17901–17903, 3 generations) from the approved diagonal with a flat-block guide; candidates, compare sheet and REPORT-attempt-1.md in docs/design/visual/candidates/issue-179/. Result FAIL: the recruit faces right, but PixelLab drew an outstretched arm instead of the rifle in all 3 variants. Nothing approved; nothing moved to approved/.
+
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
 
 2026-12-07 — [claude] tools — #184 harness hook: ActiveBot (in tools/balance/Routes.cs, which every harness already compiles) lets any balance bot call the next wave early (between waves no attacker is alive; PLAYTEST_GAP_USED_S of the gap spent shopping first) and call reinforcements in front of the leading ground attacker once the line takes damage in the wave. PlaytestRun uses it with PLAYTEST_ACTIVE=1 (two more columns: early_bonus, reinforce_calls). Smoke run, seed 1, saver: 9-11 waves held without, 11-14 with.
