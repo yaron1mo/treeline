@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Treeline.Sim;
 using UnityEngine;
@@ -232,6 +233,96 @@ namespace Treeline.Tests
                 Assert.AreEqual(money + paid, b.Budget, 0.01f);
                 Assert.IsTrue(b.BackToPreparation());
             }
+        }
+
+        // ---- 5. reinforcements -----------------------------------------------------------------------------------
+
+        [Test]
+        public void TheRules_HaveTheReinforcements()
+        {
+            var r = Rules();
+            Assert.AreEqual("rifle_squad", r.ReinforceUnit);
+            Assert.AreEqual(2f, r.ReinforceCount, 0.001f);
+            Assert.AreEqual(60f, r.ReinforceCooldownS, 0.001f);
+            Assert.AreEqual(20f, r.ReinforceLifetimeS, 0.001f);
+        }
+
+        [Test]
+        public void Reinforcements_StandNearThePoint_AreFree_AndTheCooldownBlocksASecondCall()
+        {
+            var b = Make();
+            Assert.IsFalse(b.CallReinforcements(30f, 250f, out string why), "not between waves");
+            Assert.AreEqual("Reinforcements only during a wave", why);
+            b.QueueWave("recruit", 1, 100f, 1f);   // a long wave that does not reach them
+            b.StartRound();
+            float money = b.Budget;
+            Assert.IsTrue(b.CallReinforcements(30f, 250f, out why), why);
+            Assert.AreEqual(2, b.Defenders.Count);
+            foreach (var d in b.Defenders)
+            {
+                Assert.AreEqual("rifle_squad", d.Def.Id);
+                Assert.IsTrue(d.Reinforcement);
+                Assert.AreEqual(DefenderState.Standing, d.State, "no running in");
+                float dx = d.X - 30f, dy = d.Y - 250f;
+                Assert.LessOrEqual((float)System.Math.Sqrt(dx * dx + dy * dy), 3f, "within 3 m of the point");
+                Assert.AreEqual(0f, b.RefundOf(d), 0.001f, "free, so nothing back");
+            }
+            Assert.AreEqual(money, b.Budget, 0.001f, "free");
+            Assert.AreEqual(b.CostOf("rifle_squad"), UnitTable.Parse(Data("units.csv")).Get("rifle_squad").BuildCost, 0.01f,
+                "they do not raise the price");
+            Assert.AreEqual(60f, b.ReinforceCooldownLeft, 0.001f);
+            Assert.IsFalse(b.CanCallReinforcements);
+            Assert.IsFalse(b.CallReinforcements(20f, 250f, out why), "the cooldown blocks a second call");
+            Assert.AreEqual("Reinforcements are not ready", why);
+            Assert.IsFalse(b.TryMove(b.Defenders[0].Id, 20f, 260f, out why));
+
+            for (int i = 0; i < 1210 && b.Outcome == BattleOutcome.Ongoing; i++) b.Step(0.05f);   // 60.5 s
+            Assert.AreEqual(0f, b.ReinforceCooldownLeft, 0.001f);
+            Assert.IsTrue(b.CanCallReinforcements);
+            Assert.IsTrue(b.CallReinforcements(20f, 250f, out why), why);
+        }
+
+        [Test]
+        public void Reinforcements_LeaveAfter20Seconds_AndAreNotLosses()
+        {
+            var b = Make();
+            Assert.IsTrue(b.TryPlace("machine_gun", 30f, 280f, out _, out _));
+            b.QueueWave("recruit", 1, 100f, 1f);
+            b.StartRound();
+            float money = b.Budget;
+            Assert.IsTrue(b.CallReinforcements(30f, 250f));
+            Assert.AreEqual(3, b.Defenders.Count);
+            for (int i = 0; i < 390; i++) b.Step(0.05f);   // 19.5 s
+            Assert.AreEqual(3, b.Defenders.Count, "still there before 20 s");
+            for (int i = 0; i < 20; i++) b.Step(0.05f);    // 20.5 s
+            Assert.AreEqual(1, b.Defenders.Count, "gone after 20 s");
+            Assert.AreEqual("machine_gun", b.Defenders[0].Def.Id);
+            Assert.AreEqual(0, b.Losses.Count);
+            Assert.AreEqual(0, b.Fallen.Count);
+            Assert.AreEqual(money, b.Budget, 0.001f, "nothing paid when they leave");
+        }
+
+        [Test]
+        public void Reinforcements_LeaveWhenTheWaveEnds_AndARewindCallsThemAgain()
+        {
+            var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,1,0,1\n2,recruit,1,0,1\n");
+            var rules = Rules();
+            var run = new Run(() => Make(rules), plan, rules);
+            Assert.IsTrue(run.Place("machine_gun", 30f, 280f, out _, out _));
+            Assert.IsTrue(run.StartNextWave());
+            run.Tick();
+            Assert.IsTrue(run.CallReinforcements(30f, 250f, out string why), why);
+            Assert.AreEqual(3, run.Battle.Defenders.Count);
+            for (int i = 0; i < 20000 && run.Battle.Phase == BattlePhase.Round && !run.Over; i++) run.Tick();
+            Assert.AreEqual(1, run.WavesHeld);
+            Assert.AreEqual(1, run.Battle.Defenders.Count, "they leave with the wave");
+            float money = run.Battle.Budget;
+            int kills = run.Battle.Stats["recruit"].Killed;
+
+            Assert.IsTrue(run.RewindTo(2));
+            Assert.AreEqual(money, run.Battle.Budget, 0.001f);
+            Assert.AreEqual(kills, run.Battle.Stats["recruit"].Killed);
+            Assert.AreEqual(1, run.Log.Count(a => a.Kind == Run.ActKind.Reinforce));
         }
     }
 }

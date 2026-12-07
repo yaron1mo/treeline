@@ -50,6 +50,14 @@ namespace Treeline.Sim
         public float PeakBonusEvery;
         /// <summary>Peak bonus: money for holding a peak wave, on top of wave_income.</summary>
         public float PeakBonusMoney;
+        /// <summary>Reinforcements (#184): the units.csv id of the free unit the player can call during a wave. Empty = off.</summary>
+        public string ReinforceUnit = "";
+        /// <summary>Reinforcements: how many units come with one call.</summary>
+        public float ReinforceCount;
+        /// <summary>Reinforcements: seconds of wave time before the next call.</summary>
+        public float ReinforceCooldownS;
+        /// <summary>Reinforcements: seconds they stay on the field (they also leave when the wave ends).</summary>
+        public float ReinforceLifetimeS;
         /// <summary>Share given back for a defender bought in the build phase that is still running (#184; 1 = full).</summary>
         public float SellRefundSamePhase = 1f;
         /// <summary>Early call (#184, #183 item 1): seconds of the gap between waves; the countdown starts when a wave is
@@ -164,6 +172,10 @@ namespace Treeline.Sim
             r.SellRefundSamePhase = Num(values, "sell_refund_same_phase", r.SellRefundSamePhase);
             r.PeakBonusEvery = Num(values, "peak_bonus_every", r.PeakBonusEvery);
             r.PeakBonusMoney = Num(values, "peak_bonus_money", r.PeakBonusMoney);
+            r.ReinforceUnit = values.TryGetValue("reinforce_unit", out var ru) ? ru : r.ReinforceUnit;
+            r.ReinforceCount = Num(values, "reinforce_count", r.ReinforceCount);
+            r.ReinforceCooldownS = Num(values, "reinforce_cooldown_s", r.ReinforceCooldownS);
+            r.ReinforceLifetimeS = Num(values, "reinforce_lifetime_s", r.ReinforceLifetimeS);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
             r.KillRewardOnlyIfHeld = Flag(values, "kill_reward_only_if_held", r.KillRewardOnlyIfHeld);
             r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);

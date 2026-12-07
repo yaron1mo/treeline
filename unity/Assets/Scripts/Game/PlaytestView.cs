@@ -66,7 +66,7 @@ namespace Treeline.Game
         const string TrenchId = "#trench";
         int trenchesDrawn;
         Defender selected;
-        enum ClickMode { Normal, Move, Waypoint }
+        enum ClickMode { Normal, Move, Waypoint, Reinforce }
         ClickMode mode;
 
         // Drawing
@@ -311,6 +311,14 @@ namespace Treeline.Game
                     if (!units.TryGet(placing, out var def) || battle.Budget < battle.CostOf(placing)) placing = null;
                 }
                 else Say(why + ".", 3f);
+                return;
+            }
+            if (mode == ClickMode.Reinforce)
+            {
+                // #184: free reinforcements on the clicked point.
+                if (run.CallReinforcements(x, y, out string why)) Say("Reinforcements are coming in.", 3f);
+                else Say(why + ".", 3f);
+                mode = ClickMode.Normal;
                 return;
             }
             if (selected != null && mode == ClickMode.Move)
@@ -637,6 +645,12 @@ namespace Treeline.Game
                     foreach (int sp in new[] { 1, 2, 4 })
                         if (GUILayout.Toggle(simSpeed == sp, "x" + sp, "Button", GUILayout.Height(30))) simSpeed = sp;
                     GUILayout.EndHorizontal();
+                    // #184: reinforcements on a point, with their cooldown.
+                    GUI.enabled = battle.CanCallReinforcements;
+                    string rein = mode == ClickMode.Reinforce ? "Click the map..."
+                        : battle.ReinforceCooldownLeft > 0f ? $"Reinforcements in {battle.ReinforceCooldownLeft:0} s" : "Reinforcements";
+                    if (GUILayout.Button(rein, GUILayout.Height(30))) { mode = ClickMode.Reinforce; placing = null; }
+                    GUI.enabled = true;
                 }
             }
             // Back to the start of an earlier wave (or retry the one lost): the run is played again from its record.

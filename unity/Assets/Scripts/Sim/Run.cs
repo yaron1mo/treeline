@@ -16,7 +16,7 @@ namespace Treeline.Sim
         /// <summary>Length of one simulation step, seconds.</summary>
         public const float Dt = 1f / 30f;
 
-        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call, Upgrade }
+        public enum ActKind { Place, Move, Sell, Waypoint, StartWave, Dig, Build, Call, Upgrade, Reinforce }
 
         public struct Act
         {
@@ -118,6 +118,15 @@ namespace Treeline.Sim
             return ok;
         }
 
+        /// <summary>Call free reinforcements on a point during a wave (#184; see <see cref="Battle.CallReinforcements(float, float, out string)"/>).</summary>
+        public bool CallReinforcements(float x, float y, out string why)
+        {
+            if (Over) { why = "The run is over"; return false; }
+            bool ok = Battle.CallReinforcements(x, y, out why);
+            if (ok) Record(new Act { Kind = ActKind.Reinforce, X = x, Y = y });
+            return ok;
+        }
+
         public bool Sell(int defenderId, out float refund)
         {
             refund = 0f;
@@ -179,6 +188,7 @@ namespace Treeline.Sim
                 case ActKind.Build: Battle.TryBuild(a.UnitId, a.X, a.Y, a.AngleDeg, out _); break;
                 case ActKind.Call: Battle.TryCallSupport(a.UnitId, a.X, a.Y, out _); break;
                 case ActKind.Upgrade: Battle.TryUpgrade(a.DefenderId, a.UnitId, out _); break;
+                case ActKind.Reinforce: Battle.CallReinforcements(a.X, a.Y, out _); break;
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.StartWave:
                     plan.Queue(Battle, Battle.WaveNumber + 1);

@@ -76,6 +76,11 @@ namespace Treeline.Sim
         public int DiscountLevelUsed;
         /// <summary>Wounded and off the field: back before the wave after this one (a veteran at 0 hp, #88).</summary>
         public int BackAfterWave;
+        /// <summary>A free reinforcement (#184): it leaves at <see cref="LeavesAt"/> (round time) or when the wave ends,
+        /// pays nothing back, gets no experience and is not counted as a loss.</summary>
+        public bool Reinforcement;
+        /// <summary>Round time at which a reinforcement leaves the field.</summary>
+        public float LeavesAt;
     }
 
     /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.
@@ -716,6 +721,7 @@ namespace Treeline.Sim
         {
             var d = defenders.Find(e => e.Id == defenderId);
             if (d == null) { why = "No such defender"; return false; }
+            if (d.Reinforcement) { why = "Reinforcements hold where they were called"; return false; }
             int house = HouseAt(x, y);
             if (house >= 0 && !HouseDoor(house, d, out x, out y, out why)) return false;
             if (!CheckSpot(x, y, out var flow, out why)) return false;
@@ -926,6 +932,81 @@ namespace Treeline.Sim
             return true;
         }
 
+        // ---- reinforcements (#184, Yaroslav 2026-12-07, #183 item 5) --------------------------------------------------
+        // The player taps a point during a wave: battle_rules reinforce_count free reinforce_unit units stand there at
+        // once (within 3 m), fight for reinforce_lifetime_s and leave. Then the call waits reinforce_cooldown_s (round time).
+
+        /// <summary>Seconds of wave time until reinforcements can be called again (0 = ready).</summary>
+        public float ReinforceCooldownLeft { get; private set; }
+
+        /// <summary>Reinforcements can be called now: a wave runs, the cooldown is over and the rules name a unit.</summary>
+        public bool CanCallReinforcements =>
+            Phase == BattlePhase.Round && Outcome == BattleOutcome.Ongoing && ReinforceCooldownLeft <= 0f &&
+            rules.ReinforceCount >= 1f && units.TryGet(rules.ReinforceUnit ?? "", out var def) && def.IsDefence;
+
+        /// <summary>Call reinforcements on a point (see <see cref="CallReinforcements(float, float, out string)"/>).</summary>
+        public bool CallReinforcements(float x, float y) => CallReinforcements(x, y, out _);
+
+        /// <summary>
+        /// Reinforcements (#184): reinforce_count free reinforce_unit units stand within 3 m of the point at once (no
+        /// running in). They leave after reinforce_lifetime_s or when the wave ends; they pay nothing back, get no
+        /// experience and are not losses. Only during a wave, once per reinforce_cooldown_s.
+        /// </summary>
+        public bool CallReinforcements(float x, float y, out string why)
+        {
+            if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) { why = "Reinforcements only during a wave"; return false; }
+            if (ReinforceCooldownLeft > 0f) { why = "Reinforcements are not ready"; return false; }
+            if (!units.TryGet(rules.ReinforceUnit ?? "", out var def) || !def.IsDefence || rules.ReinforceCount < 1f)
+            { why = "No reinforcements in the rules"; return false; }
+            if (!CheckSpot(x, y, out _, out why)) return false;
+            int n = (int)Math.Round(rules.ReinforceCount);
+            float r = n > 1 ? ReinforceSpreadM : 0f;
+            for (int i = 0; i < n; i++)
+            {
+                double ang = 2.0 * Math.PI * i / n;
+                float px = x + r * (float)Math.Cos(ang), py = y + r * (float)Math.Sin(ang);
+                if (!CanStandDefender(px, py)) { px = x; py = y; }
+                var d = new Defender
+                {
+                    Id = nextId++, Def = def, Hp = def.Hp, Reinforcement = true,
+                    LeavesAt = RoundTime + Math.Max(0f, rules.ReinforceLifetimeS),
+                    X = px, Y = py, TargetX = px, TargetY = py, PrevX = px, PrevY = py, State = DefenderState.Standing,
+                };
+                defenders.Add(d);
+            }
+            ReinforceCooldownLeft = Math.Max(0f, rules.ReinforceCooldownS);
+            why = "";
+            return true;
+        }
+
+        /// <summary>How far from the tapped point the reinforcements stand (#184: within 3 m).</summary>
+        const float ReinforceSpreadM = 1.5f;
+
+        bool CanStandDefender(float x, float y) =>
+            x >= 0f && y >= 0f && x <= grid.Width && y <= grid.Height && y >= PlacementMinY &&
+            !float.IsPositiveInfinity(grid.Cost(UnitClass.Infantry)[grid.CellAt(x, y)]);
+
+        void TickReinforcements(float dt)
+        {
+            if (ReinforceCooldownLeft > 0f) ReinforceCooldownLeft = Math.Max(0f, ReinforceCooldownLeft - dt);
+            RemoveReinforcements(false);
+        }
+
+        // Reinforcements whose time is up (or all of them) leave the field: no refund, no loss.
+        void RemoveReinforcements(bool all)
+        {
+            for (int i = defenders.Count - 1; i >= 0; i--)
+            {
+                var d = defenders[i];
+                if (!d.Reinforcement || (!all && RoundTime < d.LeavesAt)) continue;
+                foreach (var dr in drones) if (dr.Alive && dr.Owner == d) dr.Alive = false;
+                LeaveHouse(d);
+                d.Alive = false;
+                defenders.RemoveAt(i);
+            }
+            drones.RemoveAll(dr => !dr.Alive);
+        }
+
         // Money paid for a defender now: in preparation it belongs to this build phase (#184).
         void NotePaid(Defender d, float cost)
         {
@@ -980,6 +1061,7 @@ namespace Treeline.Sim
             if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Won || attackers.Count > 0 || Pending > 0) return false;
             foreach (var dr in drones) dr.Alive = false;   // they come back to their operators
             drones.Clear();
+            RemoveReinforcements(true);
             foreach (var d in defenders)
             {
                 d.ReloadLeft = 0f;
@@ -1077,6 +1159,7 @@ namespace Treeline.Sim
             deaths.Clear();   // before the guard: a finished battle shows no deaths twice
             if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) return;
             RoundTime += dt;
+            TickReinforcements(dt);
 
             SpawnDue();
             ApplyAuras();
@@ -2502,12 +2585,14 @@ namespace Treeline.Sim
             {
                 target.Alive = false;
                 if (target is Defender victim)
-                    losses.Add(new Loss
+                {
+                    if (!victim.Reinforcement) losses.Add(new Loss
                     {
                         Time = RoundTime, Wave = WaveNumber, VictimId = target.Def.Id, KillerId = shooter.Def.Id,
                         X = target.X, Y = target.Y, KillerX = shooter.X, KillerY = shooter.Y,
                         Wounded = victim.VeteranLevel > 0, DefenderId = victim.Id,
                     });
+                }
                 else if (target is Attacker a)
                 {
                     CreditKill(shooter, a);
@@ -2906,7 +2991,7 @@ namespace Treeline.Sim
         /// <summary>Add experience to a defender and raise its veteran level when it passes a threshold.</summary>
         public void GiveXp(Defender d, float xp)
         {
-            if (d == null || !(xp > 0f)) return;
+            if (d == null || !(xp > 0f) || d.Reinforcement) return;
             d.Xp += xp;
             if (!d.Def.CanBeVeteran) return;
             var t = rules.VeteranXp;
@@ -2954,7 +3039,7 @@ namespace Treeline.Sim
             }
             foreach (var d in defenders)
             {
-                if (d.Alive) continue;
+                if (d.Alive || d.Reinforcement) continue;   // a reinforcement just leaves (#184)
                 if (d.VeteranLevel > 0)
                 {
                     // A veteran is wounded, not killed (Yaroslav 2026-11-29): off the field for veteran_wounded_rest_waves
