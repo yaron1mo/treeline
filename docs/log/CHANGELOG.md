@@ -3,6 +3,17 @@
 2026-12-06 ? [Codex] Render ? Add Terra special forces sprites at the recruit size.
 
 2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
+2026-12-06 — [codex] art — Record aircraft concept checks and limits.
+
+2026-12-06 — [codex] art — Refine the helicopter and add an aircraft scale sheet.
+
+2026-12-06 — [codex] art — Add transport helicopter concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add one-way drone concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add FPV concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add reconnaissance UAV concepts with ground shadows.
 
 2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
 
