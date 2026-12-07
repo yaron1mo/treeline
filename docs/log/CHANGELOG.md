@@ -1,3 +1,5 @@
+2026-12-07 — [claude] balance — Yaroslav (#183): one_way_drone hp 150 → 100 and targetable by machine_gun; line_health 60 → 100; sell_refund 0.5 → 0.7.
+
 2026-12-07 — [claude] balance — Yaroslav (#178): stugna build_cost 500 → 350; wave_income 100 → 180.
 
 2026-12-07 — [claude] art — Clean aircraft sprites (remove drawn shadow bar, grey haze, stray dots; add outline) into approved/aircraft/. Add 4-frame front walk for armoured_recruit and commander (tools/art/walk_from_still.py). Scene mock-up updated.
