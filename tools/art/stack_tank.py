@@ -18,7 +18,7 @@ PAL = {
     "pink": (0xac, 0x7a, 0x5d), "nose": (0x4e, 0x35, 0x2c), "tail": (0x78, 0x5a, 0x3c),
 }
 W, D = 52, 30          # slice size: x = length (front is +x), y = width
-H = 18                 # number of slices
+H = 19                 # number of slices
 
 
 def new_layers():
@@ -31,37 +31,61 @@ def put(L, z, x, y, c):
 
 
 def build_hull(L):
-    rnd = random.Random(7)
-    for z in range(0, 6):                      # tracks
-        for x in range(1, 41):
-            for y0 in (2, 21):
+    # tracks: dark grey-brown, road wheels on the outer side, tread links on top
+    for z in range(0, 6):
+        for x in range(1, 43):
+            for y0 in (1, 22):
                 for y in range(y0, y0 + 7):
-                    tread = (x + z) % 3 == 0
-                    c = "ink" if tread and z < 5 else ("track" if z == 5 else "dark")
-                    if z in (0, 5) and (x in (1, 40)):
-                        continue                 # round the track ends
+                    if z in (0, 5) and x in (1, 42):
+                        continue
+                    outer = y in (1, 28)
+                    if z == 5:
+                        c = "ink" if x % 3 == 0 else "dark2"
+                    elif outer and 1 <= z <= 3 and (x - 3) % 6 in (0, 1, 2, 3):
+                        c = "track" if (x - 3) % 6 in (1, 2) else "dark"
+                    else:
+                        c = "ink" if (x + z) % 3 == 0 else "dark2"
                     put(L, z, x, y, c)
-    for z in range(3, 9):                      # hull box
-        for x in range(3, 39):
+    # hull: sloped front glacis, sloped rear, side skirts
+    for z in range(3, 10):
+        front = 40 - max(0, z - 5) * 2
+        rear = 3 + max(0, z - 7)
+        for x in range(rear, front):
             for y in range(7, 23):
-                put(L, z, x, y, "fender" if z == 8 else "hull")
-    for z in (6, 7):                           # fenders over the tracks
-        for x in range(2, 40):
-            for y in list(range(2, 9)) + list(range(21, 28)):
-                c = "dark" if z == 6 else ("fender" if (x // 6) % 2 else "hull")
-                if z == 7 and ((x // 5) * 3 + y // 4) % 7 == 0:
-                    c = "pink"
+                if z == 9:
+                    c = "hullT" if (x + y) % 11 else "hi"
+                elif x >= front - 2:
+                    c = "fender"
+                else:
+                    c = "hull"
                 put(L, z, x, y, c)
-    for x in range(5, 38, 6):                  # rivets on the fender tops
-        for y in (3, 26):
+    for z in (6, 7):                           # fenders over the tracks
+        for x in range(2, 41):
+            for y in list(range(1, 8)) + list(range(22, 29)):
+                if z == 6:
+                    c = "dark"
+                else:
+                    band = ((x // 5) * 3 + y // 4) % 7
+                    c = "pink" if band == 0 else ("hullT" if band in (2, 4) else "hull")
+                put(L, z, x, y, c)
+    for x in range(4, 40, 5):                  # rivets and tool boxes
+        for y in (2, 27):
             put(L, 7, x, y, "hi")
+    for x in range(8, 16):
+        for y in (3, 4, 25, 26):
+            put(L, 8, x, y, "fender")
+    for y in (10, 11, 19, 20):                 # exhausts at the rear
+        put(L, 8, 3, y, "ink")
+    for x in range(38, 42):                    # headlights / front plate
+        for y in (8, 21):
+            put(L, 6, x, y, "hi")
 
 
 def build_turret(L):
     rnd = random.Random(3)
     cx, cy = 18.0, 15.0
-    for z in range(9, 16):                     # pig-head dome, an ellipsoid
-        t = (z - 9) / 7.0
+    for z in range(10, 17):                    # pig-head dome, an ellipsoid
+        t = (z - 10) / 7.0
         rx, ry = 12 * math.sqrt(max(0, 1 - t * t * 0.9)), 9.5 * math.sqrt(max(0, 1 - t * t * 0.9))
         for x in range(W):
             for y in range(D):
@@ -69,34 +93,40 @@ def build_turret(L):
                     edge = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 0.72
                     c = "dome"
                     patch = ((x // 4) * 7 + (y // 3) * 13 + z // 3) % 9
-                    if z >= 14:
+                    if z >= 15:
                         c = "hi" if patch < 4 else "dome"
                     elif patch == 0:
                         c = "pink"
                     elif patch == 5:
                         c = "hullT"
-                    if z == 9 and edge:
+                    if z == 10 and edge:
                         c = "ink"
                     put(L, z, x, y, c)
     for (ex, ey, side) in ((16, 5, -1), (16, 25, 1)):   # floppy ears
-        for z in (12, 13, 14):
+        for z in (13, 14, 15):
             for dx in range(-4, 4):
                 for dy in range(-3, 4):
                     if abs(dy) + abs(dx) // 2 <= 3:
-                        put(L, z, ex + dx, ey + dy + side * (14 - z), "pink" if z == 14 else "fender")
-    for z in (11, 12, 13, 14):                 # snout plate
-        for x in range(27, 32):
-            for y in range(10, 21):
-                if (y in (10, 20)) and x in (27, 31):
+                        put(L, z, ex + dx, ey + dy + side * (15 - z), "pink" if z == 15 else "fender")
+    for z in range(11, 16):                    # snout plate, nostrils face forward
+        for x in range(27, 33):
+            for y in range(9, 22):
+                if (y in (9, 21)) and x in (27, 32):
                     continue
                 c = "pink"
-                if z == 14 and x in (29, 30) and y in (12, 13, 17, 18):
+                if x == 32 and z in (13, 14) and y in (11, 12, 13, 17, 18, 19):
+                    c = "nose"
+                if z == 15 and x in (30, 31) and y in (12, 18):
                     c = "nose"
                 put(L, z, x, y, c)
-    for z in (10, 11):                         # barrel
+    for z in (14, 15):                         # eyes above the snout
+        for y in (10, 20):
+            for x in (25, 26):
+                put(L, z, x, y, "ink")
+    for z in (12, 13):                         # barrel
         for x in range(30, 51):
             for y in (14, 15, 16):
-                c = "hullT" if z == 11 else "hull"
+                c = "hullT" if z == 13 else "hull"
                 if x == 50:
                     c = "ink"
                 elif x in (38, 39):
@@ -104,7 +134,7 @@ def build_turret(L):
                 put(L, z, x, y, c)
     tail = [(7, 15), (6, 15), (5, 15), (4, 14), (4, 13), (5, 12), (6, 12), (6, 13)]
     for i, (x, y) in enumerate(tail):          # curled tail on the dome
-        put(L, 15 + (1 if i > 2 else 0) + (1 if i > 5 else 0), x, y, "tail")
+        put(L, 16 + (1 if i > 2 else 0) + (1 if i > 5 else 0), x, y, "tail")
 
 
 def outline(L):
@@ -121,7 +151,7 @@ def draw(L_hull, L_tur, canvas, ox, oy, hull_deg, tur_deg, squash=0.72, shade=Tr
     """Draw both stacks to canvas. Higher slices go 1 px up the screen."""
     px = canvas.load()
     cw, ch = canvas.size
-    pivot_h = (20.5, 14.5)
+    pivot_h = (21.5, 14.5)
     pivot_t = (18.0, 15.0)
     for z in range(H):
         k = 0.78 + 0.22 * z / (H - 1) if shade else 1.0
