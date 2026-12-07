@@ -1,3 +1,5 @@
+2026-12-07 — [claude] art — Decision: vehicles are drawn sprites, not code stacks (stacking only for rotors and drones). Add attack scene mock-up from game sprites (tools/art/attack_scene.py). Open #181 for Terra: vehicle fixes, side views, separate turrets.
+
 2026-12-07 — [claude] art — Add stacked models for all 11 attacker vehicles and aircraft (stack_lib.py, stack_attackers.py, GIFs).
 
 2026-12-07 — [claude] art — Tank stack v2: sloped hull, road wheels, darker tracks, pig face and nostrils face forward.
