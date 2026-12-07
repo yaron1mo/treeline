@@ -102,5 +102,45 @@ namespace Treeline.Tests
             Assert.IsTrue(run.RewindTo(3));
             Assert.AreEqual(after, run.Battle.Budget, 0.001f, "the replay pays the same early bonus");
         }
+
+        // ---- 2. kill rewards always paid -------------------------------------------------------------------------
+
+        // A machine gun against a crowd of recruits, with a line that breaks after a few crossings.
+        static Battle LostWave(bool onlyIfHeld, out float spent)
+        {
+            var rules = BattleRules.Parse(Data("battle_rules.csv") + "kill_reward_only_if_held," + (onlyIfHeld ? "TRUE" : "FALSE") + ",test\n");
+            var b = Make(rules, 2000f, 3f);
+            Assert.IsTrue(b.TryPlace("machine_gun", 30f, 280f, out _, out _));
+            spent = 2000f - b.Budget;
+            b.QueueWave("recruit", 40, 0f, 0.3f);
+            b.StartRound();
+            Fight(b);
+            Assert.AreEqual(BattleOutcome.Lost, b.Outcome, "the wave breaks the line");
+            Assert.Greater(b.Stats["recruit"].Killed, 0);
+            Assert.Greater(b.WaveRewards, 0f);
+            return b;
+        }
+
+        [Test]
+        public void TheRules_PayKillRewardsAlways()
+        {
+            Assert.IsFalse(Rules().KillRewardOnlyIfHeld);
+        }
+
+        [Test]
+        public void KillRewards_ArePaidAtTheKill_AlsoWhenTheWaveBreaksTheLine()
+        {
+            var b = LostWave(false, out float spent);
+            Assert.AreEqual(2000f - spent + b.WaveRewards, b.Budget, 0.01f);
+            Assert.AreEqual(0f, b.Rewards, 0.01f, "nothing waits for the wave to be held");
+        }
+
+        [Test]
+        public void TheOldRule_PaysNothingForAWaveThatBreaksTheLine()
+        {
+            var b = LostWave(true, out float spent);
+            Assert.AreEqual(2000f - spent, b.Budget, 0.01f);
+            Assert.AreEqual(b.WaveRewards, b.Rewards, 0.01f, "earned, never paid");
+        }
     }
 }

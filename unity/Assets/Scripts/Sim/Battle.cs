@@ -525,7 +525,7 @@ namespace Treeline.Sim
 
         public void StartRound()
         {
-            if (Phase == BattlePhase.Preparation) Phase = BattlePhase.Round;
+            if (Phase == BattlePhase.Preparation) { Phase = BattlePhase.Round; ResetWaveKills(); }
             SecondsToNextWave = 0f;
         }
 
@@ -782,20 +782,22 @@ namespace Treeline.Sim
         /// <summary>Our defenders killed so far in this battle, oldest first.</summary>
         public IReadOnlyList<Loss> Losses => losses;
 
-        // Kills since the last payment, by unit type: (count, reward value of one).
-        readonly Dictionary<string, KeyValuePair<int, float>> unpaidKills = new Dictionary<string, KeyValuePair<int, float>>();
+        // Kills of the current wave, by unit type: (count, reward value of one). Cleared when a new wave starts.
+        readonly Dictionary<string, KeyValuePair<int, float>> waveKills = new Dictionary<string, KeyValuePair<int, float>>();
+        // Kill money of the current wave already paid into the budget, and money of earlier waves never collected.
+        float paidThisWave, carriedRewards;
 
         /// <summary>
-        /// Kill rewards earned and not yet paid (battle_rules kill_reward_share × threat_value). With
-        /// kill_reward_group_discount (Yaroslav 2026-12-04) the kills of one type are paid like a crowd:
+        /// Kill money of the current wave (battle_rules kill_reward_share × reward_value or threat_value), paid or not.
+        /// With kill_reward_group_discount (Yaroslav 2026-12-04) the kills of one type are paid like a crowd:
         /// value × n^group_threat_exponent, the same discount the wave planner uses, so a horde wave is not easier.
         /// </summary>
-        public float Rewards
+        public float WaveRewards
         {
             get
             {
                 float sum = 0f;
-                foreach (var kv in unpaidKills)
+                foreach (var kv in waveKills)
                 {
                     int n = kv.Value.Key; float v = kv.Value.Value;
                     sum += rules.KillRewardGroupDiscount ? WavePlan.GroupThreat(v, n, rules.GroupThreatExponent) : v * n;
@@ -804,13 +806,35 @@ namespace Treeline.Sim
             }
         }
 
+        /// <summary>Kill rewards earned and not yet paid. With battle_rules kill_reward_only_if_held FALSE (#184,
+        /// Yaroslav 2026-12-07) every kill is paid at once, so this stays 0; TRUE keeps them until the wave is held.</summary>
+        public float Rewards => Math.Max(0f, carriedRewards + WaveRewards - paidThisWave);
+
         /// <summary>Pay the earned kill rewards into the budget (the game does it when a wave is held). Returns them.</summary>
         public float CollectRewards()
         {
             float r = Rewards;
             Budget += r;
-            unpaidKills.Clear();
+            carriedRewards = 0f;
+            paidThisWave = WaveRewards;
             return r;
+        }
+
+        // A kill was counted: with kill rewards always paid (#184) the new money goes into the budget now.
+        void PayKillsNow()
+        {
+            if (rules.KillRewardOnlyIfHeld) return;
+            float earned = WaveRewards, due = earned - paidThisWave;
+            if (due > 0f) Budget += due;
+            paidThisWave = earned;
+        }
+
+        // A new wave starts: kills count from zero again (the crowd discount is per wave).
+        void ResetWaveKills()
+        {
+            carriedRewards = Rewards;
+            waveKills.Clear();
+            paidThisWave = 0f;
         }
 
         /// <summary>Add money to the defence (wave income, rewards).</summary>
@@ -2904,8 +2928,9 @@ namespace Treeline.Sim
             float value = float.IsNaN(a.Def.RewardValue) ? a.Def.ThreatValue : a.Def.RewardValue;
             if (!float.IsNaN(value) && value > 0f)
             {
-                unpaidKills.TryGetValue(a.Def.Id, out var had);
-                unpaidKills[a.Def.Id] = new KeyValuePair<int, float>(had.Key + 1, value);
+                waveKills.TryGetValue(a.Def.Id, out var had);
+                waveKills[a.Def.Id] = new KeyValuePair<int, float>(had.Key + 1, value);
+                PayKillsNow();
             }
             bool loaded = a.Passengers > 0;
             bool dismounting = a.Dismounting;

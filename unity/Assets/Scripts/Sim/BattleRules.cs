@@ -51,8 +51,11 @@ namespace Treeline.Sim
         public float WaveGapS;
         /// <summary>Early call: money per second left in the gap when the player starts the next wave early (rounded down).</summary>
         public float EarlyCallMoneyPerS;
-        /// <summary>Share of an attacker's threat_value paid for killing it; paid out when the wave is held.</summary>
+        /// <summary>Share of an attacker's threat_value paid for killing it.</summary>
         public float KillRewardShare = 0f;
+        /// <summary>TRUE: kill rewards are kept until the wave is held (Battle.PayWave), so a wave that breaks the line
+        /// pays nothing for its kills (the old rule). FALSE (#184, Yaroslav 2026-12-07): every kill is paid at once.</summary>
+        public bool KillRewardOnlyIfHeld;
         /// <summary>Multiplier on the ground speed of every attacker (battle_rules attacker_move_mult; aircraft, projectiles and defenders do not change).</summary>
         public float AttackerMoveMult = 1f;
         /// <summary>Pay kills of one type as a crowd: value × n^group_threat_exponent (battle_rules kill_reward_group_discount).</summary>
@@ -153,6 +156,7 @@ namespace Treeline.Sim
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
+            r.KillRewardOnlyIfHeld = Flag(values, "kill_reward_only_if_held", r.KillRewardOnlyIfHeld);
             r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);
             r.EarlyCallMoneyPerS = Num(values, "early_call_money_per_s", r.EarlyCallMoneyPerS);
             r.AttackerMoveMult = Num(values, "attacker_move_mult", r.AttackerMoveMult);

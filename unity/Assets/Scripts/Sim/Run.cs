@@ -41,7 +41,8 @@ namespace Treeline.Sim
         /// <summary>The run has ended: the line broke or the last wave was held.</summary>
         public bool Over { get; private set; }
         public bool Won { get; private set; }
-        /// <summary>Kill rewards paid when the last wave was held.</summary>
+        /// <summary>Kill money of the last held wave (paid at each kill, or when the wave was held with
+        /// kill_reward_only_if_held TRUE).</summary>
         public float LastReward { get; private set; }
         /// <summary>True while a rewind is playing the record back (the game should not log or show messages).</summary>
         public bool Replaying { get; private set; }
@@ -213,7 +214,7 @@ namespace Treeline.Sim
                     WaveEnded?.Invoke(WavesHeld, "held");
                     return;
                 }
-                LastReward = Battle.Rewards;
+                LastReward = Battle.WaveRewards;
                 Battle.PayWave();
                 Battle.BackToPreparation();
                 WaveEnded?.Invoke(WavesHeld, "held");

@@ -595,6 +595,7 @@ namespace Treeline.Game
             GUILayout.Label($"Wave {Mathf.Min(shownWave, plan.WaveCount)} / {plan.WaveCount}     Money {battle.Budget:0}", label);
             GUILayout.Label($"Line {battle.LineDamage:0.#} / {battle.LineHealth:0}     Enemies killed {Kills()}", label);
             if (battle.Rewards > 0f) GUILayout.Label($"Kill rewards this wave: {battle.Rewards:0} (paid when the wave is held)", small);
+            else if (battle.WaveRewards > 0f) GUILayout.Label($"Kill rewards this wave: {battle.WaveRewards:0} (paid at each kill)", small);
             if (battle.Phase == BattlePhase.Round && !runOver)
                 GUILayout.Label($"On the field {battle.Attackers.Count}, still coming {battle.Pending}", small);
 
