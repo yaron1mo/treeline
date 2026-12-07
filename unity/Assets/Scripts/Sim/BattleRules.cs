@@ -46,6 +46,10 @@ namespace Treeline.Sim
         public float WaveIncome = 300f;
         /// <summary>Share of a defender's build_cost given back when it is removed.</summary>
         public float SellRefund = 0.5f;
+        /// <summary>Peak bonus (#184): every this many waves (5, 10, ...) a held wave pays <see cref="PeakBonusMoney"/>. 0 = off.</summary>
+        public float PeakBonusEvery;
+        /// <summary>Peak bonus: money for holding a peak wave, on top of wave_income.</summary>
+        public float PeakBonusMoney;
         /// <summary>Share given back for a defender bought in the build phase that is still running (#184; 1 = full).</summary>
         public float SellRefundSamePhase = 1f;
         /// <summary>Early call (#184, #183 item 1): seconds of the gap between waves; the countdown starts when a wave is
@@ -158,6 +162,8 @@ namespace Treeline.Sim
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
             r.SellRefundSamePhase = Num(values, "sell_refund_same_phase", r.SellRefundSamePhase);
+            r.PeakBonusEvery = Num(values, "peak_bonus_every", r.PeakBonusEvery);
+            r.PeakBonusMoney = Num(values, "peak_bonus_money", r.PeakBonusMoney);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
             r.KillRewardOnlyIfHeld = Flag(values, "kill_reward_only_if_held", r.KillRewardOnlyIfHeld);
             r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);

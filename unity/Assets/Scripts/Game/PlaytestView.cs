@@ -220,7 +220,11 @@ namespace Treeline.Game
             else if (run.Won)
                 Say($"Victory: all {plan.WaveCount} waves held, line {battle.LineDamage:0.#} / {battle.LineHealth:0}.", 999f);
             else
-                Say($"Wave {wave} held. +{rules.WaveIncome + run.LastReward:0} money ({run.LastReward:0} for kills). Get ready for wave {wave + 1}.", 6f);
+            {
+                float peak = battle.PeakBonus(wave);
+                string peakText = peak > 0f ? $", {peak:0} peak bonus" : "";
+                Say($"Wave {wave} held. +{rules.WaveIncome + run.LastReward + peak:0} money ({run.LastReward:0} for kills{peakText}). Get ready for wave {wave + 1}.", 6f);
+            }
             rewindTo = wave;   // "Back to wave" offers this wave again by default (retry it)
         }
 

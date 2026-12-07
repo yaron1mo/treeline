@@ -205,5 +205,33 @@ namespace Treeline.Tests
             Assert.AreEqual(late.PaidCost * 0.7f, refund, 0.01f);
             Assert.AreEqual(money + refund, b.Budget, 0.01f);
         }
+
+        // ---- 4. peak bonus ---------------------------------------------------------------------------------------
+
+        [Test]
+        public void HoldingEveryFifthWave_Pays300OnTop()
+        {
+            var rules = Rules();
+            Assert.AreEqual(5f, rules.PeakBonusEvery, 0.001f);
+            Assert.AreEqual(300f, rules.PeakBonusMoney, 0.001f);
+            var b = Make(rules);
+            Assert.IsTrue(b.TryPlace("machine_gun", 30f, 280f, out _, out _));
+            for (int w = 1; w <= 10; w++)
+            {
+                b.BeginWave();
+                b.QueueWave("recruit", 1, 0f, 1f);
+                b.StartRound();
+                Fight(b);
+                Assert.AreEqual(BattleOutcome.Won, b.Outcome);
+                Assert.AreEqual(w, b.WaveNumber);
+                float money = b.Budget;
+                float paid = b.PayWave();
+                float peak = w % 5 == 0 ? 300f : 0f;
+                Assert.AreEqual(peak, b.PeakBonus(w), 0.001f, "wave " + w);
+                Assert.AreEqual(rules.WaveIncome + peak, paid, 0.01f, "wave " + w);
+                Assert.AreEqual(money + paid, b.Budget, 0.01f);
+                Assert.IsTrue(b.BackToPreparation());
+            }
+        }
     }
 }

@@ -850,14 +850,24 @@ namespace Treeline.Sim
         /// <summary>Add money to the defence (wave income, rewards).</summary>
         public void AddBudget(float amount) { if (amount > 0f) Budget += amount; }
 
-        /// <summary>After a held wave (#88): pay the earned kill rewards and battle_rules wave_income into the budget,
+        /// <summary>Peak bonus (#184, Yaroslav 2026-12-07): battle_rules peak_bonus_money for holding a wave whose number is
+        /// a multiple of peak_bonus_every (the peak of a block of waves), else 0. <see cref="PayWave"/> pays it.</summary>
+        public float PeakBonus(int wave)
+        {
+            int every = (int)Math.Round(rules.PeakBonusEvery);
+            return every > 0 && wave > 0 && wave % every == 0 ? Math.Max(0f, rules.PeakBonusMoney) : 0f;
+        }
+
+        /// <summary>After a held wave (#88): pay the earned kill rewards, battle_rules wave_income and the peak bonus into the budget,
         /// and give every defender on the field xp_per_wave_held experience. Returns the money paid. The game (<see cref="Run"/>) and the balance harness call this once per held wave.</summary>
         public float PayWave()
         {
             foreach (var d in defenders) if (d.Alive) GiveXp(d, rules.XpPerWaveHeld);
             float paid = CollectRewards();
             if (rules.WaveIncome > 0f) { Budget += rules.WaveIncome; paid += rules.WaveIncome; }
-            return paid;
+            float peak = PeakBonus(WaveNumber);
+            Budget += peak;
+            return paid + peak;
         }
 
         // ---- upgrade paths (#88) --------------------------------------------------------------------------------
