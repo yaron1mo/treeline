@@ -563,6 +563,10 @@ namespace Treeline.Render
                         visual.MuzzleFlash.enabled = shotElapsed < 0.14f;
                 }
                 else if (visual.MuzzleFlash != null) visual.MuzzleFlash.enabled = false;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if (type == "recruit")
+                    visual.Body.sprite = sprites.DemoRecruitFrame(visual.MotionAge < 0.15f ? Mathf.FloorToInt(visual.WalkPhase * 1.27f) : 0);
+#endif
             }
             if (!infantry && velocity.sqrMagnitude > 0.04f)
             {

@@ -231,6 +231,26 @@ namespace Treeline.Render
 
         readonly Dictionary<string, Sprite[]> terraFrames = new Dictionary<string, Sprite[]>();
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public Sprite DemoRecruitFrame(int frame)
+        {
+            const string key = "demo_recruit_walk";
+            if (!terraFrames.TryGetValue(key, out var frames))
+            {
+                var texture = Resources.Load<Texture2D>("Art/Demo/recruit_walk");
+                if (texture == null) return Get("recruit");
+                texture.filterMode = FilterMode.Point;
+                int size = texture.height;
+                frames = new Sprite[8];
+                for (int i = 0; i < frames.Length; i++)
+                    frames[i] = Sprite.Create(texture, new Rect(i * size, 0, size, size),
+                        new Vector2(0.5f, 0.15f), size / 12f, 0, SpriteMeshType.FullRect);
+                terraFrames[key] = frames;
+            }
+            return frames[frame % frames.Length];
+        }
+#endif
+
         public Sprite TerraFrame(string unitId, string pose, int frame)
         {
             string key = unitId + "_" + pose;

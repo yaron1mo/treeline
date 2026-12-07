@@ -1,3 +1,5 @@
+2026-12-07 ? [codex] render ? Use the approved recruit walk frames in the WebGL demo.
+
 2026-12-07 ? [codex] UI ? Add start and result screens for the WebGL demo.
 
 2026-12-07 ? [codex] game ? Add WebGL data for Forest belts and the 40 test waves. Copy the current economy data for the browser.
