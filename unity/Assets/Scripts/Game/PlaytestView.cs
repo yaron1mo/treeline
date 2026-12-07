@@ -202,7 +202,12 @@ namespace Treeline.Game
                     stepClock -= Run.Dt;
                 }
             }
-            else stepClock = 0f;
+            else
+            {
+                stepClock = 0f;
+                // The gap between waves runs in real time (#184: early call pays for the seconds left).
+                if (battle.Phase == BattlePhase.Preparation && !runOver && !paused) run.TickGap(Time.deltaTime);
+            }
             Draw();
         }
 
@@ -241,7 +246,7 @@ namespace Treeline.Game
             waveStartLine = battle.LineDamage;
             waveStartKills = Kills();
             placing = null;
-            Say($"Wave {next}: {Describe(next)}", 6f);
+            Say(run.LastEarlyBonus > 0f ? $"Wave {next} called early: +{run.LastEarlyBonus:0}. {Describe(next)}" : $"Wave {next}: {Describe(next)}", 6f);
         }
 
         int Kills()
@@ -616,7 +621,9 @@ namespace Treeline.Game
                 {
                     int next = battle.WaveNumber + 1;
                     GUILayout.Label("Next: " + Describe(next), small);
-                    if (GUILayout.Button($"Start wave {next}", GUILayout.Height(36))) StartNextWave();
+                    float early = battle.EarlyCallBonus;
+                    string call = early > 0f ? $"Call wave {next} early (+{early:0}, {battle.SecondsToNextWave:0} s)" : $"Start wave {next}";
+                    if (GUILayout.Button(call, GUILayout.Height(36))) StartNextWave();
                 }
                 else
                 {

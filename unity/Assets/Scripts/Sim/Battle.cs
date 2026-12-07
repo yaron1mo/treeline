@@ -526,6 +526,37 @@ namespace Treeline.Sim
         public void StartRound()
         {
             if (Phase == BattlePhase.Preparation) Phase = BattlePhase.Round;
+            SecondsToNextWave = 0f;
+        }
+
+        /// <summary>Early call (#184): seconds left in the gap between waves (battle_rules wave_gap_s, counted from the
+        /// moment a wave is held). 0 before the first wave and while a wave runs.</summary>
+        public float SecondsToNextWave { get; internal set; }
+
+        /// <summary>Count the gap between waves down by <paramref name="dt"/> seconds (preparation only). The game and
+        /// <see cref="Run.TickGap"/> call it; the battle never starts a wave on its own.</summary>
+        public void TickGap(float dt)
+        {
+            if (Phase == BattlePhase.Preparation && dt > 0f) SecondsToNextWave = Math.Max(0f, SecondsToNextWave - dt);
+        }
+
+        /// <summary>The money an early call would pay now: seconds left in the gap × battle_rules early_call_money_per_s,
+        /// rounded down.</summary>
+        public float EarlyCallBonus =>
+            Phase == BattlePhase.Preparation ? (float)Math.Floor(SecondsToNextWave * rules.EarlyCallMoneyPerS + 1e-4f) : 0f;
+
+        /// <summary>
+        /// Early call (#184, #183 item 1): the next wave starts now and the defence gets <see cref="EarlyCallBonus"/>.
+        /// Queue the wave first (<see cref="Run.StartNextWave"/> does both). Returns the money paid; 0 and nothing
+        /// happens outside preparation.
+        /// </summary>
+        public float CallNextWaveEarly()
+        {
+            if (Phase != BattlePhase.Preparation) return 0f;
+            float bonus = EarlyCallBonus;
+            Budget += bonus;
+            StartRound();
+            return bonus;
         }
 
         public bool TryPlace(string unitId, float x, float y, out Defender placed, out string why)
@@ -881,6 +912,7 @@ namespace Treeline.Sim
             }
             ReturnWounded();
             Phase = BattlePhase.Preparation;
+            SecondsToNextWave = Math.Max(0f, rules.WaveGapS);
             return true;
         }
 

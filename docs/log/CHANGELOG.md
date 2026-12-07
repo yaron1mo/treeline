@@ -1,3 +1,5 @@
+2026-12-07 — [claude] sim — #184 item 1, early call (Yaroslav, #183): new rules early_call_money_per_s = 3 and wave_gap_s = 30 (proposal: the Sim had no gap timer). After a held wave a gap counts down (Battle.SecondsToNextWave, TickGap; Run.TickGap); starting the next wave inside it (Battle.CallNextWaveEarly, Run.StartNextWave / CallNextWaveEarly) pays seconds left x 3, rounded down. The seconds left are recorded, so a rewind pays the same. Playtest view counts the gap and shows the bonus on the button. The battle never starts a wave by itself when the gap runs out.
+
 2026-12-07 — [claude] balance — Yaroslav (#183): one_way_drone hp 150 → 100 and targetable by machine_gun; line_health 60 → 100; sell_refund 0.5 → 0.7.
 
 2026-12-07 — [claude] balance — Yaroslav (#178): stugna build_cost 500 → 350; wave_income 100 → 180.

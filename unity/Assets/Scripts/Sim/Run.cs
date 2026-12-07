@@ -134,14 +134,30 @@ namespace Treeline.Sim
             return ok;
         }
 
-        /// <summary>Start the next wave. False when there is nothing to start (a wave running, the run over).</summary>
+        /// <summary>Money the last <see cref="StartNextWave"/> paid for calling the wave early (#184).</summary>
+        public float LastEarlyBonus { get; private set; }
+
+        /// <summary>Start the next wave. Started while the gap between waves still runs, it is an early call (#184):
+        /// seconds left × early_call_money_per_s is paid (<see cref="LastEarlyBonus"/>). False when there is nothing to
+        /// start (a wave running, the run over).</summary>
         public bool StartNextWave()
         {
             int next = Battle.WaveNumber + 1;
             if (Over || Battle.Phase != BattlePhase.Preparation || next > plan.WaveCount) return false;
-            Apply(new Act { Kind = ActKind.StartWave });
-            Record(new Act { Kind = ActKind.StartWave });
+            // The seconds left are recorded, so a rewind pays the same bonus (the gap is real time, not steps).
+            var a = new Act { Kind = ActKind.StartWave, X = Battle.SecondsToNextWave };
+            Apply(a);
+            Record(a);
             return true;
+        }
+
+        /// <summary>Same as <see cref="StartNextWave"/> (#184 API name).</summary>
+        public bool CallNextWaveEarly() => StartNextWave();
+
+        /// <summary>Count the gap between waves down (real time in preparation; #184).</summary>
+        public void TickGap(float dt)
+        {
+            if (!Over) Battle.TickGap(dt);
         }
 
         void Record(Act a)
@@ -165,7 +181,8 @@ namespace Treeline.Sim
                 case ActKind.Waypoint: Battle.TrySetDroneWaypoint(a.DefenderId, a.X, a.Y, out _); break;
                 case ActKind.StartWave:
                     plan.Queue(Battle, Battle.WaveNumber + 1);
-                    Battle.StartRound();
+                    Battle.SecondsToNextWave = Math.Max(0f, a.X);
+                    LastEarlyBonus = Battle.CallNextWaveEarly();
                     break;
             }
         }
@@ -219,6 +236,7 @@ namespace Treeline.Sim
             Over = false;
             Won = false;
             LastReward = 0f;
+            LastEarlyBonus = 0f;
             log.Clear();
             Replaying = true;
             try

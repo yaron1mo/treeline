@@ -46,6 +46,11 @@ namespace Treeline.Sim
         public float WaveIncome = 300f;
         /// <summary>Share of a defender's build_cost given back when it is removed.</summary>
         public float SellRefund = 0.5f;
+        /// <summary>Early call (#184, #183 item 1): seconds of the gap between waves; the countdown starts when a wave is
+        /// held. Calling the next wave before it runs out pays <see cref="EarlyCallMoneyPerS"/> per second left. 0 = no gap.</summary>
+        public float WaveGapS;
+        /// <summary>Early call: money per second left in the gap when the player starts the next wave early (rounded down).</summary>
+        public float EarlyCallMoneyPerS;
         /// <summary>Share of an attacker's threat_value paid for killing it; paid out when the wave is held.</summary>
         public float KillRewardShare = 0f;
         /// <summary>Multiplier on the ground speed of every attacker (battle_rules attacker_move_mult; aircraft, projectiles and defenders do not change).</summary>
@@ -148,6 +153,8 @@ namespace Treeline.Sim
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
+            r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);
+            r.EarlyCallMoneyPerS = Num(values, "early_call_money_per_s", r.EarlyCallMoneyPerS);
             r.AttackerMoveMult = Num(values, "attacker_move_mult", r.AttackerMoveMult);
             r.KillRewardGroupDiscount = values.TryGetValue("kill_reward_group_discount", out var krg) && krg.Trim().ToUpperInvariant() == "TRUE";
             r.PlacementZoneStart = Num(values, "placement_zone_start", r.PlacementZoneStart);

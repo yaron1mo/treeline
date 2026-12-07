@@ -1,0 +1,106 @@
+using System.IO;
+using NUnit.Framework;
+using Treeline.Sim;
+using UnityEngine;
+
+namespace Treeline.Tests
+{
+    // #184 (Yaroslav accepted #183 items 1-5, 2026-12-07): early call, kill rewards, refunds, peak bonus, reinforcements.
+    public class WaveEconomyTests
+    {
+        static string Data(string name) => File.ReadAllText(Path.Combine(Application.dataPath, "Data", name));
+
+        static BattleRules Rules() => BattleRules.Parse(Data("battle_rules.csv"));
+
+        static Battle Make(BattleRules rules = null, float budget = 2000f, float line = 1000f)
+        {
+            var field = new Field { Name = "t", Width = 60f, Height = 300f };
+            var obstacles = ObstacleTable.Parse(Data("obstacles.csv"));
+            return new Battle(new NavGrid(field, obstacles), UnitTable.Parse(Data("units.csv")), budget,
+                new VisionMap(field, obstacles), ArmourTable.Parse(Data("armour.csv")), line, 1, rules ?? Rules());
+        }
+
+        static void Fight(Battle b)
+        {
+            for (float t = 0f; t < 200f && b.Outcome == BattleOutcome.Ongoing; t += 0.05f) b.Step(0.05f);
+        }
+
+        // ---- 1. early call ----------------------------------------------------------------------------------------
+
+        [Test]
+        public void TheRules_HaveTheEarlyCallNumbers()
+        {
+            var r = Rules();
+            Assert.AreEqual(3f, r.EarlyCallMoneyPerS, 0.001f);
+            Assert.Greater(r.WaveGapS, 10f);
+        }
+
+        [Test]
+        public void CallingTheNextWave_With10SecondsLeft_Pays30()
+        {
+            var b = Make();
+            Assert.AreEqual(0f, b.SecondsToNextWave, "no gap before the first wave");
+            Assert.IsTrue(b.TryPlace("machine_gun", 30f, 280f, out _, out _));
+            b.QueueWave("recruit", 2, 0f, 1f);
+            Assert.AreEqual(0f, b.CallNextWaveEarly(), "the first wave pays nothing");
+            Assert.AreEqual(BattlePhase.Round, b.Phase);
+            Fight(b);
+            Assert.AreEqual(BattleOutcome.Won, b.Outcome);
+            b.PayWave();
+            Assert.IsTrue(b.BackToPreparation());
+            Assert.AreEqual(Rules().WaveGapS, b.SecondsToNextWave, 0.001f, "the gap starts when the wave is held");
+
+            b.TickGap(b.SecondsToNextWave - 10f);
+            Assert.AreEqual(10f, b.SecondsToNextWave, 0.001f);
+            Assert.AreEqual(30f, b.EarlyCallBonus, 0.001f);
+            float money = b.Budget;
+            b.QueueWave("recruit", 1, 0f, 1f);
+            Assert.AreEqual(30f, b.CallNextWaveEarly(), 0.001f);
+            Assert.AreEqual(money + 30f, b.Budget, 0.001f);
+            Assert.AreEqual(BattlePhase.Round, b.Phase, "the next wave starts now");
+            Assert.AreEqual(0f, b.SecondsToNextWave);
+            Assert.AreEqual(0f, b.CallNextWaveEarly(), "nothing to call during a wave");
+            Assert.AreEqual(money + 30f, b.Budget, 0.001f);
+        }
+
+        [Test]
+        public void TheGap_RoundsTheBonusDown_AndRunsOutAtZero()
+        {
+            var b = Make();
+            b.QueueWave("recruit", 1, 0f, 1f);
+            b.StartRound();
+            Fight(b);
+            b.PayWave();
+            Assert.IsTrue(b.BackToPreparation());
+            b.TickGap(b.SecondsToNextWave - 7.9f);
+            Assert.AreEqual(23f, b.EarlyCallBonus, 0.001f, "7.9 s x 3 = 23.7 -> 23");
+            b.TickGap(100f);
+            Assert.AreEqual(0f, b.SecondsToNextWave);
+            Assert.AreEqual(0f, b.EarlyCallBonus);
+        }
+
+        [Test]
+        public void ARunPaysTheEarlyCall_AndARewindPaysItAgain()
+        {
+            var plan = WavePlan.Parse("wave,unit,count,delay_s,interval_s\n1,recruit,1,0,1\n2,recruit,1,0,1\n3,recruit,1,0,1\n");
+            var rules = Rules();
+            var run = new Run(() => Make(rules), plan, rules);
+            Assert.IsTrue(run.Place("machine_gun", 30f, 280f, out _, out _));
+            Assert.IsTrue(run.StartNextWave());
+            Assert.AreEqual(0f, run.LastEarlyBonus);
+            for (int i = 0; i < 20000 && run.Battle.Phase == BattlePhase.Round && !run.Over; i++) run.Tick();
+            Assert.AreEqual(1, run.WavesHeld);
+            run.TickGap(rules.WaveGapS - 10f);
+            float money = run.Battle.Budget;
+            Assert.IsTrue(run.CallNextWaveEarly());
+            Assert.AreEqual(30f, run.LastEarlyBonus, 0.001f);
+            Assert.AreEqual(money + 30f, run.Battle.Budget, 0.001f);
+            for (int i = 0; i < 20000 && run.Battle.Phase == BattlePhase.Round && !run.Over; i++) run.Tick();
+            Assert.AreEqual(2, run.WavesHeld);
+            float after = run.Battle.Budget;
+
+            Assert.IsTrue(run.RewindTo(3));
+            Assert.AreEqual(after, run.Battle.Budget, 0.001f, "the replay pays the same early bonus");
+        }
+    }
+}
