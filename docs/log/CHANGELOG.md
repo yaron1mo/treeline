@@ -1,3 +1,5 @@
+2026-12-07 — [claude] balance — Yaroslav (#178): stugna build_cost 500 → 350; wave_income 100 → 180.
+
 2026-12-07 — [claude] art — Clean aircraft sprites (remove drawn shadow bar, grey haze, stray dots; add outline) into approved/aircraft/. Add 4-frame front walk for armoured_recruit and commander (tools/art/walk_from_still.py). Scene mock-up updated.
 
 2026-12-07 — [claude] art — Decision: vehicles are drawn sprites, not code stacks (stacking only for rotors and drones). Add attack scene mock-up from game sprites (tools/art/attack_scene.py). Open #181 for Terra: vehicle fixes, side views, separate turrets.
