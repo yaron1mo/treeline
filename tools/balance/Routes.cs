@@ -275,3 +275,70 @@ static class FortBot
         return sum;
     }
 }
+
+// Active skills for balance bots (#184, #183 items 1 and 5): calling the next wave early and calling reinforcements.
+// Pure C# over Treeline.Sim, like the other tools. Any harness can use it:
+//
+//     var bot = new ActiveBot(field.Width, field.Height);   // EarlyCall and Reinforce on
+//     ... between waves: shop, then
+//     bonus += bot.StartWave(b, plan, w);      // queues wave w and starts it; early call pays for the gap left
+//     while (b.Outcome == BattleOutcome.Ongoing) { b.Step(dt); bot.Step(b); }
+//
+// Policy (simple on purpose, issue #184):
+//   early call     - between waves no attacker is alive, so the bot calls the next wave early as soon as it has
+//                    shopped; GapUsedS seconds of the gap count as spent on shopping (0 = the whole bonus).
+//   reinforcements - once our line has taken damage in this wave, the bot calls them (when ready) just in front of
+//                    the ground attacker closest to our line.
+
+public sealed class ActiveBot
+{
+    /// <summary>Call the next wave early (rule early_call_money_per_s). Off = the bot waits the whole gap out.</summary>
+    public bool EarlyCall = true;
+    /// <summary>Call reinforcements when the line takes damage in the current wave.</summary>
+    public bool Reinforce = true;
+    /// <summary>Seconds of the gap between waves the bot spends before it calls (shopping time).</summary>
+    public float GapUsedS;
+    /// <summary>How far in front of the leading attacker (towards our line) the reinforcements are called, metres.</summary>
+    public float AheadM = 15f;
+
+    /// <summary>Money paid for early calls so far.</summary>
+    public float EarlyBonus { get; private set; }
+    /// <summary>Reinforcement calls made so far.</summary>
+    public int ReinforceCalls { get; private set; }
+
+    readonly float width, height;
+    float lineAtStart;
+
+    public ActiveBot(float fieldWidth, float fieldHeight) { width = fieldWidth; height = fieldHeight; }
+
+    /// <summary>Queue wave <paramref name="wave"/> and start it, early or after the whole gap. Returns the early bonus.</summary>
+    public float StartWave(Battle b, WavePlan plan, int wave)
+    {
+        plan.Queue(b, wave);
+        bool noneAlive = b.Attackers.Count == 0;
+        b.TickGap(EarlyCall && noneAlive ? Math.Max(0f, GapUsedS) : b.SecondsToNextWave);
+        float bonus = b.CallNextWaveEarly();
+        if (b.Phase == BattlePhase.Preparation) b.StartRound();   // nothing to call: start as before
+        EarlyBonus += bonus;
+        lineAtStart = b.LineDamage;
+        return bonus;
+    }
+
+    /// <summary>Call after every battle step during a wave. True when reinforcements were called now.</summary>
+    public bool Step(Battle b)
+    {
+        if (!Reinforce || b.LineDamage <= lineAtStart || !b.CanCallReinforcements) return false;
+        Attacker lead = null;
+        foreach (var a in b.Attackers)
+            if (a.Alive && !a.Airborne && (lead == null || a.Y > lead.Y)) lead = a;
+        float h = height, w = width;
+        float x = lead != null ? lead.X : w / 2f;
+        float y = lead != null ? Math.Min(lead.Y + AheadM, h - 5f) : h - 10f;
+        if (b.CallReinforcements(x, y) || b.CallReinforcements(x, h - 10f) || b.CallReinforcements(w / 2f, h - 10f))
+        {
+            ReinforceCalls++;
+            return true;
+        }
+        return false;
+    }
+}

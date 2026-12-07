@@ -6,6 +6,9 @@
 //   greedy   - the same, then spends everything left on machine gunners and rifle squads
 //   reactive - waits for the wave, sees which entry point it uses, then places (defenders run in) as saver does
 // Houses near a route and hill tops that see it are scored as candidate spots first (Routes.TerrainSpots, issue #49).
+// Env PLAYTEST_ACTIVE (#184, optional): "1" = the bot also uses the active skills (ActiveBot in tools/balance/Routes.cs): it calls
+//   each next wave early (PLAYTEST_GAP_USED_S seconds of the gap spent first, default 0) and calls reinforcements when
+//   the line takes damage. Two more columns: early_bonus, reinforce_calls.
 // Compile: mcs -langversion:latest -out:playtest-run.exe unity/Assets/Scripts/Sim/*.cs tools/balance/Routes.cs tools/balance/PlaytestRun.cs
 // Run:     mono playtest-run.exe <data root> [seeds] [style] [stop table csv]
 //   stop table: defender,attacker,stopped (units of that attacker one defender stops in a run)
@@ -45,7 +48,9 @@ static class PlaytestRun
         string fieldsDir = Path.Combine(root, "unity/Assets/Resources/Fields");
         if (!Directory.Exists(fieldsDir)) fieldsDir = Path.Combine(Environment.GetEnvironmentVariable("REPO") ?? ".", "unity/Assets/Resources/Fields");
 
-        Console.WriteLine("field,style,seed,waves_held,line_damage,money_left,defenders,spent");
+        bool active = Environment.GetEnvironmentVariable("PLAYTEST_ACTIVE") == "1";
+        string gapUsed = Environment.GetEnvironmentVariable("PLAYTEST_GAP_USED_S");
+        Console.WriteLine("field,style,seed,waves_held,line_damage,money_left,defenders,spent" + (active ? ",early_bonus,reinforce_calls" : ""));
         foreach (var file in Directory.GetFiles(fieldsDir, "*.json"))
         {
             var field = FieldParser.Parse(File.ReadAllText(file));
@@ -62,14 +67,15 @@ static class PlaytestRun
                 lanes = Routes.Of(field.Name, grid, field.Height * 0.55f, field.Height * 0.9f);
                 FortBot.Lay(b, fortPlan, field.Width, field.Height, rules.EdgeMarginM);
                 var rng = new Random(seed);
+                var bot = active ? new ActiveBot(field.Width, field.Height) { GapUsedS = gapUsed != null ? float.Parse(gapUsed, CultureInfo.InvariantCulture) : 0f } : null;
                 int heldWaves = 0;
                 float spent = 0f;
                 for (int w = 1; w <= plan.WaveCount; w++)
                 {
                     float before = b.Budget;
                     if (style != "reactive") spent += Buy(b, units, plan, w, field, null, rng, style == "greedy");
-                    plan.Queue(b, w);
-                    b.StartRound();
+                    if (bot != null) bot.StartWave(b, plan, w);
+                    else { plan.Queue(b, w); b.StartRound(); }
                     if (style == "reactive")
                     {
                         // Wait until the first attacker shows which way the wave comes.
@@ -81,6 +87,7 @@ static class PlaytestRun
                     while (b.Outcome == BattleOutcome.Ongoing && b.RoundTime < 100000f)
                     {
                         b.Step(0.05f);
+                        bot?.Step(b);
                         if (style == "reactive" && b.RoundTime >= nextLook)
                         {
                             nextLook = b.RoundTime + 1f;
@@ -99,7 +106,8 @@ static class PlaytestRun
                     b.BackToPreparation();
                 }
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:0.#},{5:0},{6},{7:0}",
-                    field.Name, style, seed, heldWaves, b.LineDamage, b.Budget, b.Defenders.Count, spent));
+                    field.Name, style, seed, heldWaves, b.LineDamage, b.Budget, b.Defenders.Count, spent) +
+                    (bot != null ? string.Format(CultureInfo.InvariantCulture, ",{0:0},{1}", bot.EarlyBonus, bot.ReinforceCalls) : ""));
             }
         }
     }
