@@ -1,3 +1,5 @@
+2026-12-07 — [claude] maps — Add a draft map scoring method (6 bot metrics, 3 player questions).
+
 2026-12-07 — [claude] art — Add a sprite stacking prototype of the old tank (slices, 360° GIF, drive GIF with a free turret).
 
 2026-12-07 — [claude] tests — Add flipX and flipY to the SpriteRenderer stand-in. The Game compile check passes again.
