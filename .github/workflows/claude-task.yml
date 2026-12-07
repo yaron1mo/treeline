@@ -36,6 +36,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # codex-task.yml starts this workflow with GITHUB_TOKEN (github-actions bot) on a Codex usage limit.
+          allowed_bots: "github-actions"
           prompt: |
             You are Claude, CTO of Treeline. Reason: ${{ github.event.inputs.reason }}. You take over issue #${{ env.N }}
             from Codex until its limit resets. Read AGENTS.md, the issue with all comments (gh issue view ${{ env.N }} --comments)
@@ -46,6 +48,7 @@ jobs:
             (scenes, prefabs, Unity screenshots); list them in the PR as "Unity-only, for Codex".
             Art: never draw final pixels yourself (art goes through the Art step workflow).
             Log the change in docs/log/CHANGELOG.md. At the end, post one issue comment: what you did, what is left.
+            Open or keep the PR with base codex/playable-steppe-patch-integration (never main): gh pr create --base codex/playable-steppe-patch-integration.
           claude_args: |
             --model claude-opus-5-5
             --max-turns 200
