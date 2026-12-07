@@ -21,4 +21,4 @@ Ask 3 questions after each level:
 2. Which moment do you remember? (free text)
 3. Do you want to play this map again? (1–5)
 
-A map passes when 2 or more bot metrics are bad at most, and the replay score is 3.5 or more.
+A map passes when 1 bot metric or fewer is bad, and the mean replay score is 3.5 or more.
