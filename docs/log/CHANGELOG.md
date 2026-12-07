@@ -1,3 +1,5 @@
+2026-12-07 — [claude] art — Add stacked models for all 11 attacker vehicles and aircraft (stack_lib.py, stack_attackers.py, GIFs).
+
 2026-12-07 — [claude] art — Tank stack v2: sloped hull, road wheels, darker tracks, pig face and nostrils face forward.
 
 2026-12-07 — [claude] maps — Add a draft map scoring method (6 bot metrics, 3 player questions).
