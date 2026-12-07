@@ -16,6 +16,8 @@
 
 # Change log
 
+- 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
+
 - 2026-12-06 — [claude] design — `waves.md` 6–7 (Yaroslav): 3 entry points per map; the next wave's direction is always shown; no flank threats on the first levels; bots must build engineering structures in the tests.
 
 - 2026-12-06 — [claude] design — New `docs/design/waves.md` (Yaroslav): a wave = the mass (recruits) + 0–3 threats (regulars, special forces, vehicles, aircraft); 4 knobs; blocks of 5 waves with a new type introduced alone, a peak and a breather; 20–40 s per wave; playtest rule for the next-wave view.
