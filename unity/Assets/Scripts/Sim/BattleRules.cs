@@ -46,8 +46,30 @@ namespace Treeline.Sim
         public float WaveIncome = 300f;
         /// <summary>Share of a defender's build_cost given back when it is removed.</summary>
         public float SellRefund = 0.5f;
-        /// <summary>Share of an attacker's threat_value paid for killing it; paid out when the wave is held.</summary>
+        /// <summary>Peak bonus (#184): every this many waves (5, 10, ...) a held wave pays <see cref="PeakBonusMoney"/>. 0 = off.</summary>
+        public float PeakBonusEvery;
+        /// <summary>Peak bonus: money for holding a peak wave, on top of wave_income.</summary>
+        public float PeakBonusMoney;
+        /// <summary>Reinforcements (#184): the units.csv id of the free unit the player can call during a wave. Empty = off.</summary>
+        public string ReinforceUnit = "";
+        /// <summary>Reinforcements: how many units come with one call.</summary>
+        public float ReinforceCount;
+        /// <summary>Reinforcements: seconds of wave time before the next call.</summary>
+        public float ReinforceCooldownS;
+        /// <summary>Reinforcements: seconds they stay on the field (they also leave when the wave ends).</summary>
+        public float ReinforceLifetimeS;
+        /// <summary>Share given back for a defender bought in the build phase that is still running (#184; 1 = full).</summary>
+        public float SellRefundSamePhase = 1f;
+        /// <summary>Early call (#184, #183 item 1): seconds of the gap between waves; the countdown starts when a wave is
+        /// held. Calling the next wave before it runs out pays <see cref="EarlyCallMoneyPerS"/> per second left. 0 = no gap.</summary>
+        public float WaveGapS;
+        /// <summary>Early call: money per second left in the gap when the player starts the next wave early (rounded down).</summary>
+        public float EarlyCallMoneyPerS;
+        /// <summary>Share of an attacker's threat_value paid for killing it.</summary>
         public float KillRewardShare = 0f;
+        /// <summary>TRUE: kill rewards are kept until the wave is held (Battle.PayWave), so a wave that breaks the line
+        /// pays nothing for its kills (the old rule). FALSE (#184, Yaroslav 2026-12-07): every kill is paid at once.</summary>
+        public bool KillRewardOnlyIfHeld;
         /// <summary>Multiplier on the ground speed of every attacker (battle_rules attacker_move_mult; aircraft, projectiles and defenders do not change).</summary>
         public float AttackerMoveMult = 1f;
         /// <summary>Pay kills of one type as a crowd: value × n^group_threat_exponent (battle_rules kill_reward_group_discount).</summary>
@@ -147,7 +169,17 @@ namespace Treeline.Sim
             r.StartBudget = Num(values, "start_budget", r.StartBudget);
             r.WaveIncome = Num(values, "wave_income", r.WaveIncome);
             r.SellRefund = Num(values, "sell_refund", r.SellRefund);
+            r.SellRefundSamePhase = Num(values, "sell_refund_same_phase", r.SellRefundSamePhase);
+            r.PeakBonusEvery = Num(values, "peak_bonus_every", r.PeakBonusEvery);
+            r.PeakBonusMoney = Num(values, "peak_bonus_money", r.PeakBonusMoney);
+            r.ReinforceUnit = values.TryGetValue("reinforce_unit", out var ru) ? ru : r.ReinforceUnit;
+            r.ReinforceCount = Num(values, "reinforce_count", r.ReinforceCount);
+            r.ReinforceCooldownS = Num(values, "reinforce_cooldown_s", r.ReinforceCooldownS);
+            r.ReinforceLifetimeS = Num(values, "reinforce_lifetime_s", r.ReinforceLifetimeS);
             r.KillRewardShare = Num(values, "kill_reward_share", r.KillRewardShare);
+            r.KillRewardOnlyIfHeld = Flag(values, "kill_reward_only_if_held", r.KillRewardOnlyIfHeld);
+            r.WaveGapS = Num(values, "wave_gap_s", r.WaveGapS);
+            r.EarlyCallMoneyPerS = Num(values, "early_call_money_per_s", r.EarlyCallMoneyPerS);
             r.AttackerMoveMult = Num(values, "attacker_move_mult", r.AttackerMoveMult);
             r.KillRewardGroupDiscount = values.TryGetValue("kill_reward_group_discount", out var krg) && krg.Trim().ToUpperInvariant() == "TRUE";
             r.PlacementZoneStart = Num(values, "placement_zone_start", r.PlacementZoneStart);

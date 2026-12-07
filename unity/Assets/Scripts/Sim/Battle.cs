@@ -56,6 +56,11 @@ namespace Treeline.Sim
         public float DroneWaypointX, DroneWaypointY;
         /// <summary>What was paid for it (prices can rise with each purchase); selling gives back a share of this.</summary>
         public float PaidCost;
+        /// <summary>The build phase (#184) in which <see cref="PhasePaid"/> was paid, or -1 (bought during a wave).</summary>
+        public int PaidInPhase = -1;
+        /// <summary>The part of <see cref="PaidCost"/> paid in build phase <see cref="PaidInPhase"/> (placing, upgrades);
+        /// sold in that same phase it comes back in full (battle_rules sell_refund_same_phase).</summary>
+        public float PhasePaid;
         /// <summary>The index of the house this defender stands in (or runs to), or -1 (2026-11-27).</summary>
         public int House = -1;
         /// <summary>Experience points (#88, unit-progression.md section 4): threat of what it killed times xp_per_threat,
@@ -71,6 +76,11 @@ namespace Treeline.Sim
         public int DiscountLevelUsed;
         /// <summary>Wounded and off the field: back before the wave after this one (a veteran at 0 hp, #88).</summary>
         public int BackAfterWave;
+        /// <summary>A free reinforcement (#184): it leaves at <see cref="LeavesAt"/> (round time) or when the wave ends,
+        /// pays nothing back, gets no experience and is not counted as a loss.</summary>
+        public bool Reinforcement;
+        /// <summary>Round time at which a reinforcement leaves the field.</summary>
+        public float LeavesAt;
     }
 
     /// <summary>An engineering object the player built (barbed wire, hedgehogs; #84). It changes how units move.
@@ -525,7 +535,42 @@ namespace Treeline.Sim
 
         public void StartRound()
         {
-            if (Phase == BattlePhase.Preparation) Phase = BattlePhase.Round;
+            if (Phase == BattlePhase.Preparation) { Phase = BattlePhase.Round; ResetWaveKills(); BuildPhase++; }
+            SecondsToNextWave = 0f;
+        }
+
+        /// <summary>The current build phase (#184): 0 before the first wave, +1 with each wave started. Units bought in
+        /// the build phase that is still running sell back at sell_refund_same_phase.</summary>
+        public int BuildPhase { get; private set; }
+
+        /// <summary>Early call (#184): seconds left in the gap between waves (battle_rules wave_gap_s, counted from the
+        /// moment a wave is held). 0 before the first wave and while a wave runs.</summary>
+        public float SecondsToNextWave { get; internal set; }
+
+        /// <summary>Count the gap between waves down by <paramref name="dt"/> seconds (preparation only). The game and
+        /// <see cref="Run.TickGap"/> call it; the battle never starts a wave on its own.</summary>
+        public void TickGap(float dt)
+        {
+            if (Phase == BattlePhase.Preparation && dt > 0f) SecondsToNextWave = Math.Max(0f, SecondsToNextWave - dt);
+        }
+
+        /// <summary>The money an early call would pay now: seconds left in the gap × battle_rules early_call_money_per_s,
+        /// rounded down.</summary>
+        public float EarlyCallBonus =>
+            Phase == BattlePhase.Preparation ? (float)Math.Floor(SecondsToNextWave * rules.EarlyCallMoneyPerS + 1e-4f) : 0f;
+
+        /// <summary>
+        /// Early call (#184, #183 item 1): the next wave starts now and the defence gets <see cref="EarlyCallBonus"/>.
+        /// Queue the wave first (<see cref="Run.StartNextWave"/> does both). Returns the money paid; 0 and nothing
+        /// happens outside preparation.
+        /// </summary>
+        public float CallNextWaveEarly()
+        {
+            if (Phase != BattlePhase.Preparation) return 0f;
+            float bonus = EarlyCallBonus;
+            Budget += bonus;
+            StartRound();
+            return bonus;
         }
 
         public bool TryPlace(string unitId, float x, float y, out Defender placed, out string why)
@@ -544,6 +589,7 @@ namespace Treeline.Sim
             bought.TryGetValue(unitId, out int n);
             bought[unitId] = n + 1;
             var d = new Defender { Id = nextId++, Def = def, Hp = def.Hp, PaidCost = cost };
+            NotePaid(d, cost);
             defenders.Add(d);
             StatsFor(def).Spawned++;
             if (house >= 0) { d.House = house; houseOccupant[house] = d.Id; }
@@ -675,6 +721,7 @@ namespace Treeline.Sim
         {
             var d = defenders.Find(e => e.Id == defenderId);
             if (d == null) { why = "No such defender"; return false; }
+            if (d.Reinforcement) { why = "Reinforcements hold where they were called"; return false; }
             int house = HouseAt(x, y);
             if (house >= 0 && !HouseDoor(house, d, out x, out y, out why)) return false;
             if (!CheckSpot(x, y, out var flow, out why)) return false;
@@ -751,20 +798,22 @@ namespace Treeline.Sim
         /// <summary>Our defenders killed so far in this battle, oldest first.</summary>
         public IReadOnlyList<Loss> Losses => losses;
 
-        // Kills since the last payment, by unit type: (count, reward value of one).
-        readonly Dictionary<string, KeyValuePair<int, float>> unpaidKills = new Dictionary<string, KeyValuePair<int, float>>();
+        // Kills of the current wave, by unit type: (count, reward value of one). Cleared when a new wave starts.
+        readonly Dictionary<string, KeyValuePair<int, float>> waveKills = new Dictionary<string, KeyValuePair<int, float>>();
+        // Kill money of the current wave already paid into the budget, and money of earlier waves never collected.
+        float paidThisWave, carriedRewards;
 
         /// <summary>
-        /// Kill rewards earned and not yet paid (battle_rules kill_reward_share × threat_value). With
-        /// kill_reward_group_discount (Yaroslav 2026-12-04) the kills of one type are paid like a crowd:
+        /// Kill money of the current wave (battle_rules kill_reward_share × reward_value or threat_value), paid or not.
+        /// With kill_reward_group_discount (Yaroslav 2026-12-04) the kills of one type are paid like a crowd:
         /// value × n^group_threat_exponent, the same discount the wave planner uses, so a horde wave is not easier.
         /// </summary>
-        public float Rewards
+        public float WaveRewards
         {
             get
             {
                 float sum = 0f;
-                foreach (var kv in unpaidKills)
+                foreach (var kv in waveKills)
                 {
                     int n = kv.Value.Key; float v = kv.Value.Value;
                     sum += rules.KillRewardGroupDiscount ? WavePlan.GroupThreat(v, n, rules.GroupThreatExponent) : v * n;
@@ -773,26 +822,58 @@ namespace Treeline.Sim
             }
         }
 
+        /// <summary>Kill rewards earned and not yet paid. With battle_rules kill_reward_only_if_held FALSE (#184,
+        /// Yaroslav 2026-12-07) every kill is paid at once, so this stays 0; TRUE keeps them until the wave is held.</summary>
+        public float Rewards => Math.Max(0f, carriedRewards + WaveRewards - paidThisWave);
+
         /// <summary>Pay the earned kill rewards into the budget (the game does it when a wave is held). Returns them.</summary>
         public float CollectRewards()
         {
             float r = Rewards;
             Budget += r;
-            unpaidKills.Clear();
+            carriedRewards = 0f;
+            paidThisWave = WaveRewards;
             return r;
+        }
+
+        // A kill was counted: with kill rewards always paid (#184) the new money goes into the budget now.
+        void PayKillsNow()
+        {
+            if (rules.KillRewardOnlyIfHeld) return;
+            float earned = WaveRewards, due = earned - paidThisWave;
+            if (due > 0f) Budget += due;
+            paidThisWave = earned;
+        }
+
+        // A new wave starts: kills count from zero again (the crowd discount is per wave).
+        void ResetWaveKills()
+        {
+            carriedRewards = Rewards;
+            waveKills.Clear();
+            paidThisWave = 0f;
         }
 
         /// <summary>Add money to the defence (wave income, rewards).</summary>
         public void AddBudget(float amount) { if (amount > 0f) Budget += amount; }
 
-        /// <summary>After a held wave (#88): pay the earned kill rewards and battle_rules wave_income into the budget,
+        /// <summary>Peak bonus (#184, Yaroslav 2026-12-07): battle_rules peak_bonus_money for holding a wave whose number is
+        /// a multiple of peak_bonus_every (the peak of a block of waves), else 0. <see cref="PayWave"/> pays it.</summary>
+        public float PeakBonus(int wave)
+        {
+            int every = (int)Math.Round(rules.PeakBonusEvery);
+            return every > 0 && wave > 0 && wave % every == 0 ? Math.Max(0f, rules.PeakBonusMoney) : 0f;
+        }
+
+        /// <summary>After a held wave (#88): pay the earned kill rewards, battle_rules wave_income and the peak bonus into the budget,
         /// and give every defender on the field xp_per_wave_held experience. Returns the money paid. The game (<see cref="Run"/>) and the balance harness call this once per held wave.</summary>
         public float PayWave()
         {
             foreach (var d in defenders) if (d.Alive) GiveXp(d, rules.XpPerWaveHeld);
             float paid = CollectRewards();
             if (rules.WaveIncome > 0f) { Budget += rules.WaveIncome; paid += rules.WaveIncome; }
-            return paid;
+            float peak = PeakBonus(WaveNumber);
+            Budget += peak;
+            return paid + peak;
         }
 
         // ---- upgrade paths (#88) --------------------------------------------------------------------------------
@@ -842,6 +923,7 @@ namespace Treeline.Sim
             d.Def = to;
             d.Hp = to.Hp * share;
             d.PaidCost += cost;
+            NotePaid(d, cost);
             d.ReloadLeft = 0f;
             d.DroneInFlight = false;
             if (!to.CanBeVeteran) d.VeteranLevel = 0;
@@ -850,18 +932,124 @@ namespace Treeline.Sim
             return true;
         }
 
+        // ---- reinforcements (#184, Yaroslav 2026-12-07, #183 item 5) --------------------------------------------------
+        // The player taps a point during a wave: battle_rules reinforce_count free reinforce_unit units stand there at
+        // once (within 3 m), fight for reinforce_lifetime_s and leave. Then the call waits reinforce_cooldown_s (round time).
+
+        /// <summary>Seconds of wave time until reinforcements can be called again (0 = ready).</summary>
+        public float ReinforceCooldownLeft { get; private set; }
+
+        /// <summary>Reinforcements can be called now: a wave runs, the cooldown is over and the rules name a unit.</summary>
+        public bool CanCallReinforcements =>
+            Phase == BattlePhase.Round && Outcome == BattleOutcome.Ongoing && ReinforceCooldownLeft <= 0f &&
+            rules.ReinforceCount >= 1f && units.TryGet(rules.ReinforceUnit ?? "", out var def) && def.IsDefence;
+
+        /// <summary>Call reinforcements on a point (see <see cref="CallReinforcements(float, float, out string)"/>).</summary>
+        public bool CallReinforcements(float x, float y) => CallReinforcements(x, y, out _);
+
+        /// <summary>
+        /// Reinforcements (#184): reinforce_count free reinforce_unit units stand within 3 m of the point at once (no
+        /// running in). They leave after reinforce_lifetime_s or when the wave ends; they pay nothing back, get no
+        /// experience and are not losses. Only during a wave, once per reinforce_cooldown_s.
+        /// </summary>
+        public bool CallReinforcements(float x, float y, out string why)
+        {
+            if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) { why = "Reinforcements only during a wave"; return false; }
+            if (ReinforceCooldownLeft > 0f) { why = "Reinforcements are not ready"; return false; }
+            if (!units.TryGet(rules.ReinforceUnit ?? "", out var def) || !def.IsDefence || rules.ReinforceCount < 1f)
+            { why = "No reinforcements in the rules"; return false; }
+            if (!CheckSpot(x, y, out _, out why)) return false;
+            int n = (int)Math.Round(rules.ReinforceCount);
+            float r = n > 1 ? ReinforceSpreadM : 0f;
+            for (int i = 0; i < n; i++)
+            {
+                double ang = 2.0 * Math.PI * i / n;
+                float px = x + r * (float)Math.Cos(ang), py = y + r * (float)Math.Sin(ang);
+                if (!CanStandDefender(px, py)) { px = x; py = y; }
+                var d = new Defender
+                {
+                    Id = nextId++, Def = def, Hp = def.Hp, Reinforcement = true,
+                    LeavesAt = RoundTime + Math.Max(0f, rules.ReinforceLifetimeS),
+                    X = px, Y = py, TargetX = px, TargetY = py, PrevX = px, PrevY = py, State = DefenderState.Standing,
+                };
+                defenders.Add(d);
+            }
+            ReinforceCooldownLeft = Math.Max(0f, rules.ReinforceCooldownS);
+            why = "";
+            return true;
+        }
+
+        /// <summary>How far from the tapped point the reinforcements stand (#184: within 3 m).</summary>
+        const float ReinforceSpreadM = 1.5f;
+
+        bool CanStandDefender(float x, float y) =>
+            x >= 0f && y >= 0f && x <= grid.Width && y <= grid.Height && y >= PlacementMinY &&
+            !float.IsPositiveInfinity(grid.Cost(UnitClass.Infantry)[grid.CellAt(x, y)]);
+
+        void TickReinforcements(float dt)
+        {
+            if (ReinforceCooldownLeft > 0f) ReinforceCooldownLeft = Math.Max(0f, ReinforceCooldownLeft - dt);
+            RemoveReinforcements(false);
+        }
+
+        // Reinforcements whose time is up (or all of them) leave the field: no refund, no loss.
+        void RemoveReinforcements(bool all)
+        {
+            for (int i = defenders.Count - 1; i >= 0; i--)
+            {
+                var d = defenders[i];
+                if (!d.Reinforcement || (!all && RoundTime < d.LeavesAt)) continue;
+                foreach (var dr in drones) if (dr.Alive && dr.Owner == d) dr.Alive = false;
+                LeaveHouse(d);
+                d.Alive = false;
+                defenders.RemoveAt(i);
+            }
+            drones.RemoveAll(dr => !dr.Alive);
+        }
+
+        // Money paid for a defender now: in preparation it belongs to this build phase (#184).
+        void NotePaid(Defender d, float cost)
+        {
+            if (Phase != BattlePhase.Preparation) { d.PaidInPhase = -1; d.PhasePaid = 0f; return; }
+            if (d.PaidInPhase != BuildPhase) { d.PaidInPhase = BuildPhase; d.PhasePaid = 0f; }
+            d.PhasePaid += cost;
+        }
+
+        /// <summary>
+        /// What selling this defender gives back now (#184, Yaroslav 2026-12-07): what was paid for it in the build phase
+        /// that is still running comes back × sell_refund_same_phase (full), everything paid earlier × sell_refund.
+        /// </summary>
+        public float RefundOf(Defender d)
+        {
+            if (d == null) return 0f;
+            float same = Phase == BattlePhase.Preparation && d.PaidInPhase == BuildPhase ? Math.Min(d.PhasePaid, d.PaidCost) : 0f;
+            return Math.Max(0f, same * rules.SellRefundSamePhase + (d.PaidCost - same) * rules.SellRefund);
+        }
+
+        /// <summary>Sell a defender for <see cref="RefundOf"/> (battle_rules sell_refund and sell_refund_same_phase).</summary>
+        public bool TrySell(int defenderId, out float refund)
+        {
+            var d = defenders.Find(e => e.Id == defenderId);
+            return TrySell(d, d != null ? RefundOf(d) : 0f, out refund);
+        }
+
         /// <summary>Take a defender off the field and give back <paramref name="refundShare"/> of its build cost. Its
         /// drones in the air are lost.</summary>
         public bool TrySell(int defenderId, float refundShare, out float refund)
         {
-            refund = 0f;
             var d = defenders.Find(e => e.Id == defenderId);
+            return TrySell(d, d != null ? d.PaidCost * refundShare : 0f, out refund);
+        }
+
+        bool TrySell(Defender d, float amount, out float refund)
+        {
+            refund = 0f;
             if (d == null) return false;
             foreach (var dr in drones) if (dr.Alive && dr.Owner == d) { dr.Alive = false; }
             drones.RemoveAll(dr => !dr.Alive);
             LeaveHouse(d);
             defenders.Remove(d);
-            refund = Math.Max(0f, d.PaidCost * refundShare);
+            refund = Math.Max(0f, amount);
             Budget += refund;
             return true;
         }
@@ -873,6 +1061,7 @@ namespace Treeline.Sim
             if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Won || attackers.Count > 0 || Pending > 0) return false;
             foreach (var dr in drones) dr.Alive = false;   // they come back to their operators
             drones.Clear();
+            RemoveReinforcements(true);
             foreach (var d in defenders)
             {
                 d.ReloadLeft = 0f;
@@ -881,6 +1070,7 @@ namespace Treeline.Sim
             }
             ReturnWounded();
             Phase = BattlePhase.Preparation;
+            SecondsToNextWave = Math.Max(0f, rules.WaveGapS);
             return true;
         }
 
@@ -969,6 +1159,7 @@ namespace Treeline.Sim
             deaths.Clear();   // before the guard: a finished battle shows no deaths twice
             if (Phase != BattlePhase.Round || Outcome != BattleOutcome.Ongoing) return;
             RoundTime += dt;
+            TickReinforcements(dt);
 
             SpawnDue();
             ApplyAuras();
@@ -2394,12 +2585,14 @@ namespace Treeline.Sim
             {
                 target.Alive = false;
                 if (target is Defender victim)
-                    losses.Add(new Loss
+                {
+                    if (!victim.Reinforcement) losses.Add(new Loss
                     {
                         Time = RoundTime, Wave = WaveNumber, VictimId = target.Def.Id, KillerId = shooter.Def.Id,
                         X = target.X, Y = target.Y, KillerX = shooter.X, KillerY = shooter.Y,
                         Wounded = victim.VeteranLevel > 0, DefenderId = victim.Id,
                     });
+                }
                 else if (target is Attacker a)
                 {
                     CreditKill(shooter, a);
@@ -2798,7 +2991,7 @@ namespace Treeline.Sim
         /// <summary>Add experience to a defender and raise its veteran level when it passes a threshold.</summary>
         public void GiveXp(Defender d, float xp)
         {
-            if (d == null || !(xp > 0f)) return;
+            if (d == null || !(xp > 0f) || d.Reinforcement) return;
             d.Xp += xp;
             if (!d.Def.CanBeVeteran) return;
             var t = rules.VeteranXp;
@@ -2846,7 +3039,7 @@ namespace Treeline.Sim
             }
             foreach (var d in defenders)
             {
-                if (d.Alive) continue;
+                if (d.Alive || d.Reinforcement) continue;   // a reinforcement just leaves (#184)
                 if (d.VeteranLevel > 0)
                 {
                     // A veteran is wounded, not killed (Yaroslav 2026-11-29): off the field for veteran_wounded_rest_waves
@@ -2872,8 +3065,9 @@ namespace Treeline.Sim
             float value = float.IsNaN(a.Def.RewardValue) ? a.Def.ThreatValue : a.Def.RewardValue;
             if (!float.IsNaN(value) && value > 0f)
             {
-                unpaidKills.TryGetValue(a.Def.Id, out var had);
-                unpaidKills[a.Def.Id] = new KeyValuePair<int, float>(had.Key + 1, value);
+                waveKills.TryGetValue(a.Def.Id, out var had);
+                waveKills[a.Def.Id] = new KeyValuePair<int, float>(had.Key + 1, value);
+                PayKillsNow();
             }
             bool loaded = a.Passengers > 0;
             bool dismounting = a.Dismounting;
