@@ -825,8 +825,17 @@ namespace Treeline.Render
                 int frame = velocity.sqrMagnitude > 0.000001f ? Mathf.FloorToInt(visual.WalkPhase) % 4 + 1 : 1;
                 visual.Body.sprite = sprites.DemoSprite(type + "_walk_" + frame.ToString("00"));
             }
-            if (!attacking && type == "rifle_squad")
-                visual.Body.sprite = sprites.DemoSprite(type + (Time.time < visual.ShotUntil ? "_shoot" : "_idle"));
+            if (!attacking && sprites.DemoSprite(type + "_idle") != null)
+            {
+                string pose = "_idle";
+                if (Time.time < visual.ShotUntil)
+                    pose = type == "rifle_squad" ? "_shoot" :
+                        (visual.ShotUntil - Time.time > 0.15f ? "_shoot_01" : "_shoot_02");
+                else if (velocity.sqrMagnitude > 0.000001f && Mathf.Abs(velocity.x) > Mathf.Abs(velocity.y) * 0.4f)
+                    pose = "_diagonal";
+                visual.Body.sprite = sprites.DemoSprite(type + pose) ?? sprites.DemoSprite(type + "_idle");
+                if (velocity.sqrMagnitude > 0.000001f) visual.Body.flipX = velocity.x > 0f;
+            }
             bool infantry = attacking && (type == "recruit" || type == "regular" || type == "special_forces");
             if (infantry)
             {
@@ -899,7 +908,7 @@ namespace Treeline.Render
                     visual.Shadow.flipX = visual.Body.flipX;
                 }
             }
-            else if (!infantry && type != "armoured_recruit" && type != "commander" && velocity.sqrMagnitude > 0.04f)
+            else if (!infantry && (attacking || sprites.DemoSprite(type + "_idle") == null) && type != "armoured_recruit" && type != "commander" && velocity.sqrMagnitude > 0.04f)
             {
                 // Visual top = world north. Convert field-Y-down direction to Unity-Y-up.
                 float angle = Mathf.Atan2(-velocity.x, -velocity.y) * Mathf.Rad2Deg;
