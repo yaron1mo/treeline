@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add mortar views for review.
+
 2026-12-08 — [Codex] art — Add sniper views for review.
 
 2026-12-08 — [Codex] art — Add machine gun views for review.

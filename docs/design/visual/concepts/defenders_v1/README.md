@@ -49,3 +49,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `sniper_shoot_01.png`: firing pose before the muzzle flash.
 - `sniper_shoot_02.png`: firing pose with the muzzle flash.
 - `sniper_diagonal.png`: diagonal pose, facing up-left.
+
+## Mortar sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `mortar_idle.png`: idle pose, facing up.
+- `mortar_shoot_01.png`: firing pose before the muzzle flash.
+- `mortar_shoot_02.png`: firing pose with the muzzle flash.
+- `mortar_diagonal.png`: diagonal pose, facing up-left.
