@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] art ? Add loaf van concept views for issue #181.
+
 2026-12-08 ? [Codex] art ? Add IFV concept views with a low hull and wedge nose for issue #181.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
