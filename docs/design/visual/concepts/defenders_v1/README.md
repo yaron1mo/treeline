@@ -17,3 +17,13 @@ The images do not meet the native grid or palette rules. They need review and co
 - `rifle_squad_idle_wip2.png`: idle pose, facing up.
 - `rifle_squad_shoot_wip2.png`: firing pose with a muzzle flash.
 - `rifle_squad_diagonal_wip2.png`: diagonal pose, facing up-left.
+
+## Rifle squad sprites
+
+These files use a 96 × 96 px transparent canvas and a shared palette of at most 24 colors.
+The poses come from `rifle_squad_wip.png` and use the existing native-grid conversion.
+
+- `rifle_squad_idle.png`: idle pose, facing up.
+- `rifle_squad_shoot_01.png`: firing pose before the muzzle flash.
+- `rifle_squad_shoot_02.png`: firing pose with the muzzle flash.
+- `rifle_squad_diagonal.png`: diagonal pose, facing up-left.

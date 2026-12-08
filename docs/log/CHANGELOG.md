@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add rifle squad views on a 96 px canvas for review.
+
 2026-12-08 — [Codex] art — Add rifle squad concept views for a grid and palette check.
 
 2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
