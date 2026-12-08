@@ -20,3 +20,6 @@ The retry uses the complete candidate and the v2 turret as references.
 The part retry uses each complete candidate as its reference.
 The generator changes the scale and adds hull details to the turrets.
 The parts do not yet align with the complete candidates.
+
+The assembled candidates use the part retries as input. They use a larger canvas.
+The generator changes details when it assembles the parts. The parts need a scale check.
