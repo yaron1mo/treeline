@@ -287,6 +287,11 @@ namespace Treeline.Render
                 {
                     Destroy(fallen.Spirit.gameObject);
                     corpses.Add(fallen.Root);
+                    if (corpses.Count > 160)
+                    {
+                        if (corpses[0] != null) Destroy(corpses[0]);
+                        corpses.RemoveAt(0);
+                    }
                     falling.RemoveAt(i);
                 }
             }
@@ -463,8 +468,7 @@ namespace Treeline.Render
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
                 fallen.Spirit.gameObject.SetActive(false);
-                fallen.Body.sprite = fallen.Explosive ? GoreSprite("lower-body") : fallen.Headshot ? sprites.GetHeadless(fallen.UnitId) :
-                    fallen.MachineGunFall ? sprites.Get(fallen.UnitId) : sprites.ApprovedRecruitDeath(0);
+                fallen.Body.sprite = fallen.Explosive ? GoreSprite("lower-body") : fallen.Headshot ? sprites.HeadlessRecruitDeath(0) : sprites.ApprovedRecruitDeath(0);
                 if (fallen.Explosive)
                 {
                     Vector3 origin = fallen.Root.transform.localPosition;

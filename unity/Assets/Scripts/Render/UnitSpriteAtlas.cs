@@ -79,7 +79,7 @@ namespace Treeline.Render
             {
                 var source = ApprovedRecruitDeath(frame).texture;
                 var pixels = source.GetPixels32();
-                int[] headBottom = { 47, 35, 38, 40, 40, 40 };
+                int[] headBottom = { 51, 35, 30, 37, 37, 37 };
                 for (int y = 0; y < source.height; y++)
                     for (int x = 20; x < 60 && x < source.width; x++)
                         if (source.height - 1 - y <= headBottom[frame]) pixels[y * source.width + x] = new Color32(0, 0, 0, 0);

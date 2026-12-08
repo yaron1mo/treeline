@@ -1,3 +1,5 @@
+2026-12-08 ? [codex] render ? Adjust the head masks and machine gun start frame after preview review (#158).
+
 2026-12-08 ? [codex] render, game ? Add a death preview scene with 4 buttons and slow motion (#158). Codex changes Game, which Claude owns.
 
 2026-12-08 ? [codex] render ? Add ground splats and fade old debris when the field is full (#158).
