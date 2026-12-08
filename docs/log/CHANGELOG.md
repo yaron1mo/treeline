@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] art ? Add separate hull concepts for the tanks and IFV.
+
 2026-12-08 ? [Codex] art ? Add side views and retain 4 vehicle views for issue #181.
 
 2026-12-08 ? [Codex] art ? Add modern tank concept views for issue #181.
