@@ -1,3 +1,5 @@
+2026-12-08 ? [codex] tests ? Add Unity API signatures to the compile stub for the death effects (#158).
+
 2026-12-08 — [codex] render — Use grey-green goo for the existing death effect (#158).
 
 2026-12-08 — [codex] render — Show the 4 recruits before the preview deaths (#158).
