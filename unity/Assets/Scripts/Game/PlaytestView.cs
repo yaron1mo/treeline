@@ -587,7 +587,7 @@ namespace Treeline.Game
                 float height = Screen.height / scale;
                 EnsureStyles();
                 GUILayout.BeginArea(new Rect((width - 300f) / 2f, (height - 150f) / 2f, 300f, 150f));
-                GUILayout.Label("Treeline ? demo", title);
+                GUILayout.Label("Treeline \u2014 demo", title);
                 if (demoStarted) GUILayout.Label($"Wave reached: {battle.WaveNumber} / {plan.WaveCount}", label);
                 if (GUILayout.Button(demoStarted ? "Play again" : "Play", GUILayout.Height(48)))
                 {

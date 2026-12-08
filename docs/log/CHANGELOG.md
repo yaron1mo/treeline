@@ -1,3 +1,5 @@
+2026-12-08 — [codex] game — Fix the demo title on the start screen. Codex changes Game, which Claude owns.
+
 2026-12-08 — [claude] web demo — Merge the integration branch into #185; refresh Resources/DemoData from the current data (economy #183/#184, #197 settings, test-level waves ×1.3).
 
 2026-12-08 — [claude] art — Decision (Yaroslav): all vehicles use sprite stacking with detail from drawn art. Add tools/art/stack_from_views.py: builds slices from 4 drawn orthographic views (visual hull), renders at any camera angle (default 60°). Self test passes. #199 rewritten: Terra draws the views.
