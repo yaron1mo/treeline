@@ -170,3 +170,14 @@ The action frames show the operator using the controller.
 - `fpv_fibre_operator_shoot_01.png`: action pose before the controller input.
 - `fpv_fibre_operator_shoot_02.png`: action pose with controller input.
 - `fpv_fibre_operator_diagonal.png`: diagonal pose, facing up-left.
+
+## Electronic warfare station sprites
+
+ImageGen made the concepts from the approved recruit reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The action frames show the station status light.
+
+- `ew_station_idle.png`: idle view, facing up.
+- `ew_station_shoot_01.png`: action view before activation.
+- `ew_station_shoot_02.png`: action view with the status light.
+- `ew_station_diagonal.png`: diagonal view, facing up-left.
