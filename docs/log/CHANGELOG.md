@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] visual review ? Replace the infantry capture with a closer combat view.
+
 2026-12-08 ? [Codex] visual review ? Add a Unity UI loop capture for issue #211.
 
 2026-12-08 ? [Codex] visual review ? Add a combat effects capture for issue #211.
