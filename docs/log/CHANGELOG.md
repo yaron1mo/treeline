@@ -1,3 +1,5 @@
+2026-12-08 — [claude] agents — Rewrite status.md as a full handover (decisions, waiting items, running work, web demo, infrastructure); old entries moved to status-archive-2026-12.md. cto.md: new section 0 "Session size" (#218).
+
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
 
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.

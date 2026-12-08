@@ -2,6 +2,15 @@
 
 Yaroslav, 2026-12-02: **Claude stays CTO.** Astra (Codex, Chief Design Officer) is the **deputy CTO**: when Claude is not available (out of tokens or busy with other projects), Yaroslav writes to Astra in a Codex chat (Codex app or CLI on his computer, in this repo), and Astra does the CTO work by this playbook until Claude is back. Astra keeps her CDO role too. When Claude returns, Claude reads `status.md` and takes the work back; Astra does not undo Claude's decisions, and Claude does not undo hers without telling Yaroslav.
 
+## 0. Session size (Yaroslav, 2026-12-08, #218)
+
+Every step sends the whole chat again, so a long chat costs more per step.
+1. Start a **new chat** each intense working day, or when the topic changes (operations / art / balance). Use at most 3 parallel chats.
+2. The first message of a new chat: "Read docs/agents/cto.md and docs/agents/status.md". Do not read old chats.
+3. Scheduled check-ins run as **fresh scheduled sessions** with a short prompt (what to check, what to do), not as wake-ups of a long chat.
+4. Keep tool output short: filter logs (`tail`, `grep`, `--jq`), never print whole files or long JSON.
+5. At the end of the day, rewrite `status.md` (section 2).
+
 ## 1. Start of a session (every time)
 
 1. Read `AGENTS.md`, this file, `docs/agents/office.md` and `docs/agents/status.md`.
