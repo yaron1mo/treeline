@@ -126,3 +126,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `grenadier_shoot_01.png`: firing pose before the muzzle flash.
 - `grenadier_shoot_02.png`: firing pose with the muzzle flash.
 - `grenadier_diagonal.png`: diagonal pose, facing up-left.
+
+## Igla sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `igla_idle.png`: idle pose, facing up.
+- `igla_shoot_01.png`: firing pose before the muzzle flash.
+- `igla_shoot_02.png`: firing pose with the muzzle flash.
+- `igla_diagonal.png`: diagonal pose, facing up-left.
