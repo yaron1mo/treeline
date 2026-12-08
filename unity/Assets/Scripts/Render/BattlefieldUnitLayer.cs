@@ -70,6 +70,7 @@ namespace Treeline.Render
         BattlefieldEffects effects;
         readonly Dictionary<int, float> previousShotTimes = new Dictionary<int, float>();
         readonly Dictionary<int, Projectile> priorProjectiles = new Dictionary<int, Projectile>();
+        readonly Dictionary<int, DeathEvent> pendingDeaths = new Dictionary<int, DeathEvent>();
         readonly Dictionary<int, Attacker> priorAttackers = new Dictionary<int, Attacker>();
         readonly List<int> gone = new List<int>();
         float dustClock;
@@ -112,6 +113,7 @@ namespace Treeline.Render
             previousShotTimes.Clear();
             priorProjectiles.Clear();
             priorAttackers.Clear();
+            pendingDeaths.Clear();
             dustClock = 0f;
             lastShotClock = 0f;
             killStreak = 0;
@@ -121,6 +123,8 @@ namespace Treeline.Render
             battle = current;
             ShowPreview(current == null && showCatalog);
         }
+
+        public void RecordDeath(DeathEvent death) { pendingDeaths[death.AttackerId] = death; }
 
         public bool CatalogEnabled => showCatalog;
 
@@ -345,10 +349,12 @@ namespace Treeline.Render
                     live.TryGetValue(key, out var fallen) &&
                     (fallen.UnitId == "recruit" || fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
                 {
-                    fallen.BloodDirection = FindImpactDirection(former);
+                    fallen.BloodDirection = pendingDeaths.TryGetValue(key, out var death)
+                        ? new Vector2(death.DirX, -death.DirY) : FindImpactDirection(former);
                     BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
+                pendingDeaths.Remove(key);
             }
         }
 

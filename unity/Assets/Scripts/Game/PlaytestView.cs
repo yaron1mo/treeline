@@ -38,6 +38,7 @@ namespace Treeline.Game
         GameObject art;            // Treeline.Render.BattlefieldPreview, if present: the ground is drawn by it
         bool overArt;
         bool spritesBound;
+        GameObject artUnits;
         int current;
         UnitTable units;
         ObstacleTable obstacles;
@@ -166,7 +167,7 @@ namespace Treeline.Game
             {
                 art.SendMessage("ShowField", fieldFiles[current], SendMessageOptions.DontRequireReceiver);
                 // Render depends on Game; Game intentionally uses this message bridge.
-                GameObject artUnits = GameObject.Find("Unit sprites");
+                artUnits = GameObject.Find("Unit sprites");
                 if (artUnits != null && battle != null)
                 {
                     artUnits.SendMessage("BindBattle", battle, SendMessageOptions.DontRequireReceiver);
@@ -199,6 +200,9 @@ namespace Treeline.Game
                 while (stepClock >= Run.Dt && battle.Phase == BattlePhase.Round && !runOver)
                 {
                     run.Tick();
+                    if (artUnits != null)
+                        foreach (var death in battle.Deaths)
+                            artUnits.SendMessage("RecordDeath", death, SendMessageOptions.DontRequireReceiver);
                     stepClock -= Run.Dt;
                 }
             }
