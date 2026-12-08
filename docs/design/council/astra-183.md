@@ -16,3 +16,18 @@
 Use the first attempt for the skill targets. Report later attempts separately. A bot is not a human skill tier. The #197 prepare bot reached wave 40 in 53–62% of runs in the tested combinations; the weak bot still reached about wave 35. This is a warning, not proof of human difficulty. The 32-seed sample is too small for a precise completion rate. Issue #197 uses a longer 10-minute level target; this proposal asks Yaroslav to choose the shorter phone target.
 
 The genre sources give design examples, not evidence for the numerical targets above: [Kingdom Rush early calls](https://wikily.gg/kingdom-rush/game-modes); [Bloons TD 6 freeplay after a winning round](https://teemo.dev/game-design/bloons-td-6/wiki/modes/freeplay/); [Rogue Tower paths and card choices](https://store.steampowered.com/app/1843760/Rogue_Tower/); [Defense Grid placement and multiple solutions](https://store.steampowered.com/app/18500/Defense_Grid_The_Awakening/); [Mindustry waves and resource supply](https://store.steampowered.com/app/1127400/Mindustry/). None establishes a universal session length or decision rate.
+
+## 2. Review of the 8 economy items
+
+| Item | Recommendation | Reason |
+| --- | --- | --- |
+| 1. Early call | Keep at 1 per second, with the 45 s gap | #197 reports 12–19% of earned income in tested settings. Test whether players feel forced to call early. |
+| 2. Kill rewards during a lost wave | Keep | A partial defence still earns money. Check whether losses allow recovery instead of an unwinnable loop. |
+| 3. Refund: 0.7 normally, 1.0 in the same build phase | Keep | Free correction supports touch input. Check that repeated buys and sells cannot produce money or erase meaningful risk. |
+| 4. Peak bonus: 300 every 5 waves | Keep for testing | It gives a clear reward. Measure its share of income and whether it makes peak waves too easy. |
+| 5. Reinforcements | Keep for testing | A timed response can save the line. Measure use, damage prevented, and whether free units replace other choices. |
+| 6. `wave_income` 180 and Stugna 350 | Keep for testing | #197 finds income 120–180 saturated for these bots. #180 found an earlier anti-tank money wall. |
+| 7. Shahed hp 100 and `machine_gun` counter | Keep for testing | The old Igla throughput wall is gone in #189. Check whether air remains a distinct threat across builds. |
+| 8. Line health 100 | Keep for testing | It gives room to recover. Track line damage by wave and check whether mistakes still matter. |
+
+These are recommendations, not new values. The #189 changes were tested together, so their individual effects are not proven.
