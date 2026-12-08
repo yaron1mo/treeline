@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add fibre FPV operator views for review.
+
 2026-12-08 — [Codex] art — Add bomber operator views for review.
 
 2026-12-08 — [Codex] art — Add Stugna views for review.

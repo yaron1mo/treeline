@@ -159,3 +159,14 @@ The action frames show the operator using the controller.
 - `bomber_operator_shoot_01.png`: action pose before the controller input.
 - `bomber_operator_shoot_02.png`: action pose with controller input.
 - `bomber_operator_diagonal.png`: diagonal pose, facing up-left.
+
+## Fibre FPV operator sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The action frames show the operator using the controller.
+
+- `fpv_fibre_operator_idle.png`: idle pose, facing up.
+- `fpv_fibre_operator_shoot_01.png`: action pose before the controller input.
+- `fpv_fibre_operator_shoot_02.png`: action pose with controller input.
+- `fpv_fibre_operator_diagonal.png`: diagonal pose, facing up-left.
