@@ -11,7 +11,8 @@ namespace Treeline.Tests
     {
         static string Data(string name) => File.ReadAllText(Path.Combine(Application.dataPath, "Data", name));
 
-        static BattleRules Rules() => BattleRules.Parse(Data("battle_rules.csv"));
+        // Mechanism tests run at 3 money per second (the #184 test numbers); the shipped value is checked below.
+        static BattleRules Rules() => BattleRules.Parse(Data("battle_rules.csv").Replace("early_call_money_per_s,1,", "early_call_money_per_s,3,"));
 
         static Battle Make(BattleRules rules = null, float budget = 2000f, float line = 1000f)
         {
@@ -31,9 +32,9 @@ namespace Treeline.Tests
         [Test]
         public void TheRules_HaveTheEarlyCallNumbers()
         {
-            var r = Rules();
-            Assert.AreEqual(3f, r.EarlyCallMoneyPerS, 0.001f);
-            Assert.Greater(r.WaveGapS, 10f);
+            var r = BattleRules.Parse(Data("battle_rules.csv"));
+            Assert.AreEqual(1f, r.EarlyCallMoneyPerS, 0.001f, "Yaroslav 2026-12-08 (#197)");
+            Assert.AreEqual(45f, r.WaveGapS, 0.001f, "Yaroslav 2026-12-08 (#197)");
         }
 
         [Test]

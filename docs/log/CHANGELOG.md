@@ -1,3 +1,96 @@
+2026-12-08 — [claude] web demo — Merge the integration branch into #185; refresh Resources/DemoData from the current data (economy #183/#184, #197 settings, test-level waves ×1.3).
+
+2026-12-08 — [claude] art — Decision (Yaroslav): all vehicles use sprite stacking with detail from drawn art. Add tools/art/stack_from_views.py: builds slices from 4 drawn orthographic views (visual hull), renders at any camera angle (default 60°). Self test passes. #199 rewritten: Terra draws the views.
+
+2026-12-08 — [claude] balance — Yaroslav (#197): early_call_money_per_s 3 → 1, wave_gap_s 30 → 45, test-level attacker counts ×1.3 (docs/balance/mistral/test-levels/waves.csv; the old counts are in waves-x1.0.csv). WaveEconomyTests: mechanism tests stay at 3 per s, one test checks the shipped values.
+
+2026-12-08 ? [codex] tests ? Add Unity API signatures to the compile stub for the death effects (#158).
+
+2026-12-08 — [codex] render — Use grey-green goo for the existing death effect (#158).
+
+2026-12-08 — [codex] render — Show the 4 recruits before the preview deaths (#158).
+
+2026-12-08 ? [codex] render ? Adjust the head masks and machine gun start frame after preview review (#158).
+
+2026-12-08 ? [codex] render, game ? Add a death preview scene with 4 buttons and slow motion (#158). Codex changes Game, which Claude owns.
+
+2026-12-08 ? [codex] render ? Add ground splats and fade old debris when the field is full (#158).
+
+2026-12-08 ? [codex] render ? Split recruits into flying parts for explosive deaths (#158). Keep deaths that occur between render frames.
+
+2026-12-08 ? [codex] render ? Add a headless sniper fall, flying helmet, and chunks (#158).
+
+2026-12-08 ? [codex] render ? Add 3 wounds and short body movements before a machine gun fall (#158).
+
+2026-12-08 ? [codex] render ? Use the approved recruit fall frames for rifle deaths and add a small goo puff (#158).
+
+2026-12-08 ? [codex] game, render ? Keep each death event across Sim steps for the render layer (#158). Codex changes Game, which Claude owns.
+
+2026-12-08 — [mistral] balance — #189 rerun of the 8 test levels with the new economy (#183/#184): harness/make_harness_189.py adds the simple #184 active policy (early call after shopping, reinforcements on line damage; new runs.csv columns early_calls/early_bonus/reinforce_calls), test_levels.py gains --suffix, rules-base.csv follows battle_rules.csv for line_health/economy_wave_income (-1). Result: prepare bot 40.00 mean / 40 max, 32/32 runs reach wave 40 at x1 (was 19.0/21, 0/32 in #178); L4 money and L5/L7 Shahed walls gone; early call pays 90/wave = 3510 per run (37% of income); levels run 2-6.5 min of game time (40-wave run ~30 min). Report: docs/balance/mistral/test-levels/report-189.md. No data changes.
+2026-12-08 ? [Codex] art ? Add a vehicle contact sheet and file list for issue #181.
+
+2026-12-08 ? [Codex] art ? Add 8 turret directions for the tanks and IFV.
+
+2026-12-08 ? [Codex] art ? Add separate hull concepts for the tanks and IFV.
+
+2026-12-08 ? [Codex] art ? Add side views and retain 4 vehicle views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add modern tank concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Make the buggy and motorbike crew faces clear for issue #181.
+
+2026-12-08 ? [Codex] art ? Add transport helicopter concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add loaf van concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add IFV concept views with a low hull and wedge nose for issue #181.
+2026-12-08 — [Codex] art — Record the sources for defender concepts.
+
+2026-12-08 — [Codex] art — Give all defender views one shared palette.
+
+2026-12-08 — [Codex] art — Add a 2× defender review sheet.
+
+2026-12-08 — [Codex] art — Add howitzer views for review.
+
+2026-12-08 — [Codex] art — Add grenade ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add machine gun ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add electronic warfare station views for review.
+
+2026-12-08 — [Codex] art — Add fibre FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add bomber operator views for review.
+
+2026-12-08 — [Codex] art — Add Stugna views for review.
+
+2026-12-08 — [Codex] art — Add Igla views for review.
+
+2026-12-08 — [Codex] art — Add grenadier views for review.
+
+2026-12-08 — [Codex] art — Add marksman views for review.
+
+2026-12-08 — [Codex] art — Add recon drone views for review.
+
+2026-12-08 — [Codex] art — Add FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add air defence views for review.
+
+2026-12-08 — [Codex] art — Add anti-tank views for review.
+
+2026-12-08 — [Codex] art — Add mortar views for review.
+
+2026-12-08 — [Codex] art — Add sniper views for review.
+
+2026-12-08 — [Codex] art — Add machine gun views for review.
+
+2026-12-08 — [Codex] art — Add rifle squad views on a 96 px canvas for review.
+
+2026-12-08 — [Codex] art — Add rifle squad concept views for a grid and palette check.
+
+2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
+
+2026-12-08 ? [codex] art ? Add a work-in-progress rifle squad concept for issue #186.
 2026-12-07 ? [codex] tools ? Keep the Unity process handle so the runner can read the Editor exit code.
 
 2026-12-07 ? [codex] build ? Check the WebGL build size against the 60 MB limit. Remove the old output before each build.
@@ -77,6 +170,13 @@
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
 
 # Change log
+
+2026-12-08 — [codex] design — Define the measurement plan for council #183.
+
+2026-12-08 — [codex] design — Propose active play ideas for council #183.
+
+2026-12-08 — [codex] design — Review the economy items for council #183.
+2026-12-08 — [codex] design — Propose pace and balance targets for council #183.
 
 - 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
 

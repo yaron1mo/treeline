@@ -69,6 +69,62 @@ namespace Treeline.Render
         readonly List<Texture2D> infantryTextures = new List<Texture2D>();
         readonly Dictionary<string, Sprite[]> fallPoses = new Dictionary<string, Sprite[]>();
         Texture2D atlasTexture;
+        Sprite[] approvedRecruitDeath;
+        Sprite[] headlessRecruitDeath;
+
+        public Sprite HeadlessRecruitDeath(int frame)
+        {
+            if (headlessRecruitDeath == null) headlessRecruitDeath = new Sprite[6];
+            if (headlessRecruitDeath[frame] == null)
+            {
+                var source = ApprovedRecruitDeath(frame).texture;
+                var pixels = source.GetPixels32();
+                int[] headBottom = { 51, 35, 30, 37, 37, 37 };
+                for (int y = 0; y < source.height; y++)
+                    for (int x = 20; x < 60 && x < source.width; x++)
+                        if (source.height - 1 - y <= headBottom[frame]) pixels[y * source.width + x] = new Color32(0, 0, 0, 0);
+                var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+                texture.filterMode = FilterMode.Point;
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                infantryTextures.Add(texture);
+                headlessRecruitDeath[frame] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+            }
+            return headlessRecruitDeath[frame];
+        }
+        Sprite[] approvedWounds;
+
+        public Sprite ApprovedWound(int index)
+        {
+            if (approvedWounds == null) approvedWounds = new Sprite[3];
+            if (approvedWounds[index] == null)
+            {
+                var texture = Resources.Load<Texture2D>("Art/Units/approved_recruit_wound_" + (index + 1).ToString("00"));
+                if (texture == null) throw new InvalidOperationException("Missing recruit wound " + index);
+                texture.filterMode = FilterMode.Point;
+                approvedWounds[index] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+            }
+            return approvedWounds[index];
+        }
+
+        public Sprite ApprovedRecruitDeath(int frame)
+        {
+            if (approvedRecruitDeath == null)
+            {
+                approvedRecruitDeath = new Sprite[6];
+                for (int i = 0; i < approvedRecruitDeath.Length; i++)
+                {
+                    var texture = Resources.Load<Texture2D>("Art/Units/approved_recruit_death_" + i.ToString("00"));
+                    if (texture == null) throw new InvalidOperationException("Missing recruit death frame " + i);
+                    texture.filterMode = FilterMode.Point;
+                    approvedRecruitDeath[i] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+                }
+            }
+            return approvedRecruitDeath[Mathf.Clamp(frame, 0, 5)];
+        }
 
         public UnitSpriteAtlas()
         {
@@ -450,6 +506,12 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            if (headlessRecruitDeath != null)
+                foreach (var sprite in headlessRecruitDeath) if (sprite != null) UnityEngine.Object.Destroy(sprite);
+            if (approvedWounds != null)
+                foreach (var sprite in approvedWounds) if (sprite != null) UnityEngine.Object.Destroy(sprite);
+            if (approvedRecruitDeath != null)
+                foreach (var sprite in approvedRecruitDeath) UnityEngine.Object.Destroy(sprite);
             foreach (var frames in terraFrames.Values)
                 foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
             terraFrames.Clear();

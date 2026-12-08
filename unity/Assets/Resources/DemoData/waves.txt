@@ -1,143 +1,143 @@
 wave,unit,count,delay_s,interval_s,notes,group,direction
 1,recruit,1,0.0,1.5,,main,centre
 2,recruit,1,0.0,1.5,,main,centre
-3,recruit,2,0.0,1.5,,main,centre
-4,recruit,2,0.0,1.4,,main,centre
+3,recruit,3,0.0,1.5,,main,centre
+4,recruit,3,0.0,1.4,,main,centre
 4,regular,1,0.0,0.8,,reg,centre
-5,recruit,2,0.0,1.4,recruits + regulars,main,centre
+5,recruit,3,0.0,1.4,recruits + regulars,main,centre
 5,regular,1,0.0,0.8,recruits + regulars,reg,centre
-6,recruit,2,0.0,1.4,,main,centre
+6,recruit,3,0.0,1.4,,main,centre
 6,buggy,1,0.0,0.8,,veh,left
-7,recruit,2,0.0,1.4,,main,centre
+7,recruit,3,0.0,1.4,,main,centre
 7,motorbike,1,2.0,0.8,,veh,left
-8,recruit,2,0.0,1.3,,main,centre
+8,recruit,3,0.0,1.3,,main,centre
 8,regular,1,0.0,0.8,,reg,centre
-9,recruit,3,0.0,1.2,,main,centre
+9,recruit,4,0.0,1.2,,main,centre
 9,buggy,1,0.0,0.8,,veh,left
-10,recruit,3,0.0,1.2,+ buggies/motorbikes,main,centre
+10,recruit,4,0.0,1.2,+ buggies/motorbikes,main,centre
 10,regular,1,0.0,0.8,+ buggies/motorbikes,reg,centre
 10,motorbike,1,2.0,0.8,+ buggies/motorbikes,veh,left
 10,recon_uav,1,0.0,0.8,+ buggies/motorbikes,air,centre
-11,recruit,3,0.0,1.2,,main,centre
+11,recruit,4,0.0,1.2,,main,centre
 11,special_forces,1,0.0,0.8,,sf,right
-12,recruit,3,0.0,1.2,,main,centre
+12,recruit,4,0.0,1.2,,main,centre
 12,special_forces,1,0.0,0.8,,sf,right
-13,recruit,3,0.0,1.1,,main,centre
+13,recruit,4,0.0,1.1,,main,centre
 13,special_forces,1,2.0,0.8,,sf,right
-14,recruit,4,0.0,1.1,,main,centre
+14,recruit,5,0.0,1.1,,main,centre
 14,special_forces,1,0.0,0.8,,sf,right
-15,recruit,4,0.0,1.1,+ special forces,main,centre
-15,special_forces,2,0.0,0.8,+ special forces,sf,right
+15,recruit,5,0.0,1.1,+ special forces,main,centre
+15,special_forces,3,0.0,0.8,+ special forces,sf,right
 15,buggy,1,2.0,0.8,+ special forces,veh,centre
-16,recruit,4,0.0,1.1,,main,centre
+16,recruit,5,0.0,1.1,,main,centre
 16,old_tank,1,0.0,0.8,,arm,centre
-17,recruit,4,0.0,1.0,,main,centre
+17,recruit,5,0.0,1.0,,main,centre
 17,special_forces,1,0.0,0.8,,sf,right
 17,old_tank,1,0.0,0.8,,arm,centre
-18,recruit,5,0.0,1.0,,main,centre
+18,recruit,7,0.0,1.0,,main,centre
 18,ifv,1,0.0,0.8,,arm,right
-19,recruit,5,0.0,0.9,,main,centre
+19,recruit,7,0.0,0.9,,main,centre
 19,special_forces,1,0.0,0.8,,sf,right
 19,ifv,1,0.0,0.8,,arm,centre
-20,recruit,5,0.0,0.9,"+ armour (old tank, IFV)",main,centre
-20,special_forces,2,0.0,0.8,"+ armour (old tank, IFV)",sf,right
+20,recruit,7,0.0,0.9,"+ armour (old tank, IFV)",main,centre
+20,special_forces,3,0.0,0.8,"+ armour (old tank, IFV)",sf,right
 20,ifv,1,0.0,0.8,"+ armour (old tank, IFV)",arm,centre
 20,old_tank,1,2.0,0.8,"+ armour (old tank, IFV)",arm,right
 20,recon_uav,1,0.0,0.8,"+ armour (old tank, IFV)",air,centre
-21,recruit,5,0.0,1.0,,main,centre
+21,recruit,7,0.0,1.0,,main,centre
 21,one_way_drone,1,6.0,2.5,,raid,centre
-22,recruit,5,0.0,0.9,,main,centre
+22,recruit,7,0.0,0.9,,main,centre
 22,one_way_drone,1,6.0,2.5,,raid,centre
 22,fpv,1,0.0,0.8,,air,right
-23,recruit,6,0.0,0.9,,main,centre
+23,recruit,8,0.0,0.9,,main,centre
 23,special_forces,1,0.0,0.8,,sf,right
 23,one_way_drone,1,6.0,2.5,,raid,centre
-24,recruit,6,0.0,0.9,,main,centre
-24,one_way_drone,2,6.0,2.5,,raid,centre
-24,fpv,2,0.0,0.8,,air,right
-25,recruit,6,0.0,0.8,Shahed raid level,main,centre
-25,special_forces,2,2.0,0.8,Shahed raid level,sf,right
-25,one_way_drone,2,6.0,2.5,Shahed raid level,raid,centre
-25,fpv,2,0.0,0.8,Shahed raid level,air,right
+24,recruit,8,0.0,0.9,,main,centre
+24,one_way_drone,3,6.0,2.5,,raid,centre
+24,fpv,3,0.0,0.8,,air,right
+25,recruit,8,0.0,0.8,Shahed raid level,main,centre
+25,special_forces,3,2.0,0.8,Shahed raid level,sf,right
+25,one_way_drone,3,6.0,2.5,Shahed raid level,raid,centre
+25,fpv,3,0.0,0.8,Shahed raid level,air,right
 25,recon_uav,1,2.0,0.8,Shahed raid level,air,centre
-26,recruit,6,0.0,0.9,,main,centre
-26,special_forces,2,0.0,0.8,,sf,right
+26,recruit,8,0.0,0.9,,main,centre
+26,special_forces,3,0.0,0.8,,sf,right
 26,ifv,1,0.0,0.8,,arm,centre
 26,buggy,1,0.0,0.8,,veh,left
-27,recruit,7,0.0,0.8,,main,centre
-27,special_forces,2,0.0,0.8,,sf,right
+27,recruit,9,0.0,0.8,,main,centre
+27,special_forces,3,0.0,0.8,,sf,right
 27,old_tank,1,0.0,0.8,,arm,centre
-28,recruit,7,0.0,0.8,,main,centre
-28,special_forces,2,0.0,0.8,,sf,right
+28,recruit,9,0.0,0.8,,main,centre
+28,special_forces,3,0.0,0.8,,sf,right
 28,ifv,1,0.0,0.8,,arm,right
 28,motorbike,1,2.0,0.8,,veh,right
-29,recruit,8,0.0,0.8,,main,centre
-29,special_forces,2,0.0,0.8,,sf,right
+29,recruit,10,0.0,0.8,,main,centre
+29,special_forces,3,0.0,0.8,,sf,right
 29,old_tank,1,2.0,0.8,,arm,left
 29,recon_uav,1,0.0,0.8,,air,centre
-30,recruit,8,0.0,0.8,mixed ground peak,main,centre
-30,special_forces,3,0.0,0.8,mixed ground peak,sf,right
+30,recruit,10,0.0,0.8,mixed ground peak,main,centre
+30,special_forces,4,0.0,0.8,mixed ground peak,sf,right
 30,ifv,1,0.0,0.8,mixed ground peak,arm,centre
 30,old_tank,1,2.0,0.8,mixed ground peak,arm,left
 30,buggy,1,3.0,0.8,mixed ground peak,veh,left
 30,recon_uav,1,0.0,0.8,mixed ground peak,air,centre
-31,recruit,4,0.0,1.1,,main,centre
-31,one_way_drone,2,4.0,2.5,,raid,centre
-31,fpv,2,0.0,0.8,,air,right
-32,recruit,4,0.0,1.0,,main,centre
+31,recruit,5,0.0,1.1,,main,centre
+31,one_way_drone,3,4.0,2.5,,raid,centre
+31,fpv,3,0.0,0.8,,air,right
+32,recruit,5,0.0,1.0,,main,centre
 32,special_forces,1,0.0,0.8,,sf,right
-32,one_way_drone,2,4.0,2.5,,raid,centre
-32,fpv,2,0.0,0.8,,air,right
+32,one_way_drone,3,4.0,2.5,,raid,centre
+32,fpv,3,0.0,0.8,,air,right
 32,recon_uav,1,0.0,0.8,,air,centre
-33,recruit,5,0.0,0.9,,main,centre
-33,one_way_drone,2,4.0,2.5,,raid,centre
-33,fpv,3,0.0,0.8,,air,right
-34,recruit,5,0.0,0.9,,main,centre
-34,special_forces,2,0.0,0.8,,sf,right
-34,one_way_drone,3,4.0,2.5,,raid,centre
-34,fpv,3,0.0,0.8,,air,right
+33,recruit,7,0.0,0.9,,main,centre
+33,one_way_drone,3,4.0,2.5,,raid,centre
+33,fpv,4,0.0,0.8,,air,right
+34,recruit,7,0.0,0.9,,main,centre
+34,special_forces,3,0.0,0.8,,sf,right
+34,one_way_drone,4,4.0,2.5,,raid,centre
+34,fpv,4,0.0,0.8,,air,right
 34,recon_uav,1,2.0,0.8,,air,centre
-35,recruit,5,0.0,0.9,mostly air: Shahed + FPV,main,centre
-35,one_way_drone,3,4.0,2.5,mostly air: Shahed + FPV,raid,centre
-35,fpv,4,0.0,0.8,mostly air: Shahed + FPV,air,right
+35,recruit,7,0.0,0.9,mostly air: Shahed + FPV,main,centre
+35,one_way_drone,4,4.0,2.5,mostly air: Shahed + FPV,raid,centre
+35,fpv,5,0.0,0.8,mostly air: Shahed + FPV,air,right
 35,recon_uav,1,0.0,0.8,mostly air: Shahed + FPV,air,centre
-36,recruit,5,0.0,0.9,,main,centre
-36,special_forces,2,0.0,0.8,,sf,right
+36,recruit,7,0.0,0.9,,main,centre
+36,special_forces,3,0.0,0.8,,sf,right
 36,old_tank,1,0.0,0.8,,arm,centre
 36,ifv,1,2.0,0.8,,arm,left
 36,buggy,1,3.0,0.8,,veh,left
-36,one_way_drone,2,4.0,2.5,,raid,centre
-36,fpv,2,0.0,0.8,,air,right
-37,recruit,6,0.0,0.8,,main,centre
-37,special_forces,2,0.0,0.8,,sf,right
+36,one_way_drone,3,4.0,2.5,,raid,centre
+36,fpv,3,0.0,0.8,,air,right
+37,recruit,8,0.0,0.8,,main,centre
+37,special_forces,3,0.0,0.8,,sf,right
 37,old_tank,1,0.0,0.8,,arm,centre
 37,ifv,1,2.0,0.8,,arm,left
-37,one_way_drone,2,4.0,2.5,,raid,centre
-37,fpv,3,0.0,0.8,,air,right
+37,one_way_drone,3,4.0,2.5,,raid,centre
+37,fpv,4,0.0,0.8,,air,right
 37,recon_uav,1,0.0,0.8,,air,centre
-38,recruit,7,0.0,0.8,,main,centre
-38,special_forces,3,0.0,0.8,,sf,right
+38,recruit,9,0.0,0.8,,main,centre
+38,special_forces,4,0.0,0.8,,sf,right
 38,modern_tank,1,0.0,0.8,,arm,centre
 38,ifv,1,2.0,0.8,,arm,left
-38,one_way_drone,2,4.0,2.5,,raid,centre
-38,fpv,3,0.0,0.8,,air,right
+38,one_way_drone,3,4.0,2.5,,raid,centre
+38,fpv,4,0.0,0.8,,air,right
 38,helicopter,1,6.0,0.8,,air,centre
-39,recruit,7,0.0,0.8,,main,centre
-39,special_forces,2,0.0,0.8,,sf,right
+39,recruit,9,0.0,0.8,,main,centre
+39,special_forces,3,0.0,0.8,,sf,right
 39,modern_tank,1,0.0,0.8,,arm,left
 39,old_tank,1,2.0,0.8,,arm,centre
 39,ifv,1,3.0,0.8,,arm,left
-39,one_way_drone,3,4.0,2.5,,raid,centre
-39,fpv,3,0.0,0.8,,air,right
+39,one_way_drone,4,4.0,2.5,,raid,centre
+39,fpv,4,0.0,0.8,,air,right
 39,recon_uav,1,0.0,0.8,,air,centre
 39,helicopter,1,6.0,0.8,,air,centre
-40,recruit,8,0.0,0.8,everything,main,centre
-40,special_forces,3,0.0,0.8,everything,sf,right
+40,recruit,10,0.0,0.8,everything,main,centre
+40,special_forces,4,0.0,0.8,everything,sf,right
 40,modern_tank,1,0.0,0.8,everything,arm,centre
 40,old_tank,1,2.0,0.8,everything,arm,left
 40,ifv,1,3.0,0.8,everything,arm,left
 40,buggy,1,4.0,0.8,everything,veh,left
-40,one_way_drone,3,4.0,2.5,everything,raid,centre
-40,fpv,4,0.0,0.8,everything,air,right
+40,one_way_drone,4,4.0,2.5,everything,raid,centre
+40,fpv,5,0.0,0.8,everything,air,right
 40,recon_uav,1,0.0,0.8,everything,air,centre
 40,helicopter,1,6.0,0.8,everything,air,centre

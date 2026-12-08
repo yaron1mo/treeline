@@ -26,6 +26,11 @@ namespace Treeline.Render
             public SpriteRenderer MuzzleFlash;
             public Vector2 BloodDirection;
             public float DeathStarted;
+            public bool ApprovedFall;
+            public bool MachineGunFall;
+            public bool Headshot;
+            public bool Explosive;
+            public SpriteRenderer[] Wounds;
             public int DeathVariant;
             public bool HelmetComesOff;
             public Vector3 HelmetLanding;
@@ -49,6 +54,21 @@ namespace Treeline.Render
             public float CreatedAt;
         }
 
+        sealed class Debris
+        {
+            public GameObject Root;
+            public Transform Shadow;
+            public SpriteRenderer Body;
+            public Vector3 Position;
+            public Vector2 Velocity;
+            public float Height, VerticalSpeed, Spin, Age;
+            public bool Landed;
+        }
+        readonly List<Debris> debris = new List<Debris>();
+        readonly List<Vector3> splatLocations = new List<Vector3>();
+        readonly Dictionary<string, Sprite> goreSprites = new Dictionary<string, Sprite>();
+        const int MaxDebris = 160;
+
         readonly Dictionary<int, Visual> live = new Dictionary<int, Visual>();
         readonly List<int> missing = new List<int>();
         readonly List<Visual> showroom = new List<Visual>();
@@ -60,6 +80,8 @@ namespace Treeline.Render
         bool bloodEnabled;
         Texture2D bloodTexture;
         Sprite bloodSprite;
+        Texture2D gooTexture;
+        Sprite gooSprite;
         Texture2D spiritTexture;
         Sprite spiritSprite;
         Texture2D muzzleTexture;
@@ -70,6 +92,7 @@ namespace Treeline.Render
         BattlefieldEffects effects;
         readonly Dictionary<int, float> previousShotTimes = new Dictionary<int, float>();
         readonly Dictionary<int, Projectile> priorProjectiles = new Dictionary<int, Projectile>();
+        readonly Dictionary<int, DeathEvent> pendingDeaths = new Dictionary<int, DeathEvent>();
         readonly Dictionary<int, Attacker> priorAttackers = new Dictionary<int, Attacker>();
         readonly List<int> gone = new List<int>();
         float dustClock;
@@ -82,6 +105,7 @@ namespace Treeline.Render
         float widthMetres = 200f, heightMetres = 400f;
         bool showCatalog = true;
         bool ready;
+        bool deathPreview;
 
         public void Initialize(float width, float height)
         {
@@ -112,6 +136,7 @@ namespace Treeline.Render
             previousShotTimes.Clear();
             priorProjectiles.Clear();
             priorAttackers.Clear();
+            pendingDeaths.Clear();
             dustClock = 0f;
             lastShotClock = 0f;
             killStreak = 0;
@@ -121,6 +146,8 @@ namespace Treeline.Render
             battle = current;
             ShowPreview(current == null && showCatalog);
         }
+
+        public void RecordDeath(DeathEvent death) { pendingDeaths[death.AttackerId] = death; }
 
         public bool CatalogEnabled => showCatalog;
 
@@ -204,7 +231,26 @@ namespace Treeline.Render
 
         void Update()
         {
-            if (!ready || battle == null) return;
+            if (!ready || (battle == null && !deathPreview)) return;
+
+            UpdateDebris(Time.deltaTime);
+            if (corpses.Count > 80)
+            {
+                var oldest = corpses[0];
+                if (oldest == null) corpses.RemoveAt(0);
+                else
+                {
+                    var renderer = oldest.GetComponentInChildren<SpriteRenderer>();
+                    if (renderer != null)
+                    {
+                        Color color = renderer.color;
+                        color.a -= Time.deltaTime;
+                        renderer.color = color;
+                        if (color.a <= 0f) { Destroy(oldest); corpses.RemoveAt(0); }
+                    }
+                    else { Destroy(oldest); corpses.RemoveAt(0); }
+                }
+            }
 
             for (int i = bloodMarks.Count - 1; i >= 0; i--)
             {
@@ -241,10 +287,16 @@ namespace Treeline.Render
                 {
                     Destroy(fallen.Spirit.gameObject);
                     corpses.Add(fallen.Root);
+                    if (corpses.Count > 160)
+                    {
+                        if (corpses[0] != null) Destroy(corpses[0]);
+                        corpses.RemoveAt(0);
+                    }
                     falling.RemoveAt(i);
                 }
             }
 
+            if (battle == null) return;
             missing.Clear();
             foreach (int key in live.Keys) missing.Add(key);
 
@@ -345,17 +397,116 @@ namespace Treeline.Render
                     live.TryGetValue(key, out var fallen) &&
                     (fallen.UnitId == "recruit" || fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
                 {
-                    fallen.BloodDirection = FindImpactDirection(former);
+                    fallen.BloodDirection = pendingDeaths.TryGetValue(key, out var death)
+                        ? new Vector2(death.DirX, -death.DirY) : FindImpactDirection(former);
+                    if (fallen.UnitId == "recruit" && pendingDeaths.TryGetValue(key, out var hit))
+                    {
+                        fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
+                        fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
+                        fallen.Explosive = hit.Cause == DeathCause.Explosive;
+                        fallen.ApprovedFall = hit.Cause == DeathCause.Rifle || hit.Cause == DeathCause.Sniper || fallen.MachineGunFall || fallen.Explosive;
+                    }
                     BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
+                pendingDeaths.Remove(key);
             }
+            // A unit can spawn and die between two render frames.
+            foreach (var hit in pendingDeaths.Values)
+            {
+                if (hit.UnitId != "recruit") continue;
+                Visual fallen = Spawn(hit.UnitId, hit.AttackerId, new Vector2(hit.X, hit.Y), true);
+                if (fallen == null) continue;
+                fallen.BloodDirection = new Vector2(hit.DirX, -hit.DirY);
+                fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
+                fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
+                fallen.Explosive = hit.Cause == DeathCause.Explosive;
+                fallen.ApprovedFall = true;
+                BeginFall(fallen, hit.AttackerId);
+            }
+            pendingDeaths.Clear();
+        }
+
+        public void StartDeathPreview()
+        {
+            Initialize(100f, 40f);
+            deathPreview = true;
+            ShowPreview(false);
+            for (int i = 0; i < 4; i++) ResetPreviewRecruit(i);
+        }
+
+        void ResetPreviewRecruit(int index)
+        {
+            int key = -100 - index;
+            if (live.TryGetValue(key, out var previous) && previous.Root != null) Destroy(previous.Root);
+            var visual = Spawn("recruit", key, new Vector2(20f + index * 20f, 20f), true);
+            if (visual != null) live[key] = visual;
+        }
+
+        public void PreviewDeath(int index)
+        {
+            if (index < 0 || index > 3) return;
+            int key = -100 - index;
+            if (!live.TryGetValue(key, out var fallen))
+            {
+                ResetPreviewRecruit(index);
+                if (!live.TryGetValue(key, out fallen)) return;
+            }
+            fallen.BloodDirection = Vector2.right;
+            fallen.ApprovedFall = true;
+            fallen.MachineGunFall = index == 1;
+            fallen.Headshot = index == 2;
+            fallen.Explosive = index == 3;
+            BeginFall(fallen, key);
         }
 
         void BeginFall(Visual fallen, int key)
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
             fallen.DeathStarted = Time.time;
+            if (fallen.ApprovedFall)
+            {
+                fallen.Spirit = CreateSpirit(fallen.Root.transform);
+                fallen.Spirit.gameObject.SetActive(false);
+                fallen.Body.sprite = fallen.Explosive ? GoreSprite("lower-body") : fallen.Headshot ? sprites.HeadlessRecruitDeath(0) : sprites.ApprovedRecruitDeath(0);
+                if (fallen.Explosive)
+                {
+                    Vector3 origin = fallen.Root.transform.localPosition;
+                    Vector2 away = fallen.BloodDirection.sqrMagnitude > 0.001f ? fallen.BloodDirection.normalized : Vector2.up;
+                    Vector2 side = new Vector2(-away.y, away.x);
+                    ThrowPart("upper-body-rifle", origin, away + side * 0.3f, 4f, key);
+                    ThrowPart("helmet", origin, away - side * 0.5f, 5f, key + 1);
+                    ThrowPart("rifle", origin, away + side, 4.5f, key + 2);
+                    string[] chunks = { "chunk-01", "chunk-02-bone", "chunk-03-cloth", "chunk-04-snout", "chunk-05", "chunk-06-bone" };
+                    for (int i = 0; i < chunks.Length; i++)
+                        ThrowPart(chunks[i], origin, away + side * ((i - 2.5f) * 0.35f), 2f + i * 0.4f, key + i);
+                }
+                if (fallen.Headshot)
+                {
+                    Vector3 origin = fallen.Root.transform.localPosition + Vector3.up * 2f;
+                    if (bloodEnabled) AddGooPuff(origin, fallen.BloodDirection);
+                    ThrowPart("helmet", origin, new Vector2(1f, 1f), 5f, key);
+                    for (int i = 0; i < 4; i++)
+                        ThrowPart(i % 2 == 0 ? "chunk-01" : "chunk-02-bone", origin,
+                            new Vector2(i - 1.5f, 1f), 2f + i * 0.3f, key + i);
+                }
+                if (fallen.MachineGunFall)
+                {
+                    fallen.Wounds = new SpriteRenderer[3];
+                    for (int i = 0; i < fallen.Wounds.Length; i++)
+                    {
+                        var part = CreatePart(fallen.Body.transform, sprites.ApprovedWound(i), "Wound");
+                        part.localPosition = new Vector3((i - 1) * 0.55f, 0.1f + (i % 2) * 0.5f, 0f);
+                        fallen.Wounds[i] = part.GetComponent<SpriteRenderer>();
+                        fallen.Wounds[i].sortingOrder = 20;
+                        fallen.Wounds[i].enabled = false;
+                    }
+                }
+                if (bloodEnabled) AddGooPuff(fallen.Root.transform.localPosition, fallen.BloodDirection);
+                falling.Add(fallen);
+                live.Remove(key);
+                return;
+            }
             if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
@@ -401,6 +552,32 @@ namespace Treeline.Render
         void UpdateFallPose(Visual fallen, float elapsed)
         {
             Transform body = fallen.Body.transform;
+            if (fallen.ApprovedFall)
+            {
+                if (fallen.Explosive)
+                {
+                    body.localRotation = Quaternion.Euler(0f, 0f, Mathf.Min(1f, elapsed / 0.3f) * 60f);
+                    if (elapsed >= 0.3f) fallen.Body.sortingOrder = 16;
+                    return;
+                }
+                float delay = fallen.Headshot ? 0.3f : fallen.MachineGunFall ? 0.18f : 0f;
+                if (fallen.Headshot && elapsed < delay) return;
+                if (fallen.MachineGunFall && elapsed < delay)
+                {
+                    for (int i = 0; i < fallen.Wounds.Length; i++) fallen.Wounds[i].enabled = elapsed >= i * 0.06f;
+                    float jerk = Mathf.Floor(elapsed / 0.06f) % 2f == 0f ? 1f : -1f;
+                    body.localPosition = new Vector3(jerk * 12f / 80f, 0f, 0f);
+                }
+                else
+                {
+                    body.localPosition = Vector3.zero;
+                    if (fallen.Wounds != null) foreach (var wound in fallen.Wounds) wound.enabled = false;
+                    int frame = Mathf.Min(5, Mathf.FloorToInt((elapsed - delay) * 10f));
+                    fallen.Body.sprite = fallen.Headshot ? sprites.HeadlessRecruitDeath(frame) : sprites.ApprovedRecruitDeath(frame);
+                    if (elapsed >= delay + 0.5f) fallen.Body.sortingOrder = 17;
+                }
+                return;
+            }
             if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Body.sprite = sprites.TerraFrame(fallen.UnitId, "diagonal_backfall", Mathf.Min(5, Mathf.FloorToInt(elapsed * 8f)));
@@ -467,6 +644,110 @@ namespace Treeline.Render
                 fallen.Helmet.localRotation = Quaternion.Euler(0f, 0f, flight * 70f);
                 fallen.Snout.localPosition = new Vector3(-flight * 8.5f, -1.5f + Mathf.Sin(flight * Mathf.PI) * 2f, 0f);
             }
+        }
+
+        Sprite GoreSprite(string name)
+        {
+            if (goreSprites.TryGetValue(name, out var sprite)) return sprite;
+            if (name == "rifle")
+            {
+                var source = sprites.ApprovedRecruitDeath(5).texture;
+                sprite = Sprite.Create(source, new Rect(13, 5, 15, 20), new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+                goreSprites[name] = sprite;
+                return sprite;
+            }
+            var texture = Resources.Load<Texture2D>("Art/Units/approved_gore_" + name);
+            if (texture == null) return null;
+            texture.filterMode = FilterMode.Point;
+            sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+            goreSprites[name] = sprite;
+            return sprite;
+        }
+
+        void ThrowPart(string name, Vector3 position, Vector2 direction, float speed, int seed)
+        {
+            var sprite = GoreSprite(name);
+            if (sprite == null) return;
+            if (debris.Count >= MaxDebris)
+            {
+                Destroy(debris[0].Root);
+                debris.RemoveAt(0);
+            }
+            var root = new GameObject("Debris " + name);
+            root.transform.SetParent(transform, false);
+            var shadow = CreatePart(root.transform, sprite, "Shadow");
+            var shadowRenderer = shadow.GetComponent<SpriteRenderer>();
+            shadowRenderer.color = new Color(0.08f, 0.10f, 0.07f, 0.3f);
+            shadowRenderer.sortingOrder = 16;
+            var body = CreatePart(root.transform, sprite, "Part");
+            var renderer = body.GetComponent<SpriteRenderer>();
+            renderer.sortingOrder = 18;
+            debris.Add(new Debris { Root = root, Shadow = shadow, Body = renderer, Position = position,
+                Velocity = direction.normalized * speed * 2.5f, Height = 0.5f, VerticalSpeed = 5f + (seed & 3) * 0.5f,
+                Spin = (seed % 2 == 0 ? 1f : -1f) * 180f });
+        }
+
+        void UpdateDebris(float dt)
+        {
+            foreach (var part in debris)
+            {
+                if (part.Root == null) continue;
+                part.Age += dt;
+                if (!part.Landed)
+                {
+                    part.Position += (Vector3)(part.Velocity * dt);
+                    part.Height += part.VerticalSpeed * dt;
+                    part.VerticalSpeed -= 12f * dt;
+                    if (part.Height <= 0f)
+                    {
+                        part.Height = 0f;
+                        if (part.VerticalSpeed < -2f) part.VerticalSpeed = -part.VerticalSpeed * 0.3f;
+                        else
+                        {
+                            part.VerticalSpeed = 0f; part.Landed = true; part.Body.sortingOrder = 16;
+                            if (bloodEnabled) splatLocations.Add(part.Position);
+                        }
+                        part.Velocity *= 0.45f;
+                    }
+                    part.Body.transform.Rotate(0f, 0f, part.Spin * dt);
+                }
+                else
+                {
+                    part.Position += (Vector3)(part.Velocity * dt);
+                    part.Velocity *= Mathf.Exp(-5f * dt);
+                }
+                part.Root.transform.localPosition = part.Position;
+                part.Body.transform.localPosition = Vector3.up * part.Height;
+                part.Shadow.localPosition = new Vector3(part.Height * 0.5f, -part.Height * 0.25f, 0f);
+                Color tint = part.Landed ? new Color(0.72f, 0.72f, 0.68f, 1f) : Color.white;
+                if (debris.Count > 120 && part == debris[0]) tint.a = Mathf.Max(0f, part.Body.color.a - dt);
+                part.Body.color = tint;
+            }
+            if (debris.Count > 120 && debris[0].Body.color.a <= 0f)
+            {
+                Destroy(debris[0].Root);
+                debris.RemoveAt(0);
+            }
+            foreach (var location in splatLocations) AddGroundSplat(location);
+            splatLocations.Clear();
+        }
+
+        void AddGroundSplat(Vector3 position)
+        {
+            var sprite = GoreSprite("splat-" + (1 + debris.Count % 3).ToString("00"));
+            if (sprite == null) return;
+            if (debris.Count >= MaxDebris) { Destroy(debris[0].Root); debris.RemoveAt(0); }
+            var root = new GameObject("Goo splat");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = position;
+            var body = CreatePart(root.transform, sprite, "Splat");
+            var renderer = body.GetComponent<SpriteRenderer>();
+            renderer.sortingOrder = 15;
+            renderer.color = new Color(0.65f, 0.65f, 0.60f, 0.8f);
+            var shadow = new GameObject("No shadow");
+            shadow.transform.SetParent(root.transform, false);
+            debris.Add(new Debris { Root = root, Shadow = shadow.transform, Body = renderer, Position = position, Landed = true });
         }
 
         void BeginInfantryShot(Visual visual)
@@ -594,6 +875,8 @@ namespace Treeline.Render
                 if (mark.Root != null) Destroy(mark.Root);
             bloodMarks.Clear();
             detachedSnouts.Clear();
+            foreach (var part in debris) if (part.Root != null) Destroy(part.Root);
+            debris.Clear();
         }
 
         void RegisterKill(float time)
@@ -625,6 +908,32 @@ namespace Treeline.Render
             return direction;
         }
 
+        void AddGooPuff(Vector3 position, Vector2 impactDirection)
+        {
+            if (gooSprite == null)
+            {
+                gooTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                gooTexture.filterMode = FilterMode.Point;
+                var pixels = new Color32[16];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(100, 112, 91, 220);
+                gooTexture.SetPixels32(pixels);
+                gooTexture.Apply();
+                gooSprite = Sprite.Create(gooTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 2f);
+            }
+            AddBlood(position, impactDirection);
+            var mark = bloodMarks[bloodMarks.Count - 1];
+            foreach (var drop in mark.Drops)
+            {
+                drop.localScale *= 0.2f;
+                drop.GetComponent<SpriteRenderer>().sprite = gooSprite;
+            }
+            for (int i = 0; i < mark.Targets.Length; i++)
+            {
+                mark.Targets[i] *= 0.2f;
+                mark.Scales[i] *= 0.2f;
+            }
+        }
+
         void AddBlood(Vector3 position, Vector2 impactDirection)
         {
             if (bloodSprite == null)
@@ -637,7 +946,7 @@ namespace Treeline.Render
                 {
                     int dx = x * 2 - 7;
                     int dy = y * 2 - 7;
-                    if (dx * dx + dy * dy <= 40) pixels[y * 8 + x] = new Color32(198, 26, 37, 230);
+                    if (dx * dx + dy * dy <= 40) pixels[y * 8 + x] = new Color32(100, 112, 91, 230);
                 }
                 bloodTexture.SetPixels32(pixels);
                 bloodTexture.Apply();
@@ -741,6 +1050,10 @@ namespace Treeline.Render
         void OnDestroy()
         {
             ClearVisuals();
+            foreach (var sprite in goreSprites.Values) if (sprite != null) Destroy(sprite);
+            goreSprites.Clear();
+            if (gooSprite != null) Destroy(gooSprite);
+            if (gooTexture != null) Destroy(gooTexture);
             if (bloodSprite != null) Destroy(bloodSprite);
             if (bloodTexture != null) Destroy(bloodTexture);
             if (spiritSprite != null) Destroy(spiritSprite);
