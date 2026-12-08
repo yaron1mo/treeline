@@ -214,3 +214,5 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `howitzer_shoot_01.png`: firing view before the muzzle flash.
 - `howitzer_shoot_02.png`: firing view with the muzzle flash.
 - `howitzer_diagonal.png`: diagonal view, facing up-left.
+
+`review-sheet-2x.png`: all defender sprite views at 2× scale on `#677a4b`.
