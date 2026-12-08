@@ -24,7 +24,7 @@ namespace Treeline.Tests
             var table = ObstacleTable.Parse(Data("obstacles.csv"));
             var s = new Setup { Grid = new NavGrid(field, table), Vision = new VisionMap(field, table) };
             s.Battle = new Battle(s.Grid, UnitTable.Parse(Data("units.csv")), 5000f, s.Vision,
-                ArmourTable.Parse(Data("armour.csv")), lineHealth, 1, BattleRules.Parse(Data("battle_rules.csv")));
+                ArmourTable.Parse(Data("armour.csv")), lineHealth, 1, BattleRules.Parse(Data("battle_rules.csv") + "attacker_move_mult,1,mechanism test at the units.csv speed\n"));
             return s;
         }
 

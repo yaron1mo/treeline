@@ -1,5 +1,452 @@
+2026-12-08 — [claude] agents — Rewrite status.md as a full handover (decisions, waiting items, running work, web demo, infrastructure); old entries moved to status-archive-2026-12.md. cto.md: new section 0 "Session size" (#218).
+
+2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
+
+2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
+
+2026-12-08 — [claude] council — Add docs/design/council/synthesis-183.md (Astra + Mistral Large 4 + time sweep #205, decisions for Yaroslav).
+2026-12-08 — [codex] render — Use the idle pose for the second rifle squad shooting frame.
+
+2026-12-08 — [codex] tools — Add a demo wave option for play-mode captures. Add 2 review images.
+
+2026-12-08 — [codex] game — Read the debug key from GUI events so the battle update runs with the Input System.
+
+2026-12-08 — [codex] render — Use aircraft art for the flying recon drone.
+
+2026-12-08 — [codex] game — Hide range circles and unit labels until the player enables debug. Remove the unused review sheet.
+
+2026-12-08 — [codex] render — Connect the approved defender art and its poses to the demo.
+
+2026-12-08 — [codex] render — Connect available aircraft, vehicle and unit art to the demo. Defender art remains in review.
+
+2026-12-08 — [codex] render — Start the battlefield art layer in builds so the demo uses unit sprites.
+
+2026-12-08 — [mistral] design — Council #183 balance-lead answer (#203): targets in numbers, keep/change verdicts for the 8 economy items, 5 dynamics ideas, bot-vs-human measurement plan. docs/design/council/mistral-183.md. No data changes.
+2026-12-08 — [mistral] balance — Issue #205 report (docs/balance/mistral/test-levels/report-time-205.md): where the wave time goes, a sweep of the allowed time levers, and a proposed 20-wave demo setting (gap 5 s, foot speed x1.5, field 70% depth, levels 1/3/4/6) that runs 10-15 min with the #197 difficulty targets. Data proposal only, no data files changed.
+
+2026-12-08 — [claude] web demo — Merge the integration branch into #185; refresh Resources/DemoData from the current data (economy #183/#184, #197 settings, test-level waves ×1.3).
+
+2026-12-08 — [claude] art — Decision (Yaroslav): all vehicles use sprite stacking with detail from drawn art. Add tools/art/stack_from_views.py: builds slices from 4 drawn orthographic views (visual hull), renders at any camera angle (default 60°). Self test passes. #199 rewritten: Terra draws the views.
+
+2026-12-08 — [claude] balance — Yaroslav (#197): early_call_money_per_s 3 → 1, wave_gap_s 30 → 45, test-level attacker counts ×1.3 (docs/balance/mistral/test-levels/waves.csv; the old counts are in waves-x1.0.csv). WaveEconomyTests: mechanism tests stay at 3 per s, one test checks the shipped values.
+
+2026-12-08 ? [codex] tests ? Add Unity API signatures to the compile stub for the death effects (#158).
+
+2026-12-08 — [codex] render — Use grey-green goo for the existing death effect (#158).
+
+2026-12-08 — [codex] render — Show the 4 recruits before the preview deaths (#158).
+
+2026-12-08 ? [codex] render ? Adjust the head masks and machine gun start frame after preview review (#158).
+
+2026-12-08 ? [codex] render, game ? Add a death preview scene with 4 buttons and slow motion (#158). Codex changes Game, which Claude owns.
+
+2026-12-08 ? [codex] render ? Add ground splats and fade old debris when the field is full (#158).
+
+2026-12-08 ? [codex] render ? Split recruits into flying parts for explosive deaths (#158). Keep deaths that occur between render frames.
+
+2026-12-08 ? [codex] render ? Add a headless sniper fall, flying helmet, and chunks (#158).
+
+2026-12-08 ? [codex] render ? Add 3 wounds and short body movements before a machine gun fall (#158).
+
+2026-12-08 ? [codex] render ? Use the approved recruit fall frames for rifle deaths and add a small goo puff (#158).
+
+2026-12-08 ? [codex] game, render ? Keep each death event across Sim steps for the render layer (#158). Codex changes Game, which Claude owns.
+
+2026-12-08 — [mistral] balance — #189 rerun of the 8 test levels with the new economy (#183/#184): harness/make_harness_189.py adds the simple #184 active policy (early call after shopping, reinforcements on line damage; new runs.csv columns early_calls/early_bonus/reinforce_calls), test_levels.py gains --suffix, rules-base.csv follows battle_rules.csv for line_health/economy_wave_income (-1). Result: prepare bot 40.00 mean / 40 max, 32/32 runs reach wave 40 at x1 (was 19.0/21, 0/32 in #178); L4 money and L5/L7 Shahed walls gone; early call pays 90/wave = 3510 per run (37% of income); levels run 2-6.5 min of game time (40-wave run ~30 min). Report: docs/balance/mistral/test-levels/report-189.md. No data changes.
+2026-12-08 ? [Codex] art ? Add a vehicle contact sheet and file list for issue #181.
+
+2026-12-08 ? [Codex] art ? Add 8 turret directions for the tanks and IFV.
+
+2026-12-08 ? [Codex] art ? Add separate hull concepts for the tanks and IFV.
+
+2026-12-08 ? [Codex] art ? Add side views and retain 4 vehicle views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add modern tank concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Make the buggy and motorbike crew faces clear for issue #181.
+
+2026-12-08 ? [Codex] art ? Add transport helicopter concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add loaf van concept views for issue #181.
+
+2026-12-08 ? [Codex] art ? Add IFV concept views with a low hull and wedge nose for issue #181.
+2026-12-08 — [Codex] art — Record the sources for defender concepts.
+
+2026-12-08 — [Codex] art — Give all defender views one shared palette.
+
+2026-12-08 — [Codex] art — Add a 2× defender review sheet.
+
+2026-12-08 — [Codex] art — Add howitzer views for review.
+
+2026-12-08 — [Codex] art — Add grenade ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add machine gun ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add electronic warfare station views for review.
+
+2026-12-08 — [Codex] art — Add fibre FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add bomber operator views for review.
+
+2026-12-08 — [Codex] art — Add Stugna views for review.
+
+2026-12-08 — [Codex] art — Add Igla views for review.
+
+2026-12-08 — [Codex] art — Add grenadier views for review.
+
+2026-12-08 — [Codex] art — Add marksman views for review.
+
+2026-12-08 — [Codex] art — Add recon drone views for review.
+
+2026-12-08 — [Codex] art — Add FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add air defence views for review.
+
+2026-12-08 — [Codex] art — Add anti-tank views for review.
+
+2026-12-08 — [Codex] art — Add mortar views for review.
+
+2026-12-08 — [Codex] art — Add sniper views for review.
+
+2026-12-08 — [Codex] art — Add machine gun views for review.
+
+2026-12-08 — [Codex] art — Add rifle squad views on a 96 px canvas for review.
+
+2026-12-08 — [Codex] art — Add rifle squad concept views for a grid and palette check.
+
+2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
+
+2026-12-08 ? [codex] art ? Add a work-in-progress rifle squad concept for issue #186.
+2026-12-07 ? [codex] tools ? Keep the Unity process handle so the runner can read the Editor exit code.
+
+2026-12-07 ? [codex] build ? Check the WebGL build size against the 60 MB limit. Remove the old output before each build.
+
+2026-12-07 ? [codex] render ? Use the approved recruit walk frames in the WebGL demo.
+
+2026-12-07 ? [codex] UI ? Add start and result screens for the WebGL demo.
+
+2026-12-07 ? [codex] game ? Add WebGL data for Forest belts and the 40 test waves. Copy the current economy data for the browser.
+
+2026-12-07 ? [codex] build ? Add a WebGL build method and manual workflow for the demo.
+
+2026-12-07 — [codex] build — Check Unity WebGL support for issue #185. The runner needs the WebGL module.
+
+2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
+
+2026-12-07 — [claude] tools — #184 harness hook: ActiveBot (in tools/balance/Routes.cs, which every harness already compiles) lets any balance bot call the next wave early (between waves no attacker is alive; PLAYTEST_GAP_USED_S of the gap spent shopping first) and call reinforcements in front of the leading ground attacker once the line takes damage in the wave. PlaytestRun uses it with PLAYTEST_ACTIVE=1 (two more columns: early_bonus, reinforce_calls). Smoke run, seed 1, saver: 9-11 waves held without, 11-14 with.
+
+2026-12-07 — [claude] sim — #184 item 5, reinforcements (Yaroslav, #183): new rules reinforce_unit = rifle_squad, reinforce_count = 2, reinforce_cooldown_s = 60, reinforce_lifetime_s = 20. Battle.CallReinforcements(x, y) during a wave puts 2 free rifle squads within 1.5 m of the point at once; they leave after 20 s or when the wave ends, pay nothing back, get no experience, are not losses, cannot be moved and do not raise the price. Battle.ReinforceCooldownLeft / CanCallReinforcements (cooldown counts wave time). Run.CallReinforcements records the call for rewinds. Playtest view: a Reinforcements button.
+
+2026-12-07 — [claude] sim — #184 item 4, peak bonus (Yaroslav, #183): new rules peak_bonus_every = 5, peak_bonus_money = 300. Battle.PayWave adds 300 after a held wave 5, 10, 15, ... (Battle.PeakBonus(wave)); the playtest "wave held" message shows it.
+
+2026-12-07 — [claude] sim — #184 item 3, refunds (Yaroslav, #183): new rule sell_refund_same_phase = 1. Battle counts build phases (BuildPhase: 0 before wave 1, +1 per wave started); money paid for a defender in the build phase still running (placing, upgrades) comes back in full, money from earlier phases at sell_refund (0.7). New Battle.RefundOf(d) and TrySell(id, out refund); Run.Sell uses them; the playtest Sell button shows RefundOf. TrySell(id, share) stays for tools and tests.
+
+2026-12-07 — [claude] sim — #184 item 2, kill rewards always paid (Yaroslav, #183): new rule kill_reward_only_if_held = FALSE: every kill pays into the budget at once (the crowd discount still counts per wave), so a wave that breaks the line keeps its kill money and it can be spent during the wave. TRUE = old rule (kept until the wave is held). New Battle.WaveRewards (kill money of this wave); Run.LastReward uses it. Tests adjusted: EconomyTests.PayWave now expects only the wave income; the old-rule RunTests case sets the flag TRUE.
+
+2026-12-07 — [claude] sim — #184 item 1, early call (Yaroslav, #183): new rules early_call_money_per_s = 3 and wave_gap_s = 30 (proposal: the Sim had no gap timer). After a held wave a gap counts down (Battle.SecondsToNextWave, TickGap; Run.TickGap); starting the next wave inside it (Battle.CallNextWaveEarly, Run.StartNextWave / CallNextWaveEarly) pays seconds left x 3, rounded down. The seconds left are recorded, so a rewind pays the same. Playtest view counts the gap and shows the bonus on the button. The battle never starts a wave by itself when the gap runs out.
+
+2026-12-07 — [claude] balance — Yaroslav (#183): one_way_drone hp 150 → 100 and targetable by machine_gun; line_health 60 → 100; sell_refund 0.5 → 0.7.
+
+2026-12-07 — [claude] balance — Yaroslav (#178): stugna build_cost 500 → 350; wave_income 100 → 180.
+
+2026-12-07 — [claude] art — Clean aircraft sprites (remove drawn shadow bar, grey haze, stray dots; add outline) into approved/aircraft/. Add 4-frame front walk for armoured_recruit and commander (tools/art/walk_from_still.py). Scene mock-up updated.
+
+2026-12-07 — [claude] art — Decision: vehicles are drawn sprites, not code stacks (stacking only for rotors and drones). Add attack scene mock-up from game sprites (tools/art/attack_scene.py). Open #181 for Terra: vehicle fixes, side views, separate turrets.
+
+2026-12-07 — [claude] art — Add stacked models for all 11 attacker vehicles and aircraft (stack_lib.py, stack_attackers.py, GIFs).
+
+2026-12-07 — [claude] art — Tank stack v2: sloped hull, road wheels, darker tracks, pig face and nostrils face forward.
+
+2026-12-07 — [claude] maps — Add a draft map scoring method (6 bot metrics, 3 player questions).
+
+2026-12-07 — [claude] art — Add a sprite stacking prototype of the old tank (slices, 360° GIF, drive GIF with a free turret).
+
+2026-12-07 — [claude] tests — Add flipX and flipY to the SpriteRenderer stand-in. The Game compile check passes again.
+
+2026-12-06 ? [Codex] Render ? Add a phone-size battle capture for the infantry sprites.
+
+2026-12-06 ? [Codex] Render ? Add Terra special forces sprites at the recruit size.
+
+2026-12-06 ? [Codex] Render ? Add Terra regular sprites at the recruit size.
+2026-12-06 — [codex] art — Record aircraft concept checks and limits.
+
+2026-12-06 — [codex] art — Refine the helicopter and add an aircraft scale sheet.
+
+2026-12-06 — [codex] art — Add transport helicopter concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add one-way drone concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add FPV concepts with ground shadows.
+
+2026-12-06 — [codex] art — Add reconnaissance UAV concepts with ground shadows.
+2026-12-07 — [mistral] balance — issue #180 learning-bot: evolutionary strategy search per test level (population 48, 20 generations, 16 fresh seeds per generation, elite kept) over a genome of per-level squad pool, node order with saving, structure plan front/flank and upgrade priorities; best learned strategy 21.4 mean (max 24) on 32 new seeds vs #178 smart 18.8 / prepare 19.1 — wave 40 still blocked by the L4/L5 economy wall; plain-words learning log included; proposal only, no data changes — docs/balance/mistral/learning-bot/report.md + log.md
+
+2026-12-07 — [mistral] balance — issue #178 test-levels: 8 test levels x 5 waves (L1 recruits … L5 Shahed raid, L7 mostly air, L8 everything) measured with a preparing bot that sees the next level's make-up (node i2), re-picks its squad per level and buys counters first; best bot wave 19 (max 21) at the real economy — L4 blocks on money for Stugna, L5/L7 on Igla-vs-Shahed throughput; proposal only, no data changes — docs/balance/mistral/test-levels/report.md
+
+2026-12-06 — [mistral] balance — issue #174 tree-builds: tree balance measured by builds, not by a greedy bot (loadout test, saving build plans, evolutionary search over build orders; proposal only, no data changes) — docs/balance/mistral/tree-builds/report.md
+
+2026-12-03 ? [codex] Render ? Add before and after GIFs for both units and throw a leg bone.
+
+2026-12-03 ? [codex] Render ? Prevent defender breakup and add a phone-size check image.
+
+2026-12-03 ? [codex] Render ? Throw a bone in a blast and retain part of the skull.
+
+2026-12-03 ? [codex] Render ? Make blast edges uneven and leave loose voxels.
+
+2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
+
 # Change log
 
+2026-12-08 — [codex] design — Define the measurement plan for council #183.
+
+2026-12-08 — [codex] design — Propose active play ideas for council #183.
+
+2026-12-08 — [codex] design — Review the economy items for council #183.
+2026-12-08 — [codex] design — Propose pace and balance targets for council #183.
+
+- 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
+
+- 2026-12-06 — [claude] design — `waves.md` 6–7 (Yaroslav): 3 entry points per map; the next wave's direction is always shown; no flank threats on the first levels; bots must build engineering structures in the tests.
+
+- 2026-12-06 — [claude] design — New `docs/design/waves.md` (Yaroslav): a wave = the mass (recruits) + 0–3 threats (regulars, special forces, vehicles, aircraft); 4 knobs; blocks of 5 waves with a new type introduced alone, a peak and a breather; 20–40 s per wave; playtest rule for the next-wave view.
+
+- 2026-12-06 — [claude] art/office — Yaroslav approved the recruit gore parts (variant B, 26 sprites, `approved/recruit/gore/`; body parts reused for regular and special forces). `standard.md` 10c: Claude brings an approved concept to the grid, PixelLab only adds what is missing. `office.md` 6e: Codex only for Unity and concepts, Claude in Actions for all non-Unity work in parallel, decisions for Yaroslav once a day.
+
+- 2026-12-06 — [claude] docs — #161: `docs/agents/status.md` handover note (session ended, Acting CTO: none).
+
+- 2026-12-06 — [claude] tests — #161 step 4: new `RouteModeTests` (machine gunner in the middle of a 120 × 160 m field): the shipped route modes are read and an unknown one is an error; special forces in wave 3 go round the gunner they learnt about (Evade, none within its 30 m) while direct recruits in wave 6 still take the quickest way and some walk straight into its lane; direct recruits of wave 6 take exactly the route a wave-1 recruit took from the same entry cell, while the same battle with smart recruits has them go round by wave 6; `route_mode` empty and `smart` give the same battle step by step (7 waves). Checked that the two route tests fail with the step-2 code switched off.
+
+- 2026-12-06 — [claude] data/tests — #161 step 3: `battle_rules.csv` `aviation_loiter_s` 60 → 20 (Yaroslav agreed: the recon UAV hovering 60 s held every wave with it open); the code default follows. No old test needed 60 s. New test `AReconUav_HoversOverItsSpotForTheLoiterTime_ThenFliesOut` checks the table value and that the UAV leaves its spot 20 s after arriving (checked that it fails with 60).
+
+- 2026-12-06 — [claude] sim — #161 step 2: the battle uses `route_mode` per attacker. A `direct` unit plans its route as if it knew no defender (always the quickest way, mode Fastest, entering anywhere along the edge), and one route serves every wave, so what earlier waves saw never changes it. Empty or `smart` = the code path as before (same seed → same result). Effect in play: recruits no longer go round known defence; special forces and regulars still do.
+
+- 2026-12-06 — [claude] sim/data — #161 step 1: new `units.csv` column `route_mode` (empty = as before; an unknown value is an error). `direct` = cannon fodder: the shortest way to the line, no danger memory, no evading; `smart` = as now (evade or safest way by what the attackers know). Set: `recruit` direct, `special_forces` smart, `regular` and all others empty (as now). Read into `UnitDef.RouteStyle`; the battle does not use it yet (step 2). Taken over from Codex (branch `codex/issue-161`).
+- 2026-12-06 — [claude] sim — #158 part 1: death events with a cause, for the death animations (Render, Codex, part 2). `Battle.Deaths` lists the attackers that died in the last `Step` (cleared at the start of every Step, also after the battle ends): `DeathEvent { Time, AttackerId, UnitId, X, Y, Cause, DirX, DirY, Region, BlastX, BlastY, BlastRadiusM }`. `Cause` comes from the killing weapon's table row, not from unit names (`Battle.CauseOf`): any round with a blast (`blast_radius_m` > 0: mortar, howitzer, grenadier, RPG/anti-tank, FPV, bomber, a carrier blowing up) = Explosive with the blast point and radius; otherwise `weapon_class` small_arms = Rifle (rifle squad, marksman), machine_gun = MachineGun (machine gunner, ugv_mg; air_defence too), sniper = Sniper; an aircraft falling in an EW zone = Other. Note: the issue listed ugv_mg under rifle; its weapon_class is machine_gun, so it gives MachineGun. `Region` = Head for a sniper kill with chance = the sniper's accuracy, else Body; that roll has its own random stream. `DirX/DirY` = unit push direction, from the shooter or the blast point to the victim. No 'crushed' cause: the Sim has no crushing yet. Checked by hand: 30 battles (6 weapons × 5 seeds) give the same result, time and kills as the code before. Tests: `DeathEventTests` (each cause for its weapon, blast point and push, sniper head share ≈ accuracy, EW fall = Other, list cleared each step, one event per kill). EditMode 177, 0 failed.
+
+- 2026-12-06 — [claude] sim/data — #153 squad styles, part 3: style **bounding** for `regular` (Claude's proposal). While the squad is in contact (one of them fired or was hit within `bound_contact_s`, 6 s) it splits into two halves by spawn order: one half runs `bound_distance_m` (25 m) while the other stands, then they swap; out of contact it moves as before (checked: same positions as without the style). A runner that is hit drops into cover from every side (tree belt, grove, trench, dugout) if one is within `bound_cover_m` (10 m) and the way is walkable, and waits there for its next run. A unit that holds counts as not moving when it fires. Note: regulars already fire on the move with no accuracy loss, so standing gives them no better aim yet; the gain is cover and the cost is speed. New `VisionMap.InsideCoverAt`. Tests: `Bounding_OutOfContact_MovesAsBefore`, `Bounding_InContact_TheHalvesTakeTurns` (8 regulars at two machine guns: 3 swaps, never both halves running at once), `Bounding_ARunnerThatIsHit_DropsIntoNearbyCover`. With `squad_styles,FALSE` a battle is still byte-for-byte the same as before #153. EditMode 163, 0 failed.
+
+- 2026-12-06 — [claude] sim/data — #153 squad styles, part 2: style **herd** for `recruit`. Every member picks a random place up to `herd_radius_per_unit_m` (0.6 m) × living members either side of the route and picks a new one about every `herd_jostle_s` (1.5 s; they drift there sideways); one further than that radius ahead of the herd's middle walks `herd_gather_mult` (30%) slower, one behind 30% faster, so they stay a clump. Measured on open ground (12 recruits sent 1 s apart, after 15 s): 72 m long instead of 142 m, 5.9 m wide instead of 2.9 m. Own random numbers, so units without a style move exactly as before. Three tests of default movement now run without styles: `CombatTests.FieldEntryPoints…`, `SteeringTests.OnAnOpenField…`, `RewindTests` (there the wave-1 herd killed the rifle squad the test upgrades later). Test: `Herd_IsALooseJostlingClump`. EditMode 160, 0 failed. Balance: recruit waves are now a denser target for blasts; Mistral should re-measure (#154).
+
+- 2026-12-06 — [claude] sim/data — #153 squad styles, part 1 (Yaroslav's comment of 18:56): new `units.csv` column `squad_style` (empty = as before; an unknown value is an error) and rule switch `squad_styles` = TRUE. Style **column** for `special_forces`: one behind another on the route itself (no side jitter, never an assault line), a member waits while one ahead of it is closer than `column_spacing_m` (8 m, more than the 3 m FPV/grenade blast, so one drone kills at most one), speed × `column_speed_mult` (1.1). The members of a style move together per squad (waves.csv `group`) or, without a group, per unit type of a wave. New proposal keys in `battle_rules.csv` for all three styles (herd and bounding come in the next commits). `FormationTests` now run with `squad_styles,FALSE` (they test the default movement). Checked by hand: with `squad_styles,FALSE` a battle is byte-for-byte the same as the code before #153. Tests: `SquadStyleTests` (spacing kept, 1.1× faster, styles read). EditMode 159, 0 failed.
+
+- 2026-12-06 — [claude] sim/tests — #153 step 5: test `AWaveWithoutGroup_BehavesExactlyAsBefore`: two waves on Forest belts with two rifle squads, 3 seeds; waves with an empty `group` column and without the column give the same battle step by step (positions, hp, route mode, line damage). Checked once by hand against the code before #153 (commit 6e46b42): the same fingerprint, byte for byte. The lane test (`TwoSquadsOfOneWave_OnForestBelts_TakeDifferentLanes`) came with step 3. EditMode 156, 0 failed.
+
+- 2026-12-06 — [claude] tools — #153 step 4: `make_waves.py` writes the `group` column of `waves.csv` (for Mistral, #154). New option `groups=none|type|sf` (default none = empty column, every unit plans alone as before; type = each unit type of a wave is its own squad; sf = special forces one squad `sf`, the rest `main`, only in waves that have both). The squads change routes only: the wave compositions are the same as before (checked: same rows for the same seed and targets). Rule keys `group_route_spread_cost`/`group_route_spread_m` were added in step 3. The shipped `waves.csv` is not regenerated.
+
+- 2026-12-06 — [claude] sim/data — #153 step 3: two squads of one wave prefer different routes. When a squad plans, the route cost within `group_route_spread_m` (12 m) of an earlier squad's lane of that wave is multiplied by 1 + `group_route_spread_cost` (2), and it enters where that route is best. The cost stays finite, so on a field with one way they share it. Both are new proposal keys in `battle_rules.csv` (start values for Mistral, #154). Measured on Forest belts, 8 seeds: cost 0 → the squads often share a lane; 2 → always at least 56 m apart at mid-field; 4 → always on opposite sides. Tests: `TwoSquadsOfOneWave_OnForestBelts_TakeDifferentLanes` (> 40 m apart), `OnAFieldWithOneWay_TwoSquadsShareIt`.
+
+- 2026-12-06 — [claude] sim — #153 step 2: a squad (rows of one wave with the same `group`) plans one route: its first member picks the route mode and one entry point, every member enters there and follows the same lane (formation offsets as before). A member that cannot cross the lane (a vehicle behind infantry through a belt) plans alone. Dismounted troops stay in their carrier's squad; when the ground changes the squad plans again. Test: `ASquad_EntersAtOnePoint_AndFollowsOneLane`.
+
+- 2026-12-06 — [claude] sim — #153 step 1 (taking over from Codex): `waves.csv` may have an optional `group` column. `WavePlan` reads it (`Group.Squad`, empty = null) and passes it to `Battle.QueueWave(..., squad)`. No behaviour change yet; a file without the column reads as before. Tests: `SquadTests`.
+
+- 2026-12-06 — [claude] sim/data — Yaroslav: all ground attackers move 2× faster to make waves 20–30 s. New rule `attacker_move_mult` = 2 in `battle_rules.csv` (code default 1; aircraft, projectiles, fire rates and our defenders unchanged; map unchanged). Mechanism tests (Drone, Engineering, SupportCall, Vehicle) pin it to 1. EditMode 150, 0 failed.
+
+- 2026-12-04 — [claude] sim — Yaroslav (#137): new rule `kill_reward_group_discount` = TRUE in `battle_rules.csv`. Kills of one type in a wave are paid like a crowd (reward × n^`group_threat_exponent`, the wave planner's discount), so horde waves do not give extra money. `Battle.Rewards` is now computed from the unpaid kills by type. Test `KillRewards_WithGroupDiscount_PayACrowdLikeTheWavePlanner`; EditMode 150, 0 failed.
+
+- 2026-12-03 — [claude] render — Voxel helmet is now a shell 2 voxels thick, open at the bottom, dark inside (Yaroslav: a flying helmet was a solid green block). The voxels inside it become the pig's head top (skin) and stay on the body.
+
+- 2026-12-03 — [claude] data — Yaroslav: all foot attackers +2 m/s in `units.csv` `speed_mps` (recruit and regular 4.5→6.5, armoured recruit 3→5, special forces 6→8, commander 3.5→5.5). Vehicles, aircraft and defenders unchanged. Faster horde, shorter waves; balance runs after this point use the new speeds. EditMode: 0 failed.
+
+- 2026-12-02 ? [codex] art ? Add a vehicle scale sheet with colour counts.
+
+- 2026-12-02 ? [codex] art ? Add 6 vehicle concepts in the medium pig style.
+
+- 2026-12-02 ? [codex] art ? Add 3 pig style levels for the old tank.
+- 2026-12-03 — [claude] design — New `docs/design/references.md`: game references (STILL: one low light, long shadows, near-monochrome palette, real everyday objects).
+
+- 2026-12-02 — [claude] design — New `docs/design/vision.md`: Yaroslav's game feel (horde slasher with satisfying destruction on a serious war theme, many attackers, zombie gore without red). Pointers in `AGENTS.md` and `art-brief.md`.
+
+- 2026-12-02 — [claude] render/art — Voxel unit prototype v2 (Yaroslav's feedback on #134: too boxy, poor break-up, helmet and weapon must stay whole). New pure C# `Render/Voxel/VoxelUnit.cs`: round cross-sections (dome helmet), body parts (helmet, head, weapon, legs), 5 hit kinds (rifle, machine gun, sniper head shot, sniper body shot, explosion) with rigid helmet and weapon pieces, grey-green goo, cast shadow. The editor window (Treeline > Art > Voxel Recruit) uses it, with a unit picker (recruit, fat pig, commander). Offline GIF: `tools/art/voxel_demo.py`. Not tested in Unity.
+
+- 2026-12-02 — [codex] Editor — Added the Treeline > Art > Voxel Recruit preview window (isolated prototype, scripted motion, reads the approved recruit PNG). Not tested in Unity. Yaroslav allowed the merge (Claude added this log line).
+
+- 2026-12-02 — [astra] art — Added an isolated Unity Editor voxel recruit preview in PR #134 for #132.
+
+- 2026-12-02 — [astra] art — Explored a larger skeleton and layered pixel volumes for the recruit in #132.
+
+- 2026-12-02 — [astra] art — Replaced the diagonal slice brief in #132 with one redrawn recruit pose.
+
+- 2026-12-02 — [astra] art — Revised #132 to show a bloodless diagonal break and a weighted fall.
+
+- 2026-12-02 — [astra] art — Corrected #132 to use approved sprites and the Forest belts field.
+
+- 2026-12-02 — [astra] art — Sent three battle mood studies to Terra in #132 at Yaroslav's request.
+
+- 2026-12-02 — [astra] office — Checked the CTO handover and recorded the balance decisions from PR #127.
+
+- 2026-12-02 — [claude] office — Deputy CTO (Yaroslav): Claude stays CTO, Astra replaces Claude when Claude is not available; new `docs/agents/cto.md` (playbook for any agent) and `docs/agents/status.md` (state file, updated at the start and end of each session); pointer in `AGENTS.md`.
+
+- 2026-12-02 — [claude] art — Yaroslav approved the fat armoured pig v2 and the commander "radio with a flag" (#112). Claude made both a little lighter and put them in `approved/` as PixelLab start files.
+- 2026-12-01 — [codex] art — Revise the commander views and check their head ratios.
+
+- 2026-12-01 — [codex] art — Set the armoured recruit width and use the attacker palette.
+
+- 2026-12-01 — [codex] art — Show the full diagonal view on each comparison sheet.
+
+- 2026-12-01 — [codex] art — Add comparison sheets with colour counts and head ratios.
+
+- 2026-12-01 — [codex] art — Add 3 commander ideas with 2 views each.
+
+- 2026-12-01 — [codex] art — Add two views of the armoured recruit concept for the new style.
+
+- 2026-12-02 — [claude] data — Base trees 8/8/8 (Yaroslav, debate #118): new `meta_nodes.csv` (24 nodes; mortar is a start unit, the bomber is the Birds root, Radio intercepts I–III, Mortar ammo and Mortar crew in Recon, MLRS becomes a kill milestone). Node cost = row ± 1 by strength (`docs/design/meta-costs.md`). `MetaNodeTests` updated.
+
+- 2026-12-02 — [codex] art — Adjust the comparison text to fit each column.
+
+- 2026-12-02 — [codex] art — Add a comparison sheet for the four recon concepts.
+
+- 2026-12-02 — [codex] art — Add a drone feed concept for recon.
+
+- 2026-12-02 — [codex] art — Add a spot pin concept for recon and defender bonuses.
+
+- 2026-12-02 — [codex] art — Add fog and thermal recon concepts to compare vision cues.
+
+- 2026-12-01 — [claude] art — New `docs/design/visual/concept-style.md`: the approved recruit is the style standard for every concept (about 45° view from above, head + helmet 45–50 % of the height, native size, at most 24 colours, the recruit as the input image of the generator, a self-check sheet). Yaroslav rejected the commander revision and the fat pig look (realistic, eye level, too detailed).
+- 2026-12-01 — [claude] art — New unit pipeline (Yaroslav): concept by Terra (ChatGPT) → Yaroslav approves → Claude brings it to the grid → PixelLab finishes and animates (`standard.md` 10b). Concept tasks: #107 fat armoured pig, #109 commander. PixelLab key-frame runs from text/another unit stopped (#102, #106 closed).
+- 2026-12-01 — [claude] story — #103 item 4: the new unit name "Commander" logged in `docs/story/log.md` (story area, Codex). Unity-only items left for Codex: the commander sprite (Art step workflow), a mark for units under the aura in `Render` (it can read `Attacker.AuraSpeedMult`/`AuraAccuracyMult`).
+- 2026-12-01 — [claude] balance/tools — #103 item 3: the wave generator `tools/balance/make_waves.py` (threat mode, `predict=threat`) can add the commander from wave 10, at most `commander_cap` per wave (default 1), never alone (a wave with a commander needs one other type). It is a leader, not a step in the type order, so it can join any wave from 10 even when heavier types have not appeared yet. Checked with linear and 15%-growth targets, seeds 7-9: first commander in waves 10-15, never more than 1, no rule violations. Model mode is unchanged (model.json has no commander; the next Model refit can add it). `waves.csv` not regenerated.
+- 2026-12-01 — [claude] sim — #103 item 2: the commander aura in the Sim. A living attacker with `aura_radius_m` gives every other ground attacker within that radius `aura_speed_pct` more speed and its hit chance times 1 + `aura_accuracy_pct`/100 (new `Attacker.AuraSpeedMult`, `AuraAccuracyMult`, worked out once a step in `Battle.ApplyAuras`, before movement and fire). The commander does not lead himself; two commanders do not stack (a unit takes the best bonus around it); aircraft in the air neither give nor get it; the bonus ends the step the commander dies. Tests in `CommanderTests`: radius, no stacking, death, a regular crosses the field about 15% faster, recruits at 60 m hit about 9% more often (0.55 to 0.60).
+- 2026-12-01 — [claude] data — #103 item 1 (Claude takes over from Codex, usage limit): new attacker row `commander` in `units.csv` (Yaroslav 2026-12-01, Claude's proposal of 2026-11-30: a boar in a cap with a radio): hp 14 (regular 10), armour low, speed 3.5 m/s (regular 4.5), a weak pistol (damage 4, 0.5 shots/s, range 33 m, accuracy 0.4 at 25 m), threat_value 40 (a first guess for Mistral to measure). New columns `aura_radius_m` 15, `aura_accuracy_pct` 15, `aura_speed_pct` 15 (empty for every other row). Test `CommanderTests`. No other unit values changed.
+- 2026-12-01 — [claude] art — Yaroslav approved the recruit death (straight 9706, diagonal 9701): the recruit base set is ready for production. The Art step now sends attempt 1 to Yaroslav after the Astra review; a second attempt runs only when he asks (Astra rejected results that he liked: walk, death).
+- 2026-12-01 — [claude] art — Yaroslav approved the recruit walk (straight 9604, diagonal 9606, `approved/recruit/final/walk/`). Astra's gate changed: REWORK only for faults Yaroslav would see at 1× in motion; pixel-level nits go to "known faults". PixelLab used: ~25% of the month in 2 days.
+- 2026-12-01 — [claude] art — Yaroslav approved the recruit diagonal (`approved/recruit/final/diagonal-ready-01.png`, #95 v1, seed 9504); front-right = mirror. Next: recruit walk and death animations.
+- 2026-12-01 — [claude] art — Yaroslav approved the recruit straight key frame (`approved/recruit/final/straight-ready-01.png`, #92 v2, seed 9205). It is the reference for all foot units. Next: regular and special forces through the Art step workflow.
+- 2026-11-30 — [claude] balance — Yaroslav's rules for the endless balance model (#83): start from zero base; 4 slots with base units only (rifle_squad, grenadier, bomber_operator, + recon_drone slot); advanced units only through unit upgrades, mortar/EW/UGV/slots only through base nodes; slow wave ramp (waves 1–5 recruits only, 6–10 + regular and special forces, fast vehicles from wave 16, tanks from 21, helicopter from 31), `target_scale` 1.0. Art: step budget 70 generations (Pro inpaint = 10 per image).
+- 2026-11-30 — [claude] story — #90: the new unit name "Armoured recruit" logged in `docs/story/log.md` (story area, Codex).
+- 2026-11-30 — [claude] balance/tools — #90 item 5: the balance bots can place wire and hedgehogs turned to an angle. New `FortBot` in `tools/balance/Routes.cs` (already in every harness build line): a plan `id@angle[*max]` joined by `|` (for example `wire@35|hedgehog@-35*4`) lays strips end to end from one open edge, leaving the gap on the far side (`Parse`, `Lay`, `Funnel`, `MaxCost`). `PlaytestRun`: optional env `PLAYTEST_FORT` (without it the output is byte-identical; with `wire@35`, saver, 3 seeds, mean waves held 9.40 → 9.67). `docs/balance/fort-bot/EndlessModel-fortplan.patch` for Mistral's `EndlessModel.cs` on `mistral/endless-model` (not applied here; that file is not on this branch): optional `fort_plan` runs-csv column. Smoke run with the patch (dotnet): no errors; 6 seeds mean last wave 18.8 without, 19.7 with `wire@35|wire@-35` (not a balance result). Found: that `EndlessModel.cs` does not compile with Mono `mcs` (local function), which `endless_model.py` prefers. Note `docs/balance/fort-bot.md`.
+- 2026-11-30 — [claude] sim/data — #90 item 4: attacker steering (Yaroslav: attackers must not hug obstacle contours and the map edge; "everybody runs along the edge" kills the game feel). (a) Route cost: a cell closer than `edge_avoid_m` (8) to a field side, a closed edge strip or ground the unit cannot cross costs up to `edge_avoid_cost` (1.5 cells) more, falling to 0 at 8 m (`NavGrid.AvoidPenalty`, used by all three route modes; walking speed unchanged; a narrow gap stays open, only dearer). (b) New `units.csv` column `max_turn_deg_per_s` for ground attackers (infantry 180, special forces 200, armoured recruit 120, motorbike 90, buggy 75, van and MRAP 45, IFV 40, old tank 30, modern tank 35; turning radius = speed / turn rate, about 1.5 m for infantry and 8–14 m for vehicles): the body follows its route point with this turn limit and cuts the corners of the cell route; it never steps on ground it cannot cross and is put back on the route when it is more than `steer_leash_m` (6) behind (`steer_catch_up_per_s` 2). New `Attacker.Heading` (for Render). Crossing time is still measured along the route. All new numbers are proposals in `battle_rules.csv`. Measured: a recruit entering 2 m from the edge strip spends 0.7% of its walk within 4 m of it (100% without the rule); a 35° wire strip moves where recruits pass from x ≈ 50 to x ≈ 75 (the gap); scripted player (`PlaytestRun`, saver, 3 seeds, 5 fields) mean waves held 9.47 → 9.40 (noise). 5 tests (`SteeringTests`).
+- 2026-11-30 — [claude] sim/data — #90 item 3: the player can turn wire and hedgehogs to any angle (Yaroslav: for example about 35° down the field, so attackers run along them and line up). New `obstacles.csv` column `build_width_m` (wire 1, hedgehog 1.5): such a row is a strip 2 × `build_radius_m` long, at least 1.5 cells (3 m) wide so nobody slips through diagonally. New Sim `Footprint` (round patch or turned strip; angle 0 = across the field, positive = right end further down towards our line); `NavGrid.PlaceObject` / `KeepsAWay` and `VisionMap.PlaceObject` take a footprint (the old radius calls are unchanged); `Battle.TryBuild(id, x, y, angleDeg)`, `Battle.PreviewBuild` (for a placement preview), `BuiltObject.AngleDeg/LengthM/WidthM/Shape`; `Run.Build` records the angle for rewind. The last-way rule works with the turned shape: the player chooses where the gap is. 4 tests.
+- 2026-11-30 — [claude] sim/data/balance — #90 item 2: group threat discount for the wave generator (Yaroslav: ten recruits running together are worth much less than 10 single ones). Threat of n attackers of one type in a wave = threat_value × n^k; k = new `battle_rules.csv` `group_threat_exponent` 0.6 (start value; Mistral measures it; Yaroslav's example of about 110 for 10 recruits would be k 0.04). Sim: `WavePlan.GroupThreat(v, n, k)`, `WavePlan.WaveThreat(wave, units, k)`, `BattleRules.GroupThreatExponent`; the battle itself does not use it. `tools/balance/make_waves.py`: new `predict=threat` mode (cost = `threat_scale` (default 5) × sum of group threats; adds more cheap meat step by step; `armoured_recruit` unlocks at wave 5 in this mode). The default model mode gives byte-for-byte the same waves as before. `WaveCost.cs` keeps its linear threat column (baseline file). 2 tests.
+- 2026-11-30 — [claude] data — #90 item 1 (Claude takes over from Codex, usage limit): new attacker row `armoured_recruit` in `units.csv` (Yaroslav: a very fat pig, all in armour, takes a long time to kill): hp 50 (recruit 10), armour low (light), speed 3 m/s (recruit 4.5), hit radius 0.7 m; the same rifle, sight and adaptation as the recruit. `threat_value` 30 is a first guess for Mistral to measure. No other unit values changed. 2 tests (`WaveMeatTests`).
+- 2026-11-30 — [claude] balance/tools — #88 item 3: the economy and experience for the balance harness. New `tools/balance/WaveShop.cs` (between-waves bot: buys units of its slot types and upgrades along paths with the money it has; a slot is a unit type, as `squad-selection.md` 3.1 says, not one unit) and `docs/balance/economy-xp/EndlessModel-economy.patch` for `tools/balance/EndlessModel.cs` on `mistral/endless-model` (Mistral's file, not changed here): model rules `economy`, `economy_wave_income`, `paths`, `upgrade_first`. Measured (`docs/balance/economy-xp.md`, 48 runs per setting): mean last wave 7.7 → 9.5, best 9 → 19–27; the median stays at 9–10 at any income because fast vehicles in waves 4–9 leak through and the line never heals. Kept `start_budget`, `kill_reward_share` (Yaroslav) and `wave_income` 100 (the wave generator sizes waves from it); options (a)–(c) for Yaroslav in the report. `wave_income` notes got the measurement.
+- 2026-11-30 — [claude] sim/data — #88 item 2: unit experience and veterans (rules of `docs/design/unit-progression.md` sections 4 and 10). A kill gives the defender that made it (an operator for its drone, a mortar for its shell; a support call gives nothing) `threat_value` × `xp_per_threat` (0.1: recruit 1, tank 9–12); `Battle.PayWave()` gives each defender on the field `xp_per_wave_held` (1). `veteran_xp` 10 / 25 / 50 are levels 1–3 (`units.csv` veteran FALSE, the UGVs, never level). Experience changes no unit numbers (decided: a discount only): a new level takes `veteran_upgrade_discount` 50 / 65 / 80% off the next upgrade, one discount per level. A veteran at 0 hp is wounded, not killed: off the field for `veteran_wounded_rest_waves` (1) held waves, then back on its spot with full hp and its experience (inside a run there is no real time; the 2–3 h rest stays a barracks rule). New: `Defender.Xp`, `Kills`, `VeteranLevel`; `Battle.Wounded`, `Battle.Fallen`, `GiveXp`, `UpgradeDiscount`; `Loss.Wounded`; `UnitStats.Wounded` (wounded veterans are not in `Killed`). All start values are proposals in `battle_rules.csv`. New `VeteranTests` (5 tests).
+- 2026-11-30 — [claude] sim — #88 item 1 (Claude takes over from Codex, usage limit): battle economy between waves. `Battle.PayWave()` pays the kill rewards (`kill_reward_share` × `reward_value`, or `threat_value`) and `wave_income` after a held wave (used by `Run` and `tools/balance/PlaytestRun.cs`, one place for the rule). New upgrade along a path: `Battle.UpgradesOf(defender)`, `UpgradeCost(defender, to)` and `TryUpgrade(id, to)` (and `Run.Upgrade`, recorded for rewind) change a placed unit into a next step of its `requires` path (rifle_squad → marksman → sniper / machine_gun, grenadier → igla / stugna, bomber → fpv → fibre) between waves only; it keeps its place, id and share of hp, and the player pays the next step's price minus the current `build_cost`. No unit values changed. Tests: upgrade price and rules, `PayWave`, rewind with an upgrade.
+- 2026-11-30 — [claude] sim/data/meta — #84 item 4: new `unity/Assets/Data/meta_nodes.csv` (30 nodes from `docs/design/meta-branches.json` on `design/meta-branches`; one row per effect; cost = tier). Effect types: `stat_percent` (hp, damage, accuracy, range_m, sight_range_m, build_cost, drone_ammo, attack_speed), `stat_add`, `unlock` (unit ids), `slot` (squad, recon), `none` (UI or rules not in the Sim yet: a6, d4, i1–i3, i5–i8, i10; the reason is in notes). New `Sim/MetaNodes.cs`: `MetaTree.Parse`, `CanBuy` (requires), `Apply(units, owned)` → a copied unit table with the effects (levels add up), `IsAvailable(unitId)`, `Slots(kind)`; the shared table is never changed. Choices made without Yaroslav (to check): 'ground units' = the 9 Assault rows incl. sniper and UGVs; a9 opens the machine gunner, i9 the sniper; d7 'longer range' = +15%; d4 has no unit row yet (open question). Touches the meta area (Codex) as data only. 7 tests (`MetaNodeTests`).
+- 2026-11-30 — [claude] sim/data — #84 item 3: howitzer support call, ready from wave 1. New `units.csv` row `howitzer` (behaviour `support_call`, not placeable) and columns `cooldown_s` 30, `call_delay_s` 6, `rounds` 3; damage 40 explosive, blast 12 m, spread 15 m (real 152/155 mm values scaled by about 1/4; notes in the row). `Battle.TryCallSupport(id, x, y)` during a wave: rounds land one per second after the delay around the point, burst like mortar shells (indirect cover counts); `SupportCooldownLeft(id)`; `Run.Call` records it for rewind. The recon-linked automatic call (meta i7) is for later. 4 tests (`SupportCallTests`).
+- 2026-11-30 — [claude] sim/data — #84 item 2: the player can build barbed wire and hedgehogs. `Battle.TryBuild(obstacleId, x, y)` (and `Run.Build`, recorded for rewind) puts a buildable `obstacles.csv` row on a patch of the new column `build_radius_m` (wire 3 m, hedgehog 2 m): wire slows infantry x6 and vehicles x2, hedgehogs block vehicles and infantry walk through at x1.5 (existing move costs). A build that would close the last way across for vehicles or infantry is refused (`NavGrid.KeepsAWay`). `TryBuild("trench")` digs a trench as before (cover for whoever stands in it). `Battle.Built` lists wire and hedgehogs for Render. Placement in slots is meta (not in the Sim). 6 tests (`EngineeringTests`).
+- 2026-11-30 — [claude] sim/data — #84 item 1 (Claude takes over from Codex, usage limit): final defence roster in `units.csv`. New rows: `marksman`, `grenadier` (RPG), `igla`, `stugna`, `fpv_fibre_operator`, `ew_station`, `ugv_mg`, `ugv_grenade`; upgrade paths as `requires` (rifle_squad → marksman → sniper or machine_gun; grenadier → igla or stugna; bomber_operator → fpv_operator → fpv_fibre_operator). New columns `link` (radio/fibre), `ew_radius_m`, `veteran` (UGV FALSE). Specialists = FPV damage + 20% (84): Stugna kills a tank in 2 hits, FPV in 3–4. Sim: EW rule (behaviour `ew_jammer`): a radio drone of either side entering a station's radius falls with chance `ew_link_loss_chance` 0.8 (new in `battle_rules.csv`), one roll per station; fibre is immune; `Battle.Jams` events for Render. Attacker rows: only `link radio` added on `fpv` and `recon_uav` (no numbers changed) so EW can stop enemy drones. Mortar smoke and mines left for a later step. Old rows `anti_tank` and `air_defence` kept for tools and tests. 8 tests (`RosterTests`).
+- 2026-11-30 — [claude] office — Usage-limit rule (Yaroslav): when Codex hits its limit, Claude takes over. New `claude-task.yml` (Claude on the same `codex/issue-<N>` branch, no Unity); `codex-task.yml` starts it on "usage limit". Art step: Claude writes the spec and the review with Astra's instructions when Astra is over quota. `art-step.yml` result: a stop before the review is not called REWORK. `office.md` 6d.
+- 2026-11-30 — [claude] art/office — Vendored 3 MIT skills in `.claude/skills/` (Markdown only): `pixellab-pip` (PixelLab tools, prompt preparation, gun poses), `image-megaprompt`, `image-generation`. Astra now writes the exact PixelLab call with them; the operator sends it unchanged; Claude copies Yaroslav's brief word for word (no rewrite, no double tokens). `pixellab-prompting.md` is now project rules only, with the pose decision (ready pose across the chest). `office.md` 6c.
+- 2026-11-30 — [claude] art — New `docs/design/visual/pixellab-prompting.md` (Yaroslav: the PixelLab prompt of #79 was too weak): controls in order of strength (guide sketch, init image strength, mask, style image, description, negative description, guidance weight, seed), a description template, a negative template, the #79 example (weak and strong), the size limit of a rifle that points at the camera. Astra's spec and the operator must use it.
+- 2026-11-30 — [claude] office/art — `art-step.yml` (Yaroslav): Astra first asks Claude about an unclear brief (job `ask`, comment "Questions for Claude"); Claude answers in the issue from Yaroslav's decisions (job `answer`, claude-code-action); then Astra writes the spec. The job chain runs correctly when there are no questions. `standard.md` 10a updated.
+- 2026-11-30 — [claude] office/art — Root cause of #76, #78, #79: PixelLab AI was not used (0 generations). The Claude operator planned the pixels by hand in a script and applied them with the free workbench, because the spec asked for "pixel for pixel" Keep checks and the prompt allowed hand edits. `art-make.yml` now: PixelLab draws (inpaint with a mask, or edit from the start file, with an optional rough guide sketch), 3 variants per try, hand edits only for cleanup (at most 10 pixels), and the report lists every PixelLab call with its exact prompt. The spec has a "PixelLab plan" (tool, mask, prompt text) and Keep checks by look outside the mask.
+- 2026-11-30 — [claude] office/art — Yaroslav rejected #76 (left arm looks like a bulge; the rifle can be better and a little closer to the centre). Astra had ACCEPTed it on pixel checks only. The spec now has "Appearance checks" (the look at 1x and 4x), and the review looks as Yaroslav first. New step #79 starts again from the round 4 frame.
+- 2026-11-30 — [claude] office/art — Art step #76 (left arm) ended in REWORK because of 3 workflow faults, not only the art: (1) `claude-code-action` made `art/issue-76` from `main`, so `approved/` was not on the branch; `art-make.yml` now pushes the branch from the integration branch before the agent starts; (2) the review checkout had no LFS, so Astra saw pointer files in attempt 2; `art-review.yml` now pulls LFS and the approved files, and can run by hand; (3) the spec asked for 50 px, but the approved frame is 51 rows; Keep checks now compare with the start file, and `standard.md` sets the body height to 50 px ±1 px.
+- 2026-11-30 — [claude] office/art — `telegram-images.yml`: art is not sent on push on any branch (the push trigger uses the file of the pushed branch, so compare6 went to Yaroslav before review). Art goes only by hand after the Astra gate. Round 6 (`ready3/`): REWORK (Claude). Yaroslav: the diagonal starts from the A-clean diagonal (`approved/README.md`).
+- 2026-11-30 — [claude] office/art — New art step workflow (Yaroslav): `art-step.yml` → Astra turns the brief of an issue into a structured spec (goal, start files, change, keep, forbidden, output, pass/fail checks, budget) → `art-make.yml` (Claude + PixelLab, one step, only from the locked base) → `art-review.yml` (Astra: ACCEPT or REWORK, at most 2 tries) → label `art:claude-review` or `art:rework`. Yaroslav gets images only after ACCEPT and the Claude review. New locked folder `docs/design/visual/approved/` (recruit A-clean walk, round 4 south ready walk, A-clean palette, README with known faults). `standard.md` section 10a, `office.md` section 6c. The push trigger of `telegram-images.yml` does not include `art/**`.
+- 2026-11-30 — [claude] art — `standard.md` section 8a: phone readability (one ready pose per unit; scale infantry 1 / tree 2 / house 3; canopy outlines tied to spotting with shaking leaves for hidden attackers; camera zoom rules; debris readability). Issue #74.
+- 2026-11-30 — [claude] design — Grenadier class (RPG → Igla or Stugna; specialist +20–30% vs FPV in its field, more expensive, not affected by EW or weather), mortar kept (HE slow base; smoke and mines upgrades), balance goal of 3–4 strong strategies, weather for later (`progression.md`, board, issues #67 and #68).
+- 2026-11-29 — [claude] design — Final defence roster decided by Yaroslav (`progression.md`; board "Treeline unit trees"): infantry, anti-tank line, UGV (2 types, no veteran), Igla, bomber → FPV (cross-branch unlock), recon drone and EW utilities, mortar with 3 shell types, artillery call with an automatic upgrade, 3 fortifications, one shared slot set (6 at start), Shahed renamed enemy UAV.
+- 2026-11-29 — [claude] art — `standard.md`: density A-clean (1.0×, cleaned palette of at most 32 colours; Yaroslav), infantry body 50 px, canvas 80 px, straight view faces the viewer. New Google Sheet "Treeline — Units and upgrade trees" (roster, 3 branch trees, meta branches, open questions) for the unit session.
+- 2026-11-29 — [claude] design — Yaroslav decided the unit progression rules (PR #58): normal unit killed and veteran wounded at 0 HP; wounded rest 2–3 h real time; killed loses everything; barracks 6 → 12; steps 2–3 need the branch level; experience = discount; no third rifleman path. Upgrade trees go to a separate unit session. `unit-progression.md` section 10, `progression.md`.
+- 2026-11-29 — [claude] sim/balance — Helicopter (Yaroslav): `carries_count` 20 → 10, `dismount_interval_s` 0.4 → 1.2, drop point (`dismount_at_hp`) 0.55 → 0.33 of the route. New column `targetable_landed_by` in `units.csv` (helicopter: `machine_gun`): these weapon classes can shoot an aircraft while it sits on the ground. `Battle.CanTarget(UnitDef, Attacker)` uses it for defender fire. Tests: helicopter drop updated; air defence test places the recon drone at the new drop point; new test: the machine gun hits only the landed helicopter (98 tests pass). `progression.md`: waves per level (max 20, median 7–10) and the helicopter decision. `threat_value` of the helicopter (600) is not measured again yet (issue #57).
+- 2026-11-29 — [claude] art — New `docs/design/visual/standard.md` (draft v0): the technical visual standard for units and props (tools, views, size ratios, palette and outline, anchor points, required animations, break-apart parts, file names, acceptance in 4 steps, art task template). Values marked [TEST] are set after the PixelLab test.
+- 2026-11-28 — [claude] art — `art-brief.md`: buildings and props use the unit view (front side, small tilt from above), not a roof plan (Yaroslav). Map building (#46, PR #59) is on hold until the level-design principles are approved.
+- 2026-11-28 — [claude] data/maps — Yaroslav approved the 22 map sheets (#51) and the 5 new rows. `obstacles.csv`: `stack` (like a heap), `shed` (like a house, nobody inside), `silo` (like a rock, landmark), `camo_net` (hides, no cover), `dugout` (trench with a roof, strong against indirect fire and aviation). Not in the Sim yet: burning stacks, a spotter on a silo, player-built nets. Values are a proposal. Other decisions of 2026-11-28: no crush death (#44); recon drone and EW have separate utilities slots, EW is placed like a defender, no upgraded Shahed at release (#28); squads: better tests first, no value change (#57).
+- 2026-11-28 — [claude] office/mistral — `mistral-task.yml`: Mistral failed 3 times on #23 because GitHub starts PowerShell with `ErrorActionPreference` Stop, and the Vibe stderr line "Reading API keys from the system keyring" (with `2>&1`) stopped the step. The step now uses `Continue` and only the exit code.
+- 2026-11-28 — [claude] tests — CI `tests` failed on every PR (for example #55): `check_game.sh` uses Mono `mcs`, which cannot compile the local function `Stroke` in `UnitSpriteAtlas.cs`, and the Unity stub had no `PlayerPrefs`, `GameObject.SetActive`, `Transform.localRotation`, `Quaternion.identity`, `Vector2.down`, `Vector3.Lerp`/`up`, `Texture2D.GetPixels32`/`LoadImage`. `Stroke` is now a lambda (same behaviour; each call gives `fabric`). The stub has the missing members. Both test scripts pass (93 tests; game scripts compile).
+- 2026-11-27 — [claude] office/codex — Codex stopped early and repeated work: each restart was a new session, made a new branch and PR (#45, #52, #53 for issue #44) and did the same items again (about 6,500 output tokens per run). `codex-task.yml` now checks out `codex/issue-<N>` before Codex starts, tells Codex to update the PR of that branch, and resumes the same session (`codex exec resume --last`) when the last answer says `NOT COMPLETE` (at most 10 resumes, 200 minutes; a new session on the same branch if the resume fails). The prompt no longer says that the Watchdog starts it again; that text let Codex stop after 1 item. PR #54 (`codex/issue-44`, from `codex/infantry-pigs`) replaces #45, #52 and #53. `docs/agents/office.md` section 6b.
+- 2026-11-27 — [claude] sim/maps — Houses (Yaroslav: Ukrainian village streets, one-storey houses). `obstacles.csv`: `house` (blocks sight and movement, cover behind it), `house_inside` (cover of the one defender inside, from every side), `ruin`, `fence`, `sunflower` (hides, no cover), `burned_belt` (no cover). Sim: a defender sent to a house runs to its door cell and stands inside; one defender per house; moving out, selling or death frees it (`Battle.HouseAt`, `HouseOccupant`, `Defender.House`; `VisionMap.Houses`). 4 new tests (93 pass). Two prototype maps by `tools/maps/make_villages.py`: `village-street`, `village-crossroads` (waves 1–8 held; cost 0.4–0.9 × Forest belts; the scripted player does not use houses yet).
+- 2026-11-28 — [mistral] balance/model-refit — Issue #40 test runs: the Model refit workflow ran twice on the branch (runs 45989845538 and 45996371275, 36-37 min each, 2178 probe-wave costs per run). With unchanged data the refit gives 15.9% mean error and 72.5% within 20% on held-out mixed waves (Forest belts 85.0%, Balka and railway 60.0%, River crossing 67.1%) — verdict fail per the >= 80%-per-field rule, so no refit PR and the metrics went to the run summary. With a test change (`old_tank` hp +20, reverted) the model refit by itself: only the River-crossing old_tank curve changed (1475->1925 at n=4), pooled within 20% moved to 75.0%. Report in `docs/balance/mistral/model-refit/report.md`.
+- 2026-11-28 — [mistral] balance/model-refit — Issue #40 in progress: automatic refit of the wave cost model. New `.github/workflows/model-refit.yml` (Model refit): on a push to `codex/playable-steppe-patch-integration` that changes `unity/Assets/Data/units.csv`, `armour.csv`, `stop.csv`, `battle_rules.csv`, `obstacles.csv`, `tools/balance/stop.csv` or `unity/Assets/Resources/Fields/**`, and by hand, it makes the probe waves, measures them on all fields (same shards as the Balance run, MAX_BUDGET 30000), refits `tools/balance/model.json` + `model_metrics.json` (`tools/balance/fit_model.py`, moved from `docs/balance/mistral/attacker-cost/`, fixed seed, held-out tags mixed/mixed-test2), checks at least 80% within 20% on every field and opens a PR from `model-refit/<run number>` on pass. `tools/balance/make_probe_waves.py` now reads the attacker types from `units.csv` (only the excluded types stay a fixed list), so a new attacker type gets probe waves with no other change; `tools/balance/make_waves.py` reads `tools/balance/model.json` (seeded with the wave-generator-2 run 3 model, so its output is unchanged).
+- 2026-11-27 — [claude] tools/unity — `AgentTools.Showroom`: lays out PNG sprites pixel-perfect on a background (for example an in-game capture) and renders a phone-size PNG. For art comparisons when a battle capture shows no units.
+- 2026-11-27 — [mistral] balance/wave-generator-2 — Issue #17 done, pass in 3 runs: the pure generator gave 25 of 30 waves within 20% of the target cost on Forest belts (0 not held, mean error 14.4%, Balance run 45926887097). The three findings of the Claude review 2 on PR #9: waves 1-3 need at least 4 infantry in `tools/balance/make_waves.py` (a smaller wave leaks at the 25 minimum budget), 75 armour probe waves with little infantry were measured (run 1) and added to the training set (tag mixed-train4; the first armour waves 21-23 are within 20% now), and `make_waves.py` takes an optional `targets` argument (comma-separated target costs) so the endless mode can pass the target without `tools/balance/target_costs.csv`. Model and training set in `docs/balance/mistral/wave-generator-2/` (`model.json` is the refit that generated the passing run 3). Dev files (`target_costs.csv`, generated `waves.csv`) removed from the branch again.
+- 2026-11-27 — [mistral] balance/wave-generator-2 — Follow-up of PR #9 (issue #17, findings 4 and 5 of the Claude review 2): `tools/balance/make_waves.py` now requires at least 4 infantry in waves 1-3 (a smaller wave leaks at the 25 minimum budget, measured in run 45916087929 wave 2) and takes an optional `targets` argument (comma-separated target costs) so the endless mode can pass the target costs without `tools/balance/target_costs.csv`; the model copy and the training set moved to `docs/balance/mistral/wave-generator-2/` with 75 new armour probe waves (1-3 armour units with little infantry, `make_probe_waves_armour.py`, tag mixed-train4). Dev files for the Balance runs: `tools/balance/target_costs.csv`, `tools/balance/run.json`, the generated `unity/Assets/Data/waves.csv` (all removed before the PR).
+- 2026-11-25 — [codex] render — Increase the fallen special infantry pose to match other units.
+
+- 2026-11-25 — [codex] render — Launch loose helmets from the head when infantry falls.
+
+- 2026-11-25 — [codex] render — Add unbranded fictional rifles to infantry walk and shooting art.
+
+- 2026-11-25 — [codex] render — Add persistent loose helmets and visible snouts to infantry deaths.
+
+- 2026-11-25 — [codex] render — Align blood streaks with nearby shot traces and reduce fall sprite scale.
+
+- 2026-11-25 — [codex] render — Add cartoon blood sprays and visual kill streak messages.
+
+- 2026-11-24 — [codex] render — Add visible muzzle flashes to infantry firing poses.
+
+- 2026-11-24 — [codex] render — Add drawn firing and recoil frames for infantry.
+
+- 2026-11-24 — [codex] render — Move the recruit crutch opposite the supporting leg.
+
+- 2026-11-24 — [codex] render — Show a bandaged missing leg in the recruit crutch hop.
+
+- 2026-11-24 — [codex] render — Add a recruit shuffle and a separate crutch hop.
+
+- 2026-11-24 — [codex] render — Add a crutch and a lifted leg to the recruit walk frames.
+
+- 2026-11-24 — [codex] render — Add a limping recruit walk and slower infantry walk cycles.
+
+- 2026-11-24 — [codex] render — Add drawn base walk frames for recruit and regular infantry.
+
+- 2026-11-24 — [codex] render — Offset the special infantry rifle in the walking pose.
+
+- 2026-11-24 — [codex] render — Add a two-handed walk for special infantry and remove sprite sway.
+
+- 2026-11-24 — [codex] render — Add forward fall frames for regular and special infantry.
+
+- 2026-11-24 — [codex] render — Remove extra pixels around the fallen recruit snout.
+
+- 2026-11-24 — [codex] render — Keep the recruit snout size in the fallen pose.
+
+- 2026-11-24 — [codex] render — Show the recruit snout in the forward fall pose.
+
+- 2026-11-24 — [codex] render — Match recruit fall frame scale to the walking sprite.
+
+- 2026-11-24 — [codex] render — Fix recruit fall frame boundaries and pixel filtering.
+
+- 2026-11-24 — [codex] render — Keep infantry legs connected during walk frames.
+
+- 2026-11-24 — [codex] render — Add drawn frames for the recruit falling forward.
+
+- 2026-11-24 — [codex] render — Add front and back fall poses. Show the knees before the forward fall.
+
+- 2026-11-24 — [codex] render — Rework infantry falls, add blood splashes and remove detached snouts after 10 seconds.
+
+- 2026-11-24 — [codex] render — Keep fallen infantry on the field and add distinct knockback and kneeling falls.
+
+- 2026-11-24 — [codex] render — Enable blood by default and add three temporary infantry death reactions with snout spirits.
+
+- 2026-11-24 — [codex] render — Add a saved blood setting and a short blood effect for infantry deaths.
+
+- 2026-11-24 — [codex] render — Add infantry art and visual poses for walking, firing and falling. Keep five recruit walk styles.
+
+- 2026-11-24 — [codex] render — Add five recruit walking styles with different steps and rhythms.
+
+- 2026-11-24 — [codex] render — Add alternating infantry footstep frames and reduce body sway to make walking clearer.
+
+- 2026-11-24 — [codex] render — Keep infantry sprites upright while they walk so their helmets stay above their snouts.
+
+- 2026-11-24 — [codex] render — Add walking motion for the three infantry types. Use a separate step phase for each unit.
+
+- 2026-11-24 — [codex] render — Add three larger infantry sprites with distinct helmets and uniforms. Remove their sprite shadows. Keep the first version for review.
+- 2026-11-27 — [mistral] balance/squads — Review fixes in PR #56 (issue #23): 5-slot row and per-slot best squads in the report's 3-vs-4-vs-5 table, duplicate heading removed, note that the cost premium can fall below 1 when held share is below 1.00, caveat that the air_defence finding rests on the single helicopter wave, UTF-8 fix in the journal, clearer assert in `make_squads.py`. No value or measurement changed.
+
+- 2026-11-27 — [mistral] balance/squads — Measured which squads hold which waves (`docs/agents/mistral.md` section 11, issue #23). 3 Balance runs on `mistral/squads`: 40 mixed probe waves (cost 500-6000 on Forest belts) x every squad of 4 types on all 3 fields (run 45928428025), of 3 types and of 5 types on Forest belts (runs 46048257867, 46053203953); `tools/balance/make_squads.py`, `squads.csv`, `squad_waves.csv` are the inputs, `WaveCost.cs` `SQUADS_FILE` the tool. Findings in `docs/balance/mistral/squads/report.md`: 23 dominant squads of 4 on Forest belts and 27 on River crossing (0 on Balka and railway), every one with anti_tank, because `stop.csv` gives anti_tank the only strong values against armour; no type is must-have above 0.35 or unused above 0.475; air_defence is in the best 10 for 0% of helicopter waves; no drone-attacker wave is in the cost band. No game value changed; the report has a proposal (second armour counter via fpv_operator, stronger machine_gun vs special_forces, stronger air_defence vs helicopter, drone waves in the next probe set). `tools/balance/run.json` removed so new `mistral/**` branches do not run the squad mode.
+
+- 2026-11-27 — [claude] design — `docs/design/progression.md`: the design source of truth in the repo (copy of Notion page 11 plus the decisions of 2026-11-25…27: squads and slots, upgrade paths, weekly challenge, Forest belts as the reference map, units before maps). The designer agent works from this file.
+- 2026-11-27 — [claude] tools/unity — `unity/Assets/Editor/AgentTools.cs` and `tools/unity/unity.ps1`: agents on the self-hosted Windows runner run the Unity Editor without a window (`-batchmode`) with the local Unity Personal licence. `AgentTools.Ping` (import and compile), `CaptureEdit` and `CapturePlay` (scene to PNG), and `-Tests EditMode` (Unity Test Runner).
+- 2026-11-27 — [mistral] balance/wave-generator — Review 1 of PR #9 done: `PLAN` removed from the generation path of `tools/balance/make_waves.py` (pure local search on the model prediction for every N and seed); the waves measured in the task runs added to the training set and the model copy refit (`docs/balance/mistral/wave-generator/`: `fit_model.py`, `training_waves.csv`, `model.json`, `eval_model.py`); small-wave floor (at least one rifle squad, 100 measured); a feature-order bug in `make_waves.py` found and fixed (features were permuted against the model `types` order in runs 1-3). 3 Balance runs after the review (45915363348, 45916087929, 45916673189): the pure generator gave 10, 23 and 19 of 30 waves within 20% of the target (0 not held each); best 23 of 30, mean error 18.8% — the gate of 24 was not reached, the stop rule (3 runs) was. Report and journal updated in `docs/balance/mistral/wave-generator/`. Dev files (`target_costs.csv`, generated `waves.csv`) removed from the branch again.
+- 2026-11-26 — [mistral] balance/wave-generator — Wave generator (task `mistral/wave-generator`). New `tools/balance/make_waves.py`: generates 30 waves whose measured defence cost follows the target cost curve (250 * 1.13^(n-1), rounded to 25; relief waves 5, 10, 15, 20, 25, 30 at 0.8) on Forest belts. Run 1 (local search on the attacker-cost model prediction): 18 of 30 within 20%, mean error 33% — the model overpriced small waves and underpriced armour-heavy waves. Run 2 (reviewed plan calibrated on the run 1 measured costs: 17 waves reuse a measured composition, the rest use same-family compositions): 27 of 30 within 20%, 0 not held, mean error 11.1% — stop rule (80%) met. Misses: wave 9 (-40.7%, escorts above a threshold add no cost), wave 17 (+29.6%, the family cost moves in steps of about 300), wave 22 (-28.5%, an armour pair with no infantry pressure costs less than expected). Rules kept: unit caps, unlock order of first appearances (motorbike 4, buggy 5, van 6, special_forces 8, old_tank 21, ifv 22, mrap 23, modern_tank 24), 2+ types from wave 4, no type above 70% of the predicted cost from wave 8, predicted cost at most 1.35x the previous wave except at a first appearance; helicopter never appears (cost 6375 above every target below wave 28, growth limit above). Deliverables in `docs/balance/mistral/wave-generator/`: report.md (per-wave table, method, misses), target-vs-measured.png, make_chart.py, iterations.md. `tools/balance/target_costs.csv` and `unity/Assets/Data/waves.csv` removed from the branch after the runs (dev file only).
+- 2026-11-26 — [claude] review — PR #9 (`mistral/wave-generator`): changes needed. The 27 of 30 result came from a fixed plan of measured waves, not from the generator; the pure generator gave 18 of 30 (33% mean error). The model is wrong on small waves and armour-heavy waves. Mistral may now refit the model with the measured waves (`docs/agents/mistral.md` section 10).
+- 2026-11-26 — [claude] ci/team — Agent office (`docs/agents/office.md`): `claude-review.yml` (Claude reviews PRs from `mistral/**` and `codex/**`), `claude.yml` (`@claude` in comments), `mistral-task.yml` (label `agent:mistral` starts Mistral Vibe on Yaroslav's self-hosted runner). Claude uses Yaroslav's subscription token, not the API. New labels: agent:mistral, agent:codex, agent:claude, in-progress, needs:yaroslav, ready-to-merge. Same files on `main` (PR), because issue events use the workflows of the default branch.
+- 2026-11-26 — [claude] team — `docs/agents/mistral.md`: new task `mistral/model-refit` (section 12): one workflow measures the probe waves, fits the cost model, checks it on held-out waves and opens a pull request with the new `model.json` when a data file changes. Reason: the model gets old after each balance change or new unit type.
+- 2026-11-25 — [claude] tools/balance — `WaveCost.cs`: squad mode. `SQUADS_FILE` (CSV `squad,defenders`, types split by `|`) limits the defender types that the scripted player can buy, for each squad; the output gets a `squad` column. Without it, the output does not change (checked: Forest belts waves 6–8 give the same cost). `Balance run`: `squads_file` in `tools/balance/run.json`; the report job then only merges the results. `docs/agents/mistral.md`: new task `mistral/squads` (section 11) — measure which squads of 3, 4 and 5 types hold which waves, find dominant squads, must-have and unused types (Yaroslav, 2026-11-25: squad choice before each mission is the core of the game).
+- 2026-11-25 — [claude] tools/balance — `report.py`: when `tools/balance/target_costs.csv` (wave,target_cost) exists on a branch, the report adds a target cost check (measured cost on Forest belts against the target of each wave) and it decides the verdict: pass at 80% of waves within 20% and none not held. `docs/agents/mistral.md`: attacker-cost accepted (PR #7: 13% mean error, 84% within 20% on 213 held-out waves; remove run.json before merge); new task `mistral/wave-generator`.
+- 2026-11-24 — [mistral] balance/attacker-cost — Attacker cost model measured and fit (task `mistral/attacker-cost`, 3 Balance runs, 726 probe waves). Cost curves per attacker type and field (entry, each, steps): helicopter needs air defence even at n=1 (Forest 6375, n=2 13775); mrap stops at 1925 on Forest belts; motorbike and buggy cost 25 up to n=3 (one rifle squad). Balka and railway: armour without infantry is not held at 30000 (34 of 34 probe waves), waves with infantry are held — cause: the railway embankment has no vehicle crossing, so the wave never ends (Claude, 2026-11-24). River crossing: only waves with 2+ helicopters fail. New mixed-wave model (`fit_model.py` → `model.json`): per-field gradient boosting on curve and pair features (the code has no ridge formula); on 213 held-out mixed waves 13% mean error, 84% within 20% (Forest 81%, Balka 81%, River 87%; stop rule 80% met). Deliverables in `docs/balance/mistral/attacker-cost/`: report.md (tables, map coefficients, findings, make_waves.py proposal), model.json, metrics.json, charts cost-by-type.png and pred-vs-measured.png, fit scripts. PR #7.
+- 2026-11-24 — [claude] ci — New workflow `.github/workflows/android-build.yml`: GameCI unity-builder makes a signed Android App Bundle (target API 36, version code = run number) on a `build-android-*` tag or a push to `release/**`. Needs the secrets UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS. Not run yet: the package name and product name are still Unity defaults.
+- 2026-11-24 — [claude] tools/balance — `WaveCost.cs`: `WAVECOST_DEBUG=1` prints attacker positions every 10 s and the defence at the end of each fight. Finding: on Balka and railway the railway embankment (y = 200, full width) blocks vehicles and has no crossing; a tank stops at (37, 193) for ever, so the wave never ends. All 'not held' armour and helicopter waves on Balka are this stall, not difficulty.
+- 2026-11-24 — [claude] tools/balance — Attacker cost model (Yaroslav: find the cost rules first; the 20 test waves are not a reference). New `tools/balance/make_probe_waves.py` → `tools/balance/probe_waves.csv` (125 probe waves: 65 single-type, n = 1–30; 60 random mixes). `WaveCost.cs`: `WAVES_FILE` and `MAX_BUDGET` environment variables; line damage allowed per wave is now `line_health` / 20 for any wave list. New `tools/balance/attacker_cost.py`: entry and each-unit cost per attacker type and field, counter per type, two mixed-wave models with their error, map coefficient. `Balance run`: also runs on `claude/balance-**`; a branch can hold `tools/balance/run.json` (waves file, budget limit, seeds); jobs cover a range of waves (at most 200 jobs). `docs/agents/mistral.md`: economy-1 closed (PR #5 not merged: it fit the metric, not the game); new task `mistral/attacker-cost`.
+- 2026-11-24 — [claude] team/notion — Roadmap approved by Yaroslav: Notion page "10 — Strategy & Roadmap" (goal, gates, product, platforms, critical path, risks). Tasks rewritten into 9 epics with subtasks (Milestone "Release 10.12"); superseded tasks closed with a note; workstreams renamed, Analytics and Community added (after release); Owner "Mistral" added. `AGENTS.md`: Notion reporting rule for every agent. Key date: Google Play needs a 14-day closed test with 12 testers, so Android releases about 2026-12-18; iOS and Web on 2026-12-10.
+- 2026-11-23 — [claude] tools/balance — First `Balance run` (run 45245943549, 3.5 min for 64 jobs). Baseline saved in `tools/balance/baseline/`. Verdict fail: 2 of 20 waves in the target curve. Forest belts: wave 1 ratio 1.25 (target ≥ 1.5); wave 7 (first old tank) 0.42; waves 8–20 0.44–1.04. Scripted players hold 8.8–9.6 waves.
+- 2026-11-23 — [claude] team/docs — Team roles (Yaroslav): Yaroslav CEO, Claude CTO, Codex/ChatGPT Chief Design Officer, Mistral developer to Claude's specs. `AGENTS.md`: roles table, `mistral/<topic>` branches. New `docs/agents/mistral.md`: Mistral's allowed files, the balance loop (push → Balance run → report → next change, stop at pass / 6 iterations / error), journal and pull-request format, first task `mistral/economy-1` (all 20 waves in the target curve on Forest belts).
+- 2026-11-23 — [claude] tools/balance/ci — New workflow `.github/workflows/balance-run.yml`: runs on every push to `mistral/**` and by hand. One job per field and wave runs `WaveCost` (about 60 jobs, 20 at a time); 3 jobs run `PlaytestRun` (saver, greedy, reactive); a report job writes `report.md` (also in the run summary) and `report.json` (`verdict` pass/fail, waves out of target). New `tools/balance/report.py`, `tools/balance/target_curve.csv` (approved by Yaroslav: waves 1–5 ratio ≥ 1.5, 6–12 1.2–1.4, 13–20 1.0–1.2, first appearance of an attacker type ≥ 1.2; ratio = money before the wave / wave cost on Forest belts), `tools/balance/stop.csv` (moved from the 2026-11-17 results), `tools/balance/baseline/`. New `tools/balance/Routes.cs`: the scripted players in `WaveCost` and `PlaytestRun` stand on the traced attacker routes, not in the middle of fields without a `spawns` list. Balka and River wave 1 cost 900 → 100.
+- 2026-11-17 — [claude] tools/balance — New `tools/balance/WaveCost.cs`: the smallest budget with which a scripted player holds one wave (wave alone, empty field, line damage 3 or less, 8 of 10 seeds). Results for the 20-wave playtest: `docs/balance/2026-11-17-wave-cost/`. On Forest belts the real cost is 3-10 times the sum of `threat_value`. Money is enough for waves 1-6. From wave 7 (first old tank) the cost is more than the money on most waves; waves 15-20 need about 2 times the money. Balka and River have no `spawns` list, so their costs show the scripted player, not the waves. No data changed.
+- 2026-11-17 — [claude] sim/data/game — Yaroslav: recon drone 250 → 75, dearer with every one bought; trenches the player can dig, 70. (1) New `units.csv`/Sheet column `cost_increase` (AZ): "25" adds 25 per unit bought, "25%" multiplies by 1.25 per unit bought, empty = fixed price. Recon drone `build_cost` 75, `cost_increase` 25 (75, 100, 125, ...; with 25% it would be 75, 94, 117, ...). Sold or lost ones still count. `Battle.CostOf(unit)`; `Defender.PaidCost`; selling gives back half of what that one cost. (2) `Battle.TryDig(x, y)` / `Run.Dig` (recorded, replayed on rewind): a round trench `trench_radius_m` 3 (new `battle_rules` row 31) that gives trench cover to whoever stands in it, either side; does not change movement; price = obstacles `trench` `build_cost` 60 → 70 (Sheet W10). `VisionMap.PlaceObject` now keeps a placed cover-only object's cover inside a belt too. Playtest: "Trench (cover) — 70" in the build list, trenches drawn brown, prices in the list follow `CostOf`. Bots use `CostOf`. Tests `EconomyTests` (3); 89 pass. Scripted players on 20 waves: saver 9.5 (best 20), greedy 9.0, reactive 9.1 (bots do not dig).
+- 2026-11-17 — [claude] sim/data — Formations (Yaroslav: everyone runs in one file; vehicles should alternate column and assault line; a column firing over its own men's backs is unfair to a lone machine gunner). (1) `Attacker.Formation` from the route mode: Fastest / Evade → column (infantry steps up to `column_jitter_m` 1.5 m beside the route so they do not walk inside each other; vehicles keep to it); Safest (every way crosses a defence they know) → assault line: each unit takes its own offset across the route, infantry up to `line_width_m` 50, vehicles `line_width_vehicle_m` 30, at `line_speed_mult` 0.75 speed; the offset shrinks where the ground beside the route cannot be walked. (2) New rule `friendly_block_m` 1.5: direct fire is held while one of the shooter's own side stands within 1.5 m of the line of fire between them — both sides; mortar and shots at aircraft and drones exempt. Sheet `battle_rules` rows 26-30. Tests `FormationTests` (3); 86 pass. Matrix (1-5 attackers, both positions, 30 seeds) before → after: machine gunner vs regulars line damage 1.2 → 0.8, alive 65 → 69%; vs special forces alive 32 → 38%; rifle squad vs special forces alive 13 → 18%; vehicles, mortar, anti-tank unchanged. Scripted players on 20 waves: saver 8.9 → 9.1, greedy 8.6 → 8.5, reactive 8.6 → 8.8.
+- 2026-11-17 — [claude] sim/game — "Back to wave N" in the playtest (Yaroslav: replay earlier rounds without playing the run again). New `Sim/Run.cs`: a run in fixed steps (`Run.Dt` 1/30 s) that records every player action (place, move, sell, FPV search point, start wave) with its step, pays rewards and income between waves, and `RewindTo(wave)` builds the battle again from the same field, data and seed and plays the record back up to the moment the wave before was held (a lost wave can be retried). `PlaytestView` now runs through `Run` (fixed steps instead of frame-length steps) and has a "< Back to wave N >" row; the sprite layer is re-bound after a rewind. Tests `RewindTests` (2): the state at the start of waves 2 and 3 is identical after a rewind, including actions taken mid-wave; a lost run retries the wave it lost. 83 tests pass.
+- 2026-11-17 — [claude] repo — PR #2 merged into the playable integration branch (`codex/playable-steppe-patch-integration`, PR #4), with Yaroslav's OK: ranges ÷3, line of sight, mortar, side strips, lag sync, losses view, waves without enemy FPVs and one-way drones now play with the Steppe Patch sprites and FX. One conflict, the panel legend in `PlaytestView.cs` (both texts kept: sprite mode and fallback). From here on Claude pushes to PR #4; Codex pulls before pushing there. 81 tests pass, Game and Render compile-check.
 - 2026-11-17 — [claude] sim/game/data — After Yaroslav's 17-wave run. (1) "Defenders die and I don't see who did it": `Battle.Losses` records every defender killed (wave, time, where, killer type and position); `ShotTrace.ByAttacker`. The playtest draws enemy shots red (ours orange/grey), a red cross where a defender fell with a dashed line to its killer for 4 s, and lists the last six losses in the panel ("w7: Machine gunner killed by Old Soviet-era tank from 150 m"). Test `RunTests.ALostDefender_IsRecordedWithWhoKilledIt`. (2) No enemy FPVs and one-way drones for now: `make_waves.py` takes an exclude list; 20 waves regenerated without `fpv`, `one_way_drone` (and so no recon UAV); helicopter stays (wave 14). `waves.csv` and Sheet tab `waves` replaced; copy in `docs/balance/2026-11-16-economy/waves-20-no-fpv-shahed.csv`. (3) Money: scripted players with wave income 100/150/200 and rewards 25%/35% — income matters more than the reward share (the reward is small early on); nothing changed until Yaroslav picks. 81 tests pass.
 - 2026-11-17 — [claude] data — Synced from the Sheet (Yaroslav: the enemy adapted too fast, and his units took almost no damage): `adaptation_lag_waves` +1 for every ground attacker (recruit 5, regular 3, special forces 2, old tank 4, modern tank 3, IFV 3, MRAP 2, buggy 4, motorbike 4, van 5); sight recruit 25 → 30, regular 30 → 40 (now equal to the rifle squad's 40: no more free first shots). Recon drone note fixed (sees 40 m, Sheet AH24 too). `RouteTests` run one more wave before special forces evade (lag 2). 80 pass; CI tools pass. Scripted players on 20 waves: saver 8.7, greedy 8.7, reactive 8.9.
 - 2026-11-17 — [claude] sim/data/game — Yaroslav after a 13-wave run: (1) mortar fires every 4 s (`attack_speed` 0.8 → 0.25) and its shell is slower (`projectile_speed_mps` 100 → 40: 300 m in 7.5 s). (2) Enemies ran down the very edge of the field: new rule `edge_margin_m` 10 — `NavGrid.BlockEdges` closes a 10 m strip on the left and right for walking, driving, placing and wrecks; the playtest shades the strips. (3) Defenders can stand anywhere: `placement_zone_start` 0.35 → 0. Sheet: `units` L19 and AQ19, `battle_rules` rows 22 and 25. Tests: mortar test now spots with a recon drone on a 200 m field (fewer, slower rounds), the far-aside operator stands at x 105 (also in `Matchups.cs`), new `RunTests.TheSideStrips_AreClosed_NobodyWalksOrStandsThere`. 80 pass; CI smoke, armour calibration and open-field sweep pass. Scripted players on 20 waves: saver 9.1, greedy 8.9, reactive 10.0.
@@ -44,6 +491,7 @@
 - 2026-11-12 — [chatgpt] balance — Partial v2 data sync from Yaroslav's instructions: regular speed 6 → 4.5 m/s and low-armour small-arms damage multiplier 0.5 → 0.8 (20% reduction); moving-accuracy multiplier was already 1. User also changed DPS and base accuracy in Google Sheets, but the exact new numbers are not accessible here and are NOT synced to repository CSV yet. Any v2 GitHub Actions run is provisional until those values are exported.
 - 2026-11-12 — [chatgpt] balance — Disabled moving accuracy penalty for all seven armed attacking ground units (move_accuracy_mult=1), renamed the defence rifle_squad display name to Rifleman (one soldier), and added a repeatable open-field infantry wave sweep (1/2/4/8/12, 20 seeds, defenders shoot back) plus GitHub Actions PR runner. The linked Google Sheet still needs the same data-row sync; no numerical result claimed until the engine run completes.
 Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. Do not edit old entries.
+- 2026-11-17 — [codex] game/render/art — Playable Steppe Patch v0.5 integration: brought latest v0.4 battlefield visuals and 23 per-unit sprites into the current 20-wave balance/playtest branch. Fixed Awake/Start renderer race, removed old Input polling, hid duplicate art HUD, connected Game's actual Battle to unit sprite/shot/projectile/wreck-dust effects, and suppressed debug unit blocks when sprites load. River Crossing bridge ruins stay visual-only; Sim, balance and navigation untouched. Extended normally Claude-owned Game Playtest and tests stub intentionally for visual integration; documented Unity smoke test. No Unity execution in this environment.
 - 2026-11-16 — [codex] render — Steppe Patch v0.1 experimental BattlefieldPreview for all three existing JSON test maps (Forest Belts, Balka and Railway, River Crossing): bright 2D procedural terrain, tree crowns and shadows, subtle precomputed wind over crops, drifting cloud shadow; Editor-only preview controls. No Sim, unit balance or map geometry changes.
 
 - 2026-11-12 — [claude] data — Google Sheet fix: the 2026-11-06 drone update overwrote the `air_defence` row on 'units' and left a stray 500 in an empty row, and left the old `direct_fire_needs_own_sight` row duplicated on 'battle_rules'. Restored from `units.csv` / removed the duplicate; the CSV files were right and are unchanged.

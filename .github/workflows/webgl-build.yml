@@ -1,0 +1,27 @@
+name: WebGL build
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          clean: false
+      - name: Build WebGL demo
+        run: powershell -File tools/unity/unity.ps1 -Method AgentTools.BuildWebGL
+      - name: Check build size
+        shell: powershell
+        run: |
+          $bytes = (Get-ChildItem -LiteralPath build/webgl-demo -File -Recurse | Measure-Object -Property Length -Sum).Sum
+          Write-Host "WebGL build size: $bytes bytes"
+          if ($bytes -ge 60000000) { throw "WebGL build must be under 60 MB." }
+      - name: Upload WebGL demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgl-demo
+          path: build/webgl-demo
+          if-no-files-found: error
