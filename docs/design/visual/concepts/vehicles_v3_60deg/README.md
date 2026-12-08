@@ -37,3 +37,5 @@ The other turret directions and vehicle views are not done.
 
 The straight concepts for mrap, buggy, motorbike and van use 96 × 96 px canvases.
 The front-left and side views remain open.
+
+The 7 front-left concepts use the v2 canvas sizes. Side views and extra parts remain open.
