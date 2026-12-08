@@ -5,6 +5,7 @@
 //   AgentTools.CapturePlay   enters play mode, waits, then renders the main camera to a PNG.
 //     Battle options for CapturePlay: -agentDefenders "machine_gun:60:350,rifle_squad:140:350" places defenders,
 //     -agentWave starts that many waves (default 0), -agentTimeScale speeds up the battle (default 1).
+//     -agentDemoWave <number> selects a wave from the WebGL demo data for a capture.
 //   AgentTools.Showroom      lays out PNG sprites (pixel-perfect) on a background and renders a phone-size PNG.
 //     -agentImages <folder of PNGs> -agentBackground <png, optional> -agentScale <screen px per sprite px, default 3>
 //     -agentOut <png> -agentWidth 1080 -agentHeight 2340. Sprites are placed left to right, top to bottom, in name order.
@@ -131,6 +132,20 @@ public static class AgentTools
         }
         int waves = ArgInt("-agentWave", 0);
         var start = viewType.GetMethod("StartNextWave", flags);
+        int demoWave = ArgInt("-agentDemoWave", 0);
+        if (demoWave > 0 && run != null && start != null)
+        {
+            var data = Resources.Load<TextAsset>("DemoData/waves");
+            var planType = run.GetType().Assembly.GetType("Treeline.Sim.WavePlan");
+            object plan = planType.GetMethod("Parse").Invoke(null, new object[] { data.text });
+            run.GetType().GetField("plan", flags).SetValue(run, plan);
+            viewType.GetField("plan", flags).SetValue(view, plan);
+            object battle = run.GetType().GetProperty("Battle").GetValue(run);
+            var beginWave = battle.GetType().GetMethod("BeginWave");
+            for (int i = 1; i < demoWave; i++) beginWave.Invoke(battle, null);
+            start.Invoke(view, null);
+            Debug.Log("[AgentTools] demo wave " + demoWave);
+        }
         for (int i = 0; i < waves && start != null; i++) start.Invoke(view, null);
         float ts = 1f;
         float.TryParse(Arg("-agentTimeScale", "1"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out ts);
