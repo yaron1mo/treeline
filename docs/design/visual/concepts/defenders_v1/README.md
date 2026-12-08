@@ -38,3 +38,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `machine_gun_shoot_01.png`: firing pose before the muzzle flash.
 - `machine_gun_shoot_02.png`: firing pose with the muzzle flash.
 - `machine_gun_diagonal.png`: diagonal pose, facing up-left.
+
+## Sniper sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `sniper_idle.png`: idle pose, facing up.
+- `sniper_shoot_01.png`: firing pose before the muzzle flash.
+- `sniper_shoot_02.png`: firing pose with the muzzle flash.
+- `sniper_diagonal.png`: diagonal pose, facing up-left.
