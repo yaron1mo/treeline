@@ -1,3 +1,5 @@
+2026-12-08 — [mistral] balance — Issue #205 report (docs/balance/mistral/test-levels/report-time-205.md): where the wave time goes, a sweep of the allowed time levers, and a proposed 20-wave demo setting (gap 5 s, foot speed x1.5, field 70% depth, levels 1/3/4/6) that runs 10-15 min with the #197 difficulty targets. Data proposal only, no data files changed.
+
 2026-12-08 — [claude] web demo — Merge the integration branch into #185; refresh Resources/DemoData from the current data (economy #183/#184, #197 settings, test-level waves ×1.3).
 
 2026-12-08 — [claude] art — Decision (Yaroslav): all vehicles use sprite stacking with detail from drawn art. Add tools/art/stack_from_views.py: builds slices from 4 drawn orthographic views (visual hull), renders at any camera angle (default 60°). Self test passes. #199 rewritten: Terra draws the views.
