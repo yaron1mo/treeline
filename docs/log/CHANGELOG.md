@@ -1,3 +1,5 @@
+2026-12-08 — [mistral] council — Add docs/design/council/mistral-215.md: answer to the Mistral questions of council #215 (deterministic no-LLM batch export/validation, performance measurement plan, resource trade-offs, smallest test, stop conditions). Docs only, no code or data changes (#217).
+
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
 
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
