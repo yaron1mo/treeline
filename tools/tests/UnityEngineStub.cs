@@ -29,6 +29,7 @@ namespace UnityEngine
         public static GameObject Find(string name) => null;
         public void SendMessage(string method, object value, SendMessageOptions options) { }
         public T AddComponent<T>() where T : Component => null;
+        public T GetComponentInChildren<T>() => default(T);
         public Transform transform => null;
         public void SetActive(bool value) { }
         public bool activeSelf => false;
@@ -38,10 +39,12 @@ namespace UnityEngine
         public Vector3 position, localPosition, localScale;
         public Quaternion rotation, localRotation;
         public void SetParent(Transform p, bool worldPositionStays) { }
+        public void Rotate(float xAngle, float yAngle, float zAngle) { }
     }
     public sealed class SpriteRenderer : Component { public Sprite sprite; public Color color; public int sortingOrder; public bool enabled; public bool flipX, flipY; }
     public sealed class Sprite : Object
     {
+        public Texture2D texture => null;
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float pixelsPerUnit) => null;
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float pixelsPerUnit, uint extrude, SpriteMeshType meshType) => null;
     }
@@ -80,7 +83,7 @@ namespace UnityEngine
         public static T[] LoadAll<T>(string path) where T : Object => new T[0];
         public static T Load<T>(string path) where T : Object => null;
     }
-    public static class Application { public static string dataPath = ""; public static string persistentDataPath = ""; }
+    public static class Application { public static string dataPath = ""; public static string persistentDataPath = ""; public static bool isBatchMode; }
     public static class Debug
     {
         public static void Log(object m) { }
@@ -96,7 +99,7 @@ namespace UnityEngine
         public static void Save() { }
     }
     public static class Screen { public static int width, height; }
-    public static class Time { public static float deltaTime, time, unscaledDeltaTime; public static int frameCount; }
+    public static class Time { public static float deltaTime, time, unscaledDeltaTime, unscaledTime, timeScale; public static int frameCount; }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
@@ -159,6 +162,8 @@ namespace UnityEngine
         public const float Rad2Deg = 180f / PI;
         public static float SmoothStep(float a, float b, float t) => t;
         public static float Pow(float a, float p) => a;
+        public static float Floor(float v) => v;
+        public static float Exp(float v) => v;
         public static float Atan2(float a, float b) => a;
         public static float Repeat(float t, float length) => t;
         public static float Abs(float v) => v;
@@ -226,4 +231,10 @@ namespace UnityEngine
         public static GUILayoutOption Height(float h) => null;
         public static GUILayoutOption Width(float w) => null;
     }
+}
+
+namespace UnityEngine.SceneManagement
+{
+    public struct Scene { public string name; }
+    public static class SceneManager { public static Scene GetActiveScene() => default(Scene); }
 }

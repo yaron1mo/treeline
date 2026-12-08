@@ -34,6 +34,7 @@ namespace Treeline.Render
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EditorBoot()
         {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "DeathPreview") return;
             if (FindFirstObjectByType<BattlefieldPreview>() == null)
                 new GameObject("Steppe Patch Battlefield Preview").AddComponent<BattlefieldPreview>();
         }

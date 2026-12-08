@@ -1,3 +1,25 @@
+2026-12-08 ? [codex] tests ? Add Unity API signatures to the compile stub for the death effects (#158).
+
+2026-12-08 — [codex] render — Use grey-green goo for the existing death effect (#158).
+
+2026-12-08 — [codex] render — Show the 4 recruits before the preview deaths (#158).
+
+2026-12-08 ? [codex] render ? Adjust the head masks and machine gun start frame after preview review (#158).
+
+2026-12-08 ? [codex] render, game ? Add a death preview scene with 4 buttons and slow motion (#158). Codex changes Game, which Claude owns.
+
+2026-12-08 ? [codex] render ? Add ground splats and fade old debris when the field is full (#158).
+
+2026-12-08 ? [codex] render ? Split recruits into flying parts for explosive deaths (#158). Keep deaths that occur between render frames.
+
+2026-12-08 ? [codex] render ? Add a headless sniper fall, flying helmet, and chunks (#158).
+
+2026-12-08 ? [codex] render ? Add 3 wounds and short body movements before a machine gun fall (#158).
+
+2026-12-08 ? [codex] render ? Use the approved recruit fall frames for rifle deaths and add a small goo puff (#158).
+
+2026-12-08 ? [codex] game, render ? Keep each death event across Sim steps for the render layer (#158). Codex changes Game, which Claude owns.
+
 2026-12-08 — [mistral] balance — #189 rerun of the 8 test levels with the new economy (#183/#184): harness/make_harness_189.py adds the simple #184 active policy (early call after shopping, reinforcements on line damage; new runs.csv columns early_calls/early_bonus/reinforce_calls), test_levels.py gains --suffix, rules-base.csv follows battle_rules.csv for line_health/economy_wave_income (-1). Result: prepare bot 40.00 mean / 40 max, 32/32 runs reach wave 40 at x1 (was 19.0/21, 0/32 in #178); L4 money and L5/L7 Shahed walls gone; early call pays 90/wave = 3510 per run (37% of income); levels run 2-6.5 min of game time (40-wave run ~30 min). Report: docs/balance/mistral/test-levels/report-189.md. No data changes.
 2026-12-08 ? [Codex] art ? Add a vehicle contact sheet and file list for issue #181.
 
