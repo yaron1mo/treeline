@@ -23,3 +23,8 @@ The parts do not yet align with the complete candidates.
 
 The assembled candidates use the part retries as input. They use a larger canvas.
 The generator changes details when it assembles the parts. The parts need a scale check.
+
+The extract candidates use each assembled candidate as the reference.
+Each hull and turret keeps approximately the position of that reference.
+The tool changes pixels and returns a larger canvas than v2.
+The parts need a native-size export and an alignment check.
