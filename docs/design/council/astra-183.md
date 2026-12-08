@@ -31,3 +31,17 @@ The genre sources give design examples, not evidence for the numerical targets a
 | 8. Line health 100 | Keep for testing | It gives room to recover. Track line damage by wave and check whether mistakes still matter. |
 
 These are recommendations, not new values. The #189 changes were tested together, so their individual effects are not proven.
+
+## 3. Ideas for more active play
+
+S, M and L are relative build sizes, not estimates of days. Test 1 idea at a time.
+
+| Idea | Player action | Cost | Balance risk |
+| --- | --- | --- | --- |
+| Threat preview | Read the next wave's main threat; buy or move a counter before it arrives. | S | Perfect information can make recon nodes useless. Test partial information and compare with no preview. |
+| Reinforcement prompt | Place the existing reinforcements when a marked section is under pressure. | S | A strong prompt or free units can make the ability mandatory. Measure use and prevented damage. |
+| Peak reward choice | Choose 1 of 2 limited rewards after wave 5; show both before selection. | M | Random choices can create dominant builds. Use a fixed test set and equal expected value. |
+| Threat inside a wave | React to a visible second group from a marked direction during the wave. | M | Surprise attacks can feel unfair or make the level harder without adding choices. Give enough warning to respond. |
+| Targeted ability | Use a cooldown ability at a chosen point during a wave. | L | A strong ability can erase threats or require constant attention. Compare automatic and manual use. |
+
+Start with the threat preview and reinforcement prompt. Do not extend the wave timer to add these choices. Test whether players notice and understand them on a phone.

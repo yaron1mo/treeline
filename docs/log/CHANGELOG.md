@@ -156,6 +156,8 @@
 
 # Change log
 
+2026-12-08 — [codex] design — Propose active play ideas for council #183.
+
 2026-12-08 — [codex] design — Review the economy items for council #183.
 2026-12-08 — [codex] design — Propose pace and balance targets for council #183.
 
