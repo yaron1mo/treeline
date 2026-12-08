@@ -16,3 +16,7 @@ Keep a hull without a turret. Keep a turret without a hull.
 
 The old tank turret retry points down. It adds hull details behind the turret.
 The retry uses the complete candidate and the v2 turret as references.
+
+The part retry uses each complete candidate as its reference.
+The generator changes the scale and adds hull details to the turrets.
+The parts do not yet align with the complete candidates.
