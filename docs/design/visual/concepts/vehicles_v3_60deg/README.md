@@ -1,0 +1,15 @@
+# Vehicle concepts at 60?: work in progress
+
+These files are candidates for issue #199. They are not ready for game use.
+The built-in image generator made each candidate from its v2 source.
+The export uses the v2 canvas size. The generator does not keep a fixed pixel grid.
+
+The hulls and turrets do not match the complete vehicles. Their shapes and details differ.
+The camera angle is a visual estimate. The parts need alignment and scale checks.
+The old tank turret points left of the requested direction.
+The 2x sheets compare only the straight views.
+The other vehicles and views are not done.
+
+Prompt: Redraw the same object at 60? above the ground. Show more top and less front.
+Keep the design, colours, direction, parts and pixel-art style. Use a transparent background.
+Keep a hull without a turret. Keep a turret without a hull.

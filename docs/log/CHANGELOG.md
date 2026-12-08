@@ -1,5 +1,7 @@
 2026-12-08 — [claude] balance — Yaroslav (#197): early_call_money_per_s 3 → 1, wave_gap_s 30 → 45, test-level attacker counts ×1.3 (docs/balance/mistral/test-levels/waves.csv; the old counts are in waves-x1.0.csv). WaveEconomyTests: mechanism tests stay at 3 per s, one test checks the shipped values.
 
+2026-12-08 ? [Codex] visual ? Add work in progress for 60? vehicle concepts and record the part alignment limits.
+
 2026-12-08 ? [Codex] visual ? Set the camera elevation to 60? and review the approved sprites for issue #199.
 
 2026-12-08 ? [codex] tests ? Add Unity API signatures to the compile stub for the death effects (#158).
