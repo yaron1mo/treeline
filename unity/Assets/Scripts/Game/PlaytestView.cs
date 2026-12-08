@@ -196,7 +196,6 @@ namespace Treeline.Game
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.D)) showDebug = !showDebug;
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (!demoStarted) return;
 #endif
@@ -577,6 +576,11 @@ namespace Treeline.Game
 
         void OnGUI()
         {
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.D)
+            {
+                showDebug = !showDebug;
+                Event.current.Use();
+            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (loadError.Length == 0 && (!demoStarted || runOver))
             {

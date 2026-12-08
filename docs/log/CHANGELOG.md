@@ -1,3 +1,5 @@
+2026-12-08 — [codex] game — Read the debug key from GUI events so the battle update runs with the Input System.
+
 2026-12-08 — [codex] render — Use aircraft art for the flying recon drone.
 
 2026-12-08 — [codex] game — Hide range circles and unit labels until the player enables debug. Remove the unused review sheet.
