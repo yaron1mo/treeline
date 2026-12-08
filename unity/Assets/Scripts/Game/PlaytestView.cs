@@ -61,6 +61,7 @@ namespace Treeline.Game
         float messageUntil;
         int simSpeed = 1;
         bool paused;
+        bool showDebug;
 #if UNITY_WEBGL && !UNITY_EDITOR
         bool demoStarted;
 #endif
@@ -430,12 +431,12 @@ namespace Treeline.Game
             System.Array.Copy(terrain, pixels, pixels.Length);
 
             // Selected defender: its range (white) and sight (pale) rings, and an FPV's search point.
-            if (selected != null)
+            if (showDebug && selected != null)
             {
                 Ring(selected.X, selected.Y, selected.Def.RangeM, new Color32(235, 235, 235, 255));
                 Ring(selected.X, selected.Y, selected.Def.SightRangeM, new Color32(150, 200, 150, 255));
-                if (selected.HasDroneWaypoint) Cross(selected.DroneWaypointX, selected.DroneWaypointY, 4, new Color32(255, 255, 255, 255));
             }
+            if (selected != null && selected.HasDroneWaypoint) Cross(selected.DroneWaypointX, selected.DroneWaypointY, 4, new Color32(255, 255, 255, 255));
             foreach (var tr in battle.ShotTraces)
             {
                 float span = tr.ArrivesAt - tr.FiredAt;
@@ -575,6 +576,11 @@ namespace Treeline.Game
 
         void OnGUI()
         {
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.D)
+            {
+                showDebug = !showDebug;
+                Event.current.Use();
+            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (loadError.Length == 0 && (!demoStarted || runOver))
             {
@@ -619,7 +625,7 @@ namespace Treeline.Game
             EnsureStyles();
 
             // Defender labels on the map.
-            if (battle != null && cam != null)
+            if (showDebug && battle != null && cam != null)
                 foreach (var d in battle.Defenders)
                 {
                     var sp = cam.WorldToScreenPoint(new Vector3(d.X - grid.Width / 2f, grid.Height / 2f - d.Y, 0f));
@@ -639,6 +645,7 @@ namespace Treeline.Game
             if (battle == null) { GUILayout.EndScrollView(); GUILayout.EndArea(); return; }
 
             GUILayout.Label("TREELINE  playtest", title);
+            if (GUILayout.Button(showDebug ? "Hide debug (D)" : "Show debug (D)")) showDebug = !showDebug;
             GUILayout.BeginHorizontal();
             GUI.enabled = battle.WaveNumber == 0 || runOver;
             if (GUILayout.Button("<", GUILayout.Width(30))) { current = (current + fields.Count - 1) % fields.Count; NewRun(); }

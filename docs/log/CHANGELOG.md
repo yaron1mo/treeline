@@ -1,4 +1,19 @@
 2026-12-08 — [claude] council — Add docs/design/council/synthesis-183.md (Astra + Mistral Large 4 + time sweep #205, decisions for Yaroslav).
+2026-12-08 — [codex] render — Use the idle pose for the second rifle squad shooting frame.
+
+2026-12-08 — [codex] tools — Add a demo wave option for play-mode captures. Add 2 review images.
+
+2026-12-08 — [codex] game — Read the debug key from GUI events so the battle update runs with the Input System.
+
+2026-12-08 — [codex] render — Use aircraft art for the flying recon drone.
+
+2026-12-08 — [codex] game — Hide range circles and unit labels until the player enables debug. Remove the unused review sheet.
+
+2026-12-08 — [codex] render — Connect the approved defender art and its poses to the demo.
+
+2026-12-08 — [codex] render — Connect available aircraft, vehicle and unit art to the demo. Defender art remains in review.
+
+2026-12-08 — [codex] render — Start the battlefield art layer in builds so the demo uses unit sprites.
 
 2026-12-08 — [mistral] design — Council #183 balance-lead answer (#203): targets in numbers, keep/change verdicts for the 8 economy items, 5 dynamics ideas, bot-vs-human measurement plan. docs/design/council/mistral-183.md. No data changes.
 2026-12-08 — [mistral] balance — Issue #205 report (docs/balance/mistral/test-levels/report-time-205.md): where the wave time goes, a sweep of the allowed time levers, and a proposed 20-wave demo setting (gap 5 s, foot speed x1.5, field 70% depth, levels 1/3/4/6) that runs 10-15 min with the #197 difficulty targets. Data proposal only, no data files changed.

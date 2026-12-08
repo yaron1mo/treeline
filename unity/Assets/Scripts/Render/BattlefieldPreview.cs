@@ -30,15 +30,13 @@ namespace Treeline.Render
         string mapTitle = "";
         readonly List<Sprite> spritesToDestroy = new List<Sprite>();
 
-#if UNITY_EDITOR
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void EditorBoot()
+        static void Boot()
         {
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "DeathPreview") return;
             if (FindFirstObjectByType<BattlefieldPreview>() == null)
                 new GameObject("Steppe Patch Battlefield Preview").AddComponent<BattlefieldPreview>();
         }
-#endif
 
         // Awake, not Start: the Game playtest may call ShowField before this component's Start.
         // This also fixes the NullReferenceException from LoadMap accessing an uninitialized ground.
