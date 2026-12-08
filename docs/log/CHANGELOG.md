@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] art ? Add transport helicopter concept views for issue #181.
+
 2026-12-08 ? [Codex] art ? Add loaf van concept views for issue #181.
 
 2026-12-08 ? [Codex] art ? Add IFV concept views with a low hull and wedge nose for issue #181.
