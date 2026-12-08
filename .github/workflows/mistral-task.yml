@@ -21,9 +21,8 @@ jobs:
     runs-on: [self-hosted, Windows]
     # Job-level concurrency: only runs that pass the label check wait in line (a workflow-level group
     # would also queue the skipped runs of other issues and cancel a real pending run).
-    concurrency:
-      group: mistral
-      cancel-in-progress: false
+    # No concurrency group (Claude, 2026-12-08): a group keeps only 1 pending run and cancels the one that waits.
+    # The self-hosted runner runs 1 job at a time and keeps every queued job.
     timeout-minutes: 240
     permissions:
       contents: read
@@ -62,11 +61,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh issue edit ${{ github.event.issue.number || github.event.inputs.issue }} --repo ${{ github.repository }} --add-label in-progress
       - name: Run Mistral Vibe
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Mistral often fails in high-demand periods. Retry up to 4 times with a pause; the agent continues from its branch.
           # GitHub starts PowerShell with ErrorActionPreference Stop. With 2>&1, a Vibe stderr line (for example
           # "Reading API keys from the system keyring") then stops the step (#23, 2026-11-27). Use the exit code only.
           $ErrorActionPreference = 'Continue'
+          # Model (Yaroslav 2026-12-08): an issue with the label "mistral:large" runs on Mistral Large 4 (council and
+          # design work). Other tasks keep the Vibe default model (cheaper).
+          $labels = gh issue view ${{ github.event.issue.number || github.event.inputs.issue }} --repo ${{ github.repository }} --json labels --jq '.labels[].name'
+          if ($labels -contains 'mistral:large') { $env:VIBE_ACTIVE_MODEL = 'mistral-large-4-0'; Write-Host "Model: Mistral Large 4" }
           $code = 1
           for ($i = 1; $i -le 4; $i++) {
             vibe --prompt-file "$env:RUNNER_TEMP\task.md" --auto-approve --max-turns 400 --time-limit 13800 --output-dir "$env:RUNNER_TEMP\vibe-out" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\vibe-$i.log"

@@ -1,3 +1,5 @@
+2026-12-08 — [claude] ci — mistral-task.yml: an issue with the label mistral:large runs on Mistral Large 4 (VIBE_ACTIVE_MODEL). Other tasks keep the default model.
+
 2026-12-07 — [claude] ci — codex-task.yml: remove the concurrency group; it kept only 1 pending run and cancelled waiting Codex tasks. The self-hosted runner is the queue.
 
 # Change log
