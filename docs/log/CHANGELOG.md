@@ -1,3 +1,5 @@
+2026-12-08 — [claude] council — Add docs/design/council/astra-215.md: CDO answer for council #215 (visual target, review method, minimum motion, undead skeleton defender look), written as a stand-in for Astra (Codex at usage limit; touches Codex's area). Proposal only, no art.
+
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
 
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
