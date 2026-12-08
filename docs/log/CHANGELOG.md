@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add recon drone views for review.
+
 2026-12-08 — [Codex] art — Add FPV operator views for review.
 
 2026-12-08 — [Codex] art — Add air defence views for review.

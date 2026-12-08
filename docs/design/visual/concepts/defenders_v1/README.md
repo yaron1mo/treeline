@@ -93,3 +93,14 @@ The action frames show the operator using the controller.
 - `fpv_operator_shoot_01.png`: action pose before the controller input.
 - `fpv_operator_shoot_02.png`: action pose with controller input.
 - `fpv_operator_diagonal.png`: diagonal pose, facing up-left.
+
+## Recon drone sprites
+
+ImageGen made the concepts from the approved recruit reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The action frames show the drone camera and rotors.
+
+- `recon_drone_idle.png`: idle view, facing up.
+- `recon_drone_shoot_01.png`: action view before the camera change.
+- `recon_drone_shoot_02.png`: action view with the camera change.
+- `recon_drone_diagonal.png`: diagonal view, facing up-left.
