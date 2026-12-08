@@ -70,6 +70,21 @@ namespace Treeline.Render
         readonly Dictionary<string, Sprite[]> fallPoses = new Dictionary<string, Sprite[]>();
         Texture2D atlasTexture;
         Sprite[] approvedRecruitDeath;
+        Sprite[] approvedWounds;
+
+        public Sprite ApprovedWound(int index)
+        {
+            if (approvedWounds == null) approvedWounds = new Sprite[3];
+            if (approvedWounds[index] == null)
+            {
+                var texture = Resources.Load<Texture2D>("Art/Units/approved_recruit_wound_" + (index + 1).ToString("00"));
+                if (texture == null) throw new InvalidOperationException("Missing recruit wound " + index);
+                texture.filterMode = FilterMode.Point;
+                approvedWounds[index] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+            }
+            return approvedWounds[index];
+        }
 
         public Sprite ApprovedRecruitDeath(int frame)
         {
@@ -436,6 +451,8 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            if (approvedWounds != null)
+                foreach (var sprite in approvedWounds) if (sprite != null) UnityEngine.Object.Destroy(sprite);
             if (approvedRecruitDeath != null)
                 foreach (var sprite in approvedRecruitDeath) UnityEngine.Object.Destroy(sprite);
             foreach (var frames in terraFrames.Values)

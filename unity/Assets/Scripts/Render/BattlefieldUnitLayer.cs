@@ -27,6 +27,8 @@ namespace Treeline.Render
             public Vector2 BloodDirection;
             public float DeathStarted;
             public bool ApprovedFall;
+            public bool MachineGunFall;
+            public SpriteRenderer[] Wounds;
             public int DeathVariant;
             public bool HelmetComesOff;
             public Vector3 HelmetLanding;
@@ -354,8 +356,11 @@ namespace Treeline.Render
                 {
                     fallen.BloodDirection = pendingDeaths.TryGetValue(key, out var death)
                         ? new Vector2(death.DirX, -death.DirY) : FindImpactDirection(former);
-                    fallen.ApprovedFall = fallen.UnitId == "recruit" &&
-                        pendingDeaths.TryGetValue(key, out var hit) && hit.Cause == DeathCause.Rifle;
+                    if (fallen.UnitId == "recruit" && pendingDeaths.TryGetValue(key, out var hit))
+                    {
+                        fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
+                        fallen.ApprovedFall = hit.Cause == DeathCause.Rifle || fallen.MachineGunFall;
+                    }
                     BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
@@ -371,7 +376,19 @@ namespace Treeline.Render
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
                 fallen.Spirit.gameObject.SetActive(false);
-                fallen.Body.sprite = sprites.ApprovedRecruitDeath(0);
+                fallen.Body.sprite = fallen.MachineGunFall ? sprites.Get(fallen.UnitId) : sprites.ApprovedRecruitDeath(0);
+                if (fallen.MachineGunFall)
+                {
+                    fallen.Wounds = new SpriteRenderer[3];
+                    for (int i = 0; i < fallen.Wounds.Length; i++)
+                    {
+                        var part = CreatePart(fallen.Body.transform, sprites.ApprovedWound(i), "Wound");
+                        part.localPosition = new Vector3((i - 1) * 0.55f, 0.1f + (i % 2) * 0.5f, 0f);
+                        fallen.Wounds[i] = part.GetComponent<SpriteRenderer>();
+                        fallen.Wounds[i].sortingOrder = 20;
+                        fallen.Wounds[i].enabled = false;
+                    }
+                }
                 if (bloodEnabled) AddGooPuff(fallen.Root.transform.localPosition, fallen.BloodDirection);
                 falling.Add(fallen);
                 live.Remove(key);
@@ -424,8 +441,20 @@ namespace Treeline.Render
             Transform body = fallen.Body.transform;
             if (fallen.ApprovedFall)
             {
-                fallen.Body.sprite = sprites.ApprovedRecruitDeath(Mathf.Min(5, Mathf.FloorToInt(elapsed * 10f)));
-                if (elapsed >= 0.5f) fallen.Body.sortingOrder = 17;
+                float delay = fallen.MachineGunFall ? 0.18f : 0f;
+                if (fallen.MachineGunFall && elapsed < delay)
+                {
+                    for (int i = 0; i < fallen.Wounds.Length; i++) fallen.Wounds[i].enabled = elapsed >= i * 0.06f;
+                    float jerk = Mathf.Floor(elapsed / 0.06f) % 2f == 0f ? 1f : -1f;
+                    body.localPosition = new Vector3(jerk * 12f / 80f, 0f, 0f);
+                }
+                else
+                {
+                    body.localPosition = Vector3.zero;
+                    if (fallen.Wounds != null) foreach (var wound in fallen.Wounds) wound.enabled = false;
+                    fallen.Body.sprite = sprites.ApprovedRecruitDeath(Mathf.Min(5, Mathf.FloorToInt((elapsed - delay) * 10f)));
+                    if (elapsed >= delay + 0.5f) fallen.Body.sortingOrder = 17;
+                }
                 return;
             }
             if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
