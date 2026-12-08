@@ -277,6 +277,7 @@ def main():
         report["views"][name] = {"bbox": img.getbbox(),
                                  "body_px": img.getbbox()[3] - img.getbbox()[1]}
     root.rotation_euler = Euler((0, 0, 0))
+    bpy.context.preferences.filepaths.save_version = 0   # no .blend1 backup
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "recruit-3d.blend"),
                                 compress=True)
     print(json.dumps(report, indent=1))
