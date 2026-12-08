@@ -1,3 +1,4 @@
+2026-12-08 — [mistral] balance — #189 rerun of the 8 test levels with the new economy (#183/#184): harness/make_harness_189.py adds the simple #184 active policy (early call after shopping, reinforcements on line damage; new runs.csv columns early_calls/early_bonus/reinforce_calls), test_levels.py gains --suffix, rules-base.csv follows battle_rules.csv for line_health/economy_wave_income (-1). Result: prepare bot 40.00 mean / 40 max, 32/32 runs reach wave 40 at x1 (was 19.0/21, 0/32 in #178); L4 money and L5/L7 Shahed walls gone; early call pays 90/wave = 3510 per run (37% of income); levels run 2-6.5 min of game time (40-wave run ~30 min). Report: docs/balance/mistral/test-levels/report-189.md. No data changes.
 2026-12-08 ? [Codex] art ? Add a vehicle contact sheet and file list for issue #181.
 
 2026-12-08 ? [Codex] art ? Add 8 turret directions for the tanks and IFV.
