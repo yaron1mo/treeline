@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add machine gun views for review.
+
 2026-12-08 — [Codex] art — Add rifle squad views on a 96 px canvas for review.
 
 2026-12-08 — [Codex] art — Add rifle squad concept views for a grid and palette check.

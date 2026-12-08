@@ -27,3 +27,14 @@ The poses come from `rifle_squad_wip.png` and use the existing native-grid conve
 - `rifle_squad_shoot_01.png`: firing pose before the muzzle flash.
 - `rifle_squad_shoot_02.png`: firing pose with the muzzle flash.
 - `rifle_squad_diagonal.png`: diagonal pose, facing up-left.
+
+## Machine gun sprites
+
+ImageGen made the concepts from the approved recruit and rifle squad references.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `machine_gun_idle.png`: idle pose, facing up.
+- `machine_gun_shoot_01.png`: firing pose before the muzzle flash.
+- `machine_gun_shoot_02.png`: firing pose with the muzzle flash.
+- `machine_gun_diagonal.png`: diagonal pose, facing up-left.
