@@ -115,3 +115,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `marksman_shoot_01.png`: firing pose before the muzzle flash.
 - `marksman_shoot_02.png`: firing pose with the muzzle flash.
 - `marksman_diagonal.png`: diagonal pose, facing up-left.
+
+## Grenadier sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `grenadier_idle.png`: idle pose, facing up.
+- `grenadier_shoot_01.png`: firing pose before the muzzle flash.
+- `grenadier_shoot_02.png`: firing pose with the muzzle flash.
+- `grenadier_diagonal.png`: diagonal pose, facing up-left.
