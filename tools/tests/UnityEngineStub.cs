@@ -183,8 +183,9 @@ namespace UnityEngine
         public static int RoundToInt(float v) => 0;
         public static int FloorToInt(float v) => 0;
     }
-    public enum EventType { MouseDown, MouseUp, Repaint, Layout, Used }
-    public sealed class Event { public static Event current => null; public EventType type; public int button; public Vector2 mousePosition; public void Use() { } }
+    public enum EventType { MouseDown, MouseUp, KeyDown, KeyUp, Repaint, Layout, Used }
+    public enum KeyCode { None, D }
+    public sealed class Event { public static Event current => null; public EventType type; public int button; public KeyCode keyCode; public Vector2 mousePosition; public void Use() { } }
     public enum FontStyle { Normal, Bold }
     public enum TextAnchor { MiddleCenter, UpperLeft }
     public sealed class GUIStyleState { public Color textColor; }
