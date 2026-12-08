@@ -19,7 +19,7 @@ namespace Treeline.Render
 
         void Update()
         {
-            if (Application.isBatchMode && !captured && Time.unscaledTime - started >= 1f)
+            if (Application.isBatchMode && !captured && Time.unscaledTime - started >= 2f)
             {
                 captured = true;
                 for (int i = 0; i < 4; i++) layer.PreviewDeath(i);

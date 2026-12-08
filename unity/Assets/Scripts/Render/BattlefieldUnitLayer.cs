@@ -942,7 +942,7 @@ namespace Treeline.Render
                 {
                     int dx = x * 2 - 7;
                     int dy = y * 2 - 7;
-                    if (dx * dx + dy * dy <= 40) pixels[y * 8 + x] = new Color32(198, 26, 37, 230);
+                    if (dx * dx + dy * dy <= 40) pixels[y * 8 + x] = new Color32(100, 112, 91, 230);
                 }
                 bloodTexture.SetPixels32(pixels);
                 bloodTexture.Apply();

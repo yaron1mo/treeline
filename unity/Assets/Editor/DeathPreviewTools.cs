@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using Treeline.Render;
@@ -56,7 +56,7 @@ public static class DeathPreviewTools
         RenderTexture.active = active;
         RenderTexture.ReleaseTemporary(target);
         captureFrame++;
-        if (elapsed >= 3.5)
+        if (elapsed >= 4.5)
         {
             EditorApplication.update -= CaptureTick;
             EditorApplication.Exit(0);
