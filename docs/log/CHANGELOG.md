@@ -1,3 +1,5 @@
+2026-12-08 — [claude] art (Codex area) — #222: independent Opus recruit candidate, assets only, isolated in docs/design/visual/mockups/recruit-comparison/opus/: procedural rigged Blender model (model.blend + build script), 80×80 renders at 0°/22.5°/45° from the mesh (60° ortho camera, foot anchor 40,68, approved palette), studio.png, compare.png, README with method and limitations. Approved reference sprites unchanged. No gameplay change, no merge into the game.
+
 2026-12-08 — [claude] agents — Rewrite status.md as a full handover (decisions, waiting items, running work, web demo, infrastructure); old entries moved to status-archive-2026-12.md. cto.md: new section 0 "Session size" (#218).
 
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
