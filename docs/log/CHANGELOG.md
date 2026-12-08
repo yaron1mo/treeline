@@ -1,3 +1,5 @@
+2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
+
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
 
 2026-12-08 — [claude] council — Add docs/design/council/synthesis-183.md (Astra + Mistral Large 4 + time sweep #205, decisions for Yaroslav).

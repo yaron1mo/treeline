@@ -20,3 +20,6 @@ Yaroslav, 2026-12-02 18:05 (word for word, then the rules that follow from it).
 4. **Serious look:** realistic gear and weapons, light and shadow, readable contrast (`docs/design/visual/` style decision is open).
 
 References: `docs/design/references.md`.
+
+## Defenders (Yaroslav, 2026-12-08)
+Our defenders are undead: skeleton soldiers in modern military style, not fantasy. This follows the concept of modern militarism. Veterans stay removed. The approved defender sprites (#186) do not match this yet; the look is decided in council #215.
