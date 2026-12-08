@@ -29,6 +29,7 @@ namespace Treeline.Render
             public bool ApprovedFall;
             public bool MachineGunFall;
             public bool Headshot;
+            public bool Explosive;
             public SpriteRenderer[] Wounds;
             public int DeathVariant;
             public bool HelmetComesOff;
@@ -377,13 +378,28 @@ namespace Treeline.Render
                     {
                         fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
                         fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
-                        fallen.ApprovedFall = hit.Cause == DeathCause.Rifle || fallen.MachineGunFall || fallen.Headshot;
+                        fallen.Explosive = hit.Cause == DeathCause.Explosive;
+                        fallen.ApprovedFall = hit.Cause == DeathCause.Rifle || hit.Cause == DeathCause.Sniper || fallen.MachineGunFall || fallen.Explosive;
                     }
                     BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
                 pendingDeaths.Remove(key);
             }
+            // A unit can spawn and die between two render frames.
+            foreach (var hit in pendingDeaths.Values)
+            {
+                if (hit.UnitId != "recruit") continue;
+                Visual fallen = Spawn(hit.UnitId, hit.AttackerId, new Vector2(hit.X, hit.Y), true);
+                if (fallen == null) continue;
+                fallen.BloodDirection = new Vector2(hit.DirX, -hit.DirY);
+                fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
+                fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
+                fallen.Explosive = hit.Cause == DeathCause.Explosive;
+                fallen.ApprovedFall = true;
+                BeginFall(fallen, hit.AttackerId);
+            }
+            pendingDeaths.Clear();
         }
 
         void BeginFall(Visual fallen, int key)
@@ -394,8 +410,20 @@ namespace Treeline.Render
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
                 fallen.Spirit.gameObject.SetActive(false);
-                fallen.Body.sprite = fallen.Headshot ? sprites.GetHeadless(fallen.UnitId) :
+                fallen.Body.sprite = fallen.Explosive ? GoreSprite("lower-body") : fallen.Headshot ? sprites.GetHeadless(fallen.UnitId) :
                     fallen.MachineGunFall ? sprites.Get(fallen.UnitId) : sprites.ApprovedRecruitDeath(0);
+                if (fallen.Explosive)
+                {
+                    Vector3 origin = fallen.Root.transform.localPosition;
+                    Vector2 away = fallen.BloodDirection.sqrMagnitude > 0.001f ? fallen.BloodDirection.normalized : Vector2.up;
+                    Vector2 side = new Vector2(-away.y, away.x);
+                    ThrowPart("upper-body-rifle", origin, away + side * 0.3f, 4f, key);
+                    ThrowPart("helmet", origin, away - side * 0.5f, 5f, key + 1);
+                    ThrowPart("rifle", origin, away + side, 4.5f, key + 2);
+                    string[] chunks = { "chunk-01", "chunk-02-bone", "chunk-03-cloth", "chunk-04-snout", "chunk-05", "chunk-06-bone" };
+                    for (int i = 0; i < chunks.Length; i++)
+                        ThrowPart(chunks[i], origin, away + side * ((i - 2.5f) * 0.35f), 2f + i * 0.4f, key + i);
+                }
                 if (fallen.Headshot)
                 {
                     Vector3 origin = fallen.Root.transform.localPosition + Vector3.up * 2f;
@@ -468,6 +496,12 @@ namespace Treeline.Render
             Transform body = fallen.Body.transform;
             if (fallen.ApprovedFall)
             {
+                if (fallen.Explosive)
+                {
+                    body.localRotation = Quaternion.Euler(0f, 0f, Mathf.Min(1f, elapsed / 0.3f) * 60f);
+                    if (elapsed >= 0.3f) fallen.Body.sortingOrder = 16;
+                    return;
+                }
                 float delay = fallen.Headshot ? 0.3f : fallen.MachineGunFall ? 0.18f : 0f;
                 if (fallen.Headshot && elapsed < delay) return;
                 if (fallen.MachineGunFall && elapsed < delay)
@@ -557,6 +591,13 @@ namespace Treeline.Render
         Sprite GoreSprite(string name)
         {
             if (goreSprites.TryGetValue(name, out var sprite)) return sprite;
+            if (name == "rifle")
+            {
+                var source = sprites.ApprovedRecruitDeath(5).texture;
+                sprite = Sprite.Create(source, new Rect(7, 0, 25, 30), new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+                goreSprites[name] = sprite;
+                return sprite;
+            }
             var texture = Resources.Load<Texture2D>("Art/Units/approved_gore_" + name);
             if (texture == null) return null;
             texture.filterMode = FilterMode.Point;

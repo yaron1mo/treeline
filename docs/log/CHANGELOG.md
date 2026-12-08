@@ -1,3 +1,5 @@
+2026-12-08 ? [codex] render ? Split recruits into flying parts for explosive deaths (#158). Keep deaths that occur between render frames.
+
 2026-12-08 ? [codex] render ? Add a headless sniper fall, flying helmet, and chunks (#158).
 
 2026-12-08 ? [codex] render ? Add 3 wounds and short body movements before a machine gun fall (#158).
