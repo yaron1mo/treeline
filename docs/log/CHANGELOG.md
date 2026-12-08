@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] visual review ? Add a combat effects capture for issue #211.
+
 2026-12-08 ? [Codex] visual review ? Add a wave capture for issue #211.
 
 2026-12-08 ? [Codex] visual review ? Add a tank motion capture for issue #211.
