@@ -1,3 +1,13 @@
+2026-12-08 ? [Codex] visual review ? Add a combat effects capture for issue #211.
+
+2026-12-08 ? [Codex] visual review ? Add a wave capture for issue #211.
+
+2026-12-08 ? [Codex] visual review ? Add a tank motion capture for issue #211.
+
+2026-12-08 ? [Codex] visual review ? Add an infantry combat capture for issue #211.
+
+2026-12-08 ? [Codex] visual review ? Add a Unity capture of the idle battlefield for issue #211.
+
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
 
 2026-12-08 — [claude] council — Add docs/design/council/synthesis-183.md (Astra + Mistral Large 4 + time sweep #205, decisions for Yaroslav).
