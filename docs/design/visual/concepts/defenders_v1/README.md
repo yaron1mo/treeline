@@ -104,3 +104,14 @@ The action frames show the drone camera and rotors.
 - `recon_drone_shoot_01.png`: action view before the camera change.
 - `recon_drone_shoot_02.png`: action view with the camera change.
 - `recon_drone_diagonal.png`: diagonal view, facing up-left.
+
+## Marksman sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `marksman_idle.png`: idle pose, facing up.
+- `marksman_shoot_01.png`: firing pose before the muzzle flash.
+- `marksman_shoot_02.png`: firing pose with the muzzle flash.
+- `marksman_diagonal.png`: diagonal pose, facing up-left.
