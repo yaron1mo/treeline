@@ -13,3 +13,6 @@ The other vehicles and views are not done.
 Prompt: Redraw the same object at 60? above the ground. Show more top and less front.
 Keep the design, colours, direction, parts and pixel-art style. Use a transparent background.
 Keep a hull without a turret. Keep a turret without a hull.
+
+The old tank turret retry points down. It adds hull details behind the turret.
+The retry uses the complete candidate and the v2 turret as references.
