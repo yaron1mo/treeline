@@ -1,3 +1,5 @@
+2026-12-08 — [claude] art pipeline (Codex area, #216) — Stage 1 of council #215: Blender 5.3 headless scripts in tools/art/pipeline3d/ build a modular low-poly pig recruit and render front + diagonal 80×80 stills (60° ortho camera, no AA, feet pivot fixed, cel light, approved recruit palette only, 1 px outline) plus compare.png at 1×/4×/phone size in docs/design/visual/mockups/pipeline-experiment/stage1/. Experiment only; no game sprite changed. Report in the stage1 README.
+
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
 
 2026-12-08 — [claude] tests — Unity stand-in: add EventType.KeyDown/KeyUp, KeyCode and Event.keyCode (the debug toggle from #210). The Game compile check passes.
