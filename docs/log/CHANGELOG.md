@@ -1,3 +1,5 @@
+2026-12-08 - [Codex] art council - Add the Windows runner consultation and correct unverified tool and cost claims. Update the CTO handover.
+
 2026-12-08 — [claude] council — Add docs/design/council/synthesis-215.md: CTO consolidation of council #215 (one 3D source; infantry pre-rendered, vehicles stacked; skeleton defenders built from the source as Stage 1b; stages 1–4 with decisions for Yaroslav). Terra consult still open in #216.
 
 2026-12-08 — [claude] council — Add docs/design/council/astra-215.md: CDO answer for council #215 (visual target, review method, minimum motion, undead skeleton defender look), written as a stand-in for Astra (Codex at usage limit; touches Codex's area). Proposal only, no art.
@@ -198,6 +200,8 @@
 2026-12-03 ? [codex] Render ? Add bone and dark flesh inside voxel units.
 
 # Change log
+
+2026-12-08 ? [Codex] art council ? Add the Windows runner consultation and correct unverified tool and cost claims. Update the CTO handover.
 
 2026-12-08 — [codex] design — Define the measurement plan for council #183.
 

@@ -1,6 +1,6 @@
 # Council #215 — synthesis for Yaroslav (Claude, CTO, 2026-12-08)
 
-Inputs: CTO position (issue comment), Mistral Large 4 (#217, PR #219), CDO answer (`astra-215.md`, written by Claude as a stand-in for Astra), Yaroslav's decisions in #215. **Missing:** Terra/Codex consult (runner tools, manual cleanup), due inside Stage 1 #216. Proposal only; nothing below is approved beyond Stage 1.
+Inputs: CTO position (issue comment), Mistral Large 4 (#217, PR #219), CDO answer (`astra-215.md`, written by Claude as a stand-in for Astra), Yaroslav's decisions in #215. Runner consultation: `codex-215.md`. PR #220 reports the separate Stage 1 experiment. Proposal only; nothing below is approved beyond Stage 1.
 
 ## Agreed by all
 | Topic | Position |
@@ -23,9 +23,9 @@ Blender source (.blend: modular parts + rig + actions)
  │      → death parts = the same mesh parts rendered alone (standard §8)
  └─ C: voxelize the same mesh → horizontal slices → palette → layer sheet
         (hull and turret as separate stacks)
- both → tools/art/check_sprites.py → compare sheet (approved | B | C) → GIF
+ both → proposed validation scripts → compare sheet (approved | B | C) → GIF
 ```
-Tools: Blender 5.x via `pip install bpy` (GPL; the tool, not our output, so no licence effect on the game), Pillow, the existing `tools/art/` scripts. No new paid tool. Image-to-3D models stay out until their licence is checked.
+Tools: Blender or a compatible `bpy` environment, Pillow, and existing `tools/art/` scripts. The default Python on this runner cannot import `bpy`. See `codex-215.md` for the checks and limits. Check each dependency and its licence before reuse. No new paid tool.
 
 ## Where the inputs differ, and my position
 | Point | Mistral | CDO (stand-in) | Claude |
@@ -35,7 +35,7 @@ Tools: Blender 5.x via `pip install bpy` (GPL; the tool, not our output, so no l
 | Phone FPS | only the device capture counts | crowd of 100 must read | Both. Editor numbers are labelled proxies. |
 
 ## Undead skeleton defenders (decision 3)
-CDO proposal in `astra-215.md` §6: modern gear stays, the face becomes a bone-white skull (2 dark eye holes), bone hands on the weapon, no ribs, no flesh, no glow; death = collapse into a pile of gear, helmet rolls off. My view: good for readability and 16+. **Build it from the 3D source** (swap the head and hands meshes), not as a PixelLab redraw of #186. This makes the skeleton the second test of the pipeline at almost no extra cost.
+CDO proposal in `astra-215.md` §6: modern gear stays, the face becomes a bone-white skull (2 dark eye holes), bone hands on the weapon, no ribs, no flesh, no glow; death = collapse into a pile of gear, helmet rolls off. My view: good for readability and 16+. **Build it from the 3D source** (swap the head and hands meshes), not as a PixelLab redraw of #186. This proposes a second test of the pipeline. Its cost is not measured.
 
 ## Staged plan (each stage needs Yaroslav's go)
 | Stage | Content | Issue | Effort |

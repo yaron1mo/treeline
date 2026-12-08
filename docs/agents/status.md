@@ -4,6 +4,10 @@ Acting CTO: none (Claude's #161 session of 2026-12-06 ended)
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
+## Session 2026-12-08 (Codex, #215)
+
+PR #221 adds the Windows runner consultation. PR #220 contains the separate Stage 1 still experiment. Yaroslav must review the art and camera before later stages. PR #219 contains Mistral input. The integration branch was at `4b08b8315fa264fdd3554d854c1b094666d6eb23` when checked. No production migration is approved.
+
 ## Session 2026-12-08 (Claude, #215, taken over from Codex)
 
 PR #221 (branch `codex/issue-215` → `codex/playable-steppe-patch-integration`), docs only: `docs/design/council/astra-215.md` (CDO answer and undead skeleton defender look, Claude as a stand-in for Astra) and `synthesis-215.md` (CTO consolidation, stages 1–4). Open: Terra/Codex consult inside #216; Astra may overrule the stand-in; Yaroslav decides the plan, skeleton via 3D source (Stage 1b) and the skull symbol. Mistral input is in PR #219.
