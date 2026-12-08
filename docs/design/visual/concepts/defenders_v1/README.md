@@ -82,3 +82,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `air_defence_shoot_01.png`: firing pose before the muzzle flash.
 - `air_defence_shoot_02.png`: firing pose with the muzzle flash.
 - `air_defence_diagonal.png`: diagonal pose, facing up-left.
+
+## FPV operator sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The action frames show the operator using the controller.
+
+- `fpv_operator_idle.png`: idle pose, facing up.
+- `fpv_operator_shoot_01.png`: action pose before the controller input.
+- `fpv_operator_shoot_02.png`: action pose with controller input.
+- `fpv_operator_diagonal.png`: diagonal pose, facing up-left.
