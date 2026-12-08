@@ -1,3 +1,5 @@
+2026-12-08 — [codex] game — Hide range circles and unit labels until the player enables debug. Remove the unused review sheet.
+
 2026-12-08 — [codex] render — Connect the approved defender art and its poses to the demo.
 
 2026-12-08 — [codex] render — Connect available aircraft, vehicle and unit art to the demo. Defender art remains in review.
