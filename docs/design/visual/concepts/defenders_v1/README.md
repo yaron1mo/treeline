@@ -137,3 +137,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `igla_shoot_01.png`: firing pose before the muzzle flash.
 - `igla_shoot_02.png`: firing pose with the muzzle flash.
 - `igla_diagonal.png`: diagonal pose, facing up-left.
+
+## Stugna sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 128 × 128 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `stugna_idle.png`: idle pose, facing up.
+- `stugna_shoot_01.png`: firing pose before the muzzle flash.
+- `stugna_shoot_02.png`: firing pose with the muzzle flash.
+- `stugna_diagonal.png`: diagonal pose, facing up-left.
