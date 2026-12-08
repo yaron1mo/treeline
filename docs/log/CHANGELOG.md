@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] visual review ? Add a tank motion capture for issue #211.
+
 2026-12-08 ? [Codex] visual review ? Add an infantry combat capture for issue #211.
 
 2026-12-08 ? [Codex] visual review ? Add a Unity capture of the idle battlefield for issue #211.
