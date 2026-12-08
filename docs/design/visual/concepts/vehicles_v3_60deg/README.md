@@ -34,3 +34,6 @@ The parts need a native-size export and an alignment check.
 The straight parts use the same canvas and the same position.
 The exports use the 128 × 128 px v2 canvas. The turret points south.
 The other turret directions and vehicle views are not done.
+
+The straight concepts for mrap, buggy, motorbike and van use 96 × 96 px canvases.
+The front-left and side views remain open.
