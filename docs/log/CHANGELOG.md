@@ -1,3 +1,5 @@
+2026-12-08 — [claude] visual review — Add `docs/design/visual/mockups/gameplay/README.md`: a list of the six #211 GIFs (size, frames, content, limits). This is Codex's area; Claude covers it while Codex is at its usage limit. The effects capture and the fixed-seed overview stay open (Unity-only, for Codex).
+
 2026-12-08 ? [Codex] visual review ? Show tank turns and turret views in the vehicle capture.
 
 2026-12-08 ? [Codex] visual review ? Replace the infantry capture with a closer combat view.
