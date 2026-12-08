@@ -70,6 +70,29 @@ namespace Treeline.Render
         readonly Dictionary<string, Sprite[]> fallPoses = new Dictionary<string, Sprite[]>();
         Texture2D atlasTexture;
         Sprite[] approvedRecruitDeath;
+        Sprite[] headlessRecruitDeath;
+
+        public Sprite HeadlessRecruitDeath(int frame)
+        {
+            if (headlessRecruitDeath == null) headlessRecruitDeath = new Sprite[6];
+            if (headlessRecruitDeath[frame] == null)
+            {
+                var source = ApprovedRecruitDeath(frame).texture;
+                var pixels = source.GetPixels32();
+                int[] headBottom = { 47, 35, 38, 40, 40, 40 };
+                for (int y = 0; y < source.height; y++)
+                    for (int x = 20; x < 60 && x < source.width; x++)
+                        if (source.height - 1 - y <= headBottom[frame]) pixels[y * source.width + x] = new Color32(0, 0, 0, 0);
+                var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+                texture.filterMode = FilterMode.Point;
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                infantryTextures.Add(texture);
+                headlessRecruitDeath[frame] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+            }
+            return headlessRecruitDeath[frame];
+        }
         Sprite[] approvedWounds;
 
         public Sprite ApprovedWound(int index)
@@ -451,6 +474,8 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            if (headlessRecruitDeath != null)
+                foreach (var sprite in headlessRecruitDeath) if (sprite != null) UnityEngine.Object.Destroy(sprite);
             if (approvedWounds != null)
                 foreach (var sprite in approvedWounds) if (sprite != null) UnityEngine.Object.Destroy(sprite);
             if (approvedRecruitDeath != null)

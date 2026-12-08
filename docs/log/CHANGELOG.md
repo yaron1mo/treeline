@@ -1,3 +1,5 @@
+2026-12-08 ? [codex] render ? Add a headless sniper fall, flying helmet, and chunks (#158).
+
 2026-12-08 ? [codex] render ? Add 3 wounds and short body movements before a machine gun fall (#158).
 
 2026-12-08 ? [codex] render ? Use the approved recruit fall frames for rifle deaths and add a small goo puff (#158).
