@@ -15,11 +15,12 @@ test levels (waves.csv, made by make_levels.py):
 
 Subcommands:
   build     - build the harness into build/ (local artifact, not committed)
-  run       - run all sets (32 seeds each, x1 and x5 star pace)
+  run       - run all sets (32 seeds each, x1 and x5 star pace); --suffix _189 for the issue #189
+              rerun with the new economy (raw files land next to the #178 ones in runs/)
   summarize - aggregate runs/*.csv into runs/summary/*.csv (analyze.py)
 
     python3 docs/balance/mistral/test-levels/test_levels.py build
-    python3 docs/balance/mistral/test-levels/test_levels.py run
+    python3 docs/balance/mistral/test-levels/test_levels.py run --suffix _189
     python3 docs/balance/mistral/test-levels/test_levels.py summarize
 
 Raw harness output lands in runs/<tag>.{runs,units,wave_times,wave_types,step_times}.csv.
@@ -70,7 +71,11 @@ def build_harness():
     subprocess.run([sys.executable, os.path.join(TB, "harness", "make_harness_174.py"), em171, em174],
                    check=True, cwd=HERE)
     subprocess.run([sys.executable, os.path.join(HERE, "harness", "make_harness_178.py"), em174,
-                    os.path.join(BUILD, "EndlessModel.cs")], check=True, cwd=HERE)
+                    os.path.join(BUILD, "EndlessModel-178.cs")], check=True, cwd=HERE)
+    # issue #189: the #178 model + the simple #184 active policy (early call, reinforcements)
+    subprocess.run([sys.executable, os.path.join(HERE, "harness", "make_harness_189.py"),
+                    os.path.join(BUILD, "EndlessModel-178.cs"), os.path.join(BUILD, "EndlessModel.cs")],
+                   check=True, cwd=HERE)
     subprocess.run([sys.executable, os.path.join(TB, "harness", "patch_battle.py"),
                     os.path.join(SIM, "Battle.cs"), os.path.join(BUILD, "Battle.cs")], check=True, cwd=HERE)
 
@@ -144,8 +149,11 @@ def run_set(runner, tag, rows, star_mult=1, next_wave_node=None, wave_income=Non
     print(f"  {tag}: {len(rows)} runs in {time.time()-t0:.0f}s ({r.stdout.strip()})", flush=True)
 
 
-def sets():
-    """(tag, strategy, squad, node_order, star_mult, next_wave_node, wave_income) per seed."""
+def sets(suffix=""):
+    """(tag, strategy, squad, node_order, star_mult, next_wave_node, wave_income) per seed.
+
+    suffix (issue #189: "_189") keeps the rerun's raw files next to the #178 ones in runs/.
+    """
     out = []
     for pace, mult in (("x1", 1), ("x5", 5)):
         for name, strategy, squad in (("dumb", "fixed", BASE_SQUAD),
@@ -153,15 +161,15 @@ def sets():
                                       ("prepare", "prepare", ""),
                                       ("prepfixed", "prepfixed", "")):
             for seed in range(1, SEEDS + 1):
-                out.append((f"{name}_{pace}", strategy, squad, BASE_PLAN, mult, None, None, seed))
+                out.append((f"{name}_{pace}{suffix}", strategy, squad, BASE_PLAN, mult, None, None, seed))
         # blind prepare: the next-wave node is never owned -> only the direction is known
         for seed in range(1, SEEDS + 1):
-            out.append((f"prepare_blind_{pace}", "prepare", "", BASE_PLAN, mult, "zzz_none", None, seed))
+            out.append((f"prepare_blind_{pace}{suffix}", "prepare", "", BASE_PLAN, mult, "zzz_none", None, seed))
     # money-lever probes (#178): 2x/4x wave income in the harness rules only (no data change) -
     # shows whether the L4/L5 block is money, not counters or slots
     for inc in (200, 400):
         for seed in range(1, SEEDS + 1):
-            out.append((f"prepare_rich{inc}_x1", "prepare", "", BASE_PLAN, 1, None, inc, seed))
+            out.append((f"prepare_rich{inc}_x1{suffix}", "prepare", "", BASE_PLAN, 1, None, inc, seed))
     return out
 
 
@@ -169,7 +177,7 @@ def cmd_run(args):
     runner = build_harness()
     print("harness built", flush=True)
     by_tag = {}
-    for tag, strategy, squad, plan, mult, nwn, inc, seed in sets():
+    for tag, strategy, squad, plan, mult, nwn, inc, seed in sets(args.suffix):
         by_tag.setdefault((tag, mult, nwn, inc), []).append((strategy, squad, plan, seed))
     for (tag, mult, nwn, inc), items in by_tag.items():
         rows = [[i + 1, tag, st, sd, sq, no, FORT, ""] for i, (st, sq, no, sd) in enumerate(items)]
@@ -183,6 +191,7 @@ def cmd_summarize(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["build", "run", "summarize"])
+    ap.add_argument("--suffix", default="", help="tag suffix for run (issue #189 rerun: --suffix _189)")
     args = ap.parse_args()
     if args.cmd == "build":
         build_harness()
