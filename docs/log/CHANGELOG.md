@@ -1,3 +1,5 @@
+2026-12-08 — [claude] web demo — Merge the integration branch into #185; refresh Resources/DemoData from the current data (economy #183/#184, #197 settings, test-level waves ×1.3).
+
 2026-12-08 — [claude] art — Decision (Yaroslav): all vehicles use sprite stacking with detail from drawn art. Add tools/art/stack_from_views.py: builds slices from 4 drawn orthographic views (visual hull), renders at any camera angle (default 60°). Self test passes. #199 rewritten: Terra draws the views.
 
 2026-12-08 — [claude] balance — Yaroslav (#197): early_call_money_per_s 3 → 1, wave_gap_s 30 → 45, test-level attacker counts ×1.3 (docs/balance/mistral/test-levels/waves.csv; the old counts are in waves-x1.0.csv). WaveEconomyTests: mechanism tests stay at 3 per s, one test checks the shipped values.
@@ -89,6 +91,19 @@
 2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
 
 2026-12-08 ? [codex] art ? Add a work-in-progress rifle squad concept for issue #186.
+2026-12-07 ? [codex] tools ? Keep the Unity process handle so the runner can read the Editor exit code.
+
+2026-12-07 ? [codex] build ? Check the WebGL build size against the 60 MB limit. Remove the old output before each build.
+
+2026-12-07 ? [codex] render ? Use the approved recruit walk frames in the WebGL demo.
+
+2026-12-07 ? [codex] UI ? Add start and result screens for the WebGL demo.
+
+2026-12-07 ? [codex] game ? Add WebGL data for Forest belts and the 40 test waves. Copy the current economy data for the browser.
+
+2026-12-07 ? [codex] build ? Add a WebGL build method and manual workflow for the demo.
+
+2026-12-07 — [codex] build — Check Unity WebGL support for issue #185. The runner needs the WebGL module.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
 

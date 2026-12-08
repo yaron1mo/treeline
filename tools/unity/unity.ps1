@@ -37,6 +37,8 @@ $uargs += $Extra
 Write-Host "Unity: $unity"
 Write-Host "Args:  $($uargs -join ' ')"
 $p = Start-Process -FilePath $unity -ArgumentList $uargs -PassThru -NoNewWindow
+# Keep the process handle so Windows reports the exit code after the Editor closes.
+$null = $p.Handle
 if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
     $p.Kill()
     Write-Host "Unity did not finish in $TimeoutMinutes minutes."
