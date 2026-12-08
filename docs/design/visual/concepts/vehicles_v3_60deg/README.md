@@ -28,3 +28,9 @@ The extract candidates use each assembled candidate as the reference.
 Each hull and turret keeps approximately the position of that reference.
 The tool changes pixels and returns a larger canvas than v2.
 The parts need a native-size export and an alignment check.
+
+## Straight parts
+
+The straight parts use the same canvas and the same position.
+The exports use the 128 × 128 px v2 canvas. The turret points south.
+The other turret directions and vehicle views are not done.
