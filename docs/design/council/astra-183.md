@@ -45,3 +45,21 @@ S, M and L are relative build sizes, not estimates of days. Test 1 idea at a tim
 | Targeted ability | Use a cooldown ability at a chosen point during a wave. | L | A strong ability can erase threats or require constant attention. Compare automatic and manual use. |
 
 Start with the threat preview and reinforcement prompt. Do not extend the wave timer to add these choices. Test whether players notice and understand them on a phone.
+
+## 4. Measurement plan
+
+| Target | Mistral's bot checks | Human checks |
+| --- | --- | --- |
+| Level and run time | Record simulated time and x1 wall time separately, including actual gap policy. Report median and 90th percentile for completed levels. | Record active wall time, pauses, menus and interruptions separately on phones. Ask whether players want to stop. |
+| Decisions per minute | Count committed actions with timestamps. The count is only a proxy. | Observe whether each choice matters, is understood, and feels rushed or idle. Record the same action count. |
+| Loss points and wave 40 | Compare weak, prepare and evolutionary policies on identical seeds. Record first failed wave, line health and completion. | Compare first attempts by prior TD experience. Record later attempts separately. Ask why each loss happened. |
+| Build variety | Search with the new economy. Confirm at least 3 distinct builds on the same held-out seeds. Report completion and uncertainty. | Ask players to try different builds. Check whether each is understandable and enjoyable. |
+| Economy and dynamics | Record income by source, purchases, unused budget, ability use and line damage. Compare one change at a time. | Observe early calls, failed taps, ability discovery and perceived fairness. Ask about tension and satisfaction. |
+
+Use at least 128 held-out seeds per bot and build for the first screen. Report the numerator, denominator and a 95% Wilson interval for completion. Compare builds on paired seeds. Run more seeds if intervals overlap the decision threshold. Keep tuning seeds separate from confirmation seeds. Record the code and data revision, field, difficulty, bot policy, seed, speed and gap policy. A bot can exploit a rule that a person cannot see or use. The #180 search beat the hand-written bots under the old economy; repeat it under the current economy in #201.
+
+For the first human study, recruit at least 10 new players and 10 experienced TD players. This is a discovery sample, not proof of the completion-rate targets. Record individual counts and uncertainty. Use more players before a final balance decision. Ask participants to play without coaching, then explain their choices and losses. Track trained players separately after practice. Record consent for playtest logs.
+
+The playtest build must log a pseudonymous player and attempt ID; build and data revision; device class; field; difficulty; seed; and prior TD experience. For every event, record wall-clock and game time, wave, and pause or speed state. Log wave start, end and result; line health and damage; attacker type and leaks; budget and each income source; purchases, upgrades, placements, sells and refunds; early-call time and reward; ability use and cooldown; selected builds and node choices; previews shown; menu time; pause, exit and resume. Record loss or completion, last wave, and active level and run duration. Do not log names or contact details in game events. Verify the event definitions and offline storage before the playtest.
+
+Claude's review is pending. Mistral's separate council work is in #203. The proposal does not claim their agreement.
