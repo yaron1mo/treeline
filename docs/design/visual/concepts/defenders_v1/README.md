@@ -181,3 +181,14 @@ The action frames show the station status light.
 - `ew_station_shoot_01.png`: action view before activation.
 - `ew_station_shoot_02.png`: action view with the status light.
 - `ew_station_diagonal.png`: diagonal view, facing up-left.
+
+## Machine gun ground vehicle sprites
+
+ImageGen made the concepts from the approved recruit reference.
+The files use a 128 × 128 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `ugv_mg_idle.png`: idle view, facing up.
+- `ugv_mg_shoot_01.png`: firing view before the muzzle flash.
+- `ugv_mg_shoot_02.png`: firing view with the muzzle flash.
+- `ugv_mg_diagonal.png`: diagonal view, facing up-left.

@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Add machine gun ground vehicle views for review.
+
 2026-12-08 — [Codex] art — Add electronic warfare station views for review.
 
 2026-12-08 — [Codex] art — Add fibre FPV operator views for review.
