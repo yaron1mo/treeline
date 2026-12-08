@@ -829,7 +829,8 @@ namespace Treeline.Render
             {
                 string pose = "_idle";
                 if (Time.time < visual.ShotUntil)
-                    pose = type == "rifle_squad" ? "_shoot" :
+                    pose = type == "rifle_squad" ?
+                        (visual.ShotUntil - Time.time > 0.15f ? "_shoot" : "_idle") :
                         (visual.ShotUntil - Time.time > 0.15f ? "_shoot_01" : "_shoot_02");
                 else if (velocity.sqrMagnitude > 0.000001f && Mathf.Abs(velocity.x) > Mathf.Abs(velocity.y) * 0.4f)
                     pose = "_diagonal";
