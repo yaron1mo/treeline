@@ -1,3 +1,5 @@
+2026-12-08 — [Codex] art — Give all defender views one shared palette.
+
 2026-12-08 — [Codex] art — Add a 2× defender review sheet.
 
 2026-12-08 — [Codex] art — Add howitzer views for review.

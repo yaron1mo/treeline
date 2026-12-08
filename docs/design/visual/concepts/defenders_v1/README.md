@@ -216,3 +216,5 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `howitzer_diagonal.png`: diagonal view, facing up-left.
 
 `review-sheet-2x.png`: all defender sprite views at 2× scale on `#677a4b`.
+
+`palette.hex`: the 24 colors shared by the 72 defender sprite files.
