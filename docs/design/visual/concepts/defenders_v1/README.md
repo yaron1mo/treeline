@@ -203,3 +203,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `ugv_grenade_shoot_01.png`: firing view before the muzzle flash.
 - `ugv_grenade_shoot_02.png`: firing view with the muzzle flash.
 - `ugv_grenade_diagonal.png`: diagonal view, facing up-left.
+
+## Howitzer sprites
+
+ImageGen made the concepts from the approved recruit reference.
+The files use a 128 × 128 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `howitzer_idle.png`: idle view, facing up.
+- `howitzer_shoot_01.png`: firing view before the muzzle flash.
+- `howitzer_shoot_02.png`: firing view with the muzzle flash.
+- `howitzer_diagonal.png`: diagonal view, facing up-left.
