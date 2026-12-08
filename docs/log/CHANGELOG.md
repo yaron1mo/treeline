@@ -156,6 +156,13 @@
 
 # Change log
 
+2026-12-08 — [codex] design — Define the measurement plan for council #183.
+
+2026-12-08 — [codex] design — Propose active play ideas for council #183.
+
+2026-12-08 — [codex] design — Review the economy items for council #183.
+2026-12-08 — [codex] design — Propose pace and balance targets for council #183.
+
 - 2026-12-07 — [claude] art — Yaroslav approved the old tank game sprite (`approved/vehicles/old_tank/`, Claude from the level-B concept) and the aircraft concepts (PR #167).
 
 - 2026-12-06 — [claude] design — `waves.md` 6–7 (Yaroslav): 3 entry points per map; the next wave's direction is always shown; no flank threats on the first levels; bots must build engineering structures in the tests.
