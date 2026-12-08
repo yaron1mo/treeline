@@ -4,6 +4,10 @@ Acting CTO: none (Claude's #161 session of 2026-12-06 ended)
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session.
 
+## Session 2026-12-08 (Claude, #215, taken over from Codex)
+
+PR #221 (branch `codex/issue-215` → `codex/playable-steppe-patch-integration`), docs only: `docs/design/council/astra-215.md` (CDO answer and undead skeleton defender look, Claude as a stand-in for Astra) and `synthesis-215.md` (CTO consolidation, stages 1–4). Open: Terra/Codex consult inside #216; Astra may overrule the stand-in; Yaroslav decides the plan, skeleton via 3D source (Stage 1b) and the skull symbol. Mistral input is in PR #219.
+
 ## Session 2026-12-07 (Claude, #184, taken over from Codex)
 
 PR #188 (branch `codex/issue-184` → `codex/playable-steppe-patch-integration`): #183 items 1–5 in the Sim with rules in `battle_rules.csv` and tests in `WaveEconomyTests` (197 tests pass): early call (+3 per second left of a new proposal gap `wave_gap_s` = 30), kill rewards paid at each kill (`kill_reward_only_if_held` FALSE), full refund in the same build phase, peak bonus 300 every 5th wave, reinforcements (2 free rifle squads, 20 s, cooldown 60 s). Balance hook: `ActiveBot` in `tools/balance/Routes.cs`, `PLAYTEST_ACTIVE=1` in PlaytestRun. Open for Yaroslav: confirm `wave_gap_s` 30, and whether the next wave should start by itself when the gap runs out (now it does not). Unity-only, for Codex: phone UI for the early-call arrow and the reinforcements button (the playtest IMGUI view has both), checking the playtest view in Unity. Next: Mistral re-measures with `PLAYTEST_ACTIVE=1`.
