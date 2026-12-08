@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] art ? Add a vehicle contact sheet and file list for issue #181.
+
 2026-12-08 ? [Codex] art ? Add 8 turret directions for the tanks and IFV.
 
 2026-12-08 ? [Codex] art ? Add separate hull concepts for the tanks and IFV.
