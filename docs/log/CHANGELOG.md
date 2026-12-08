@@ -1,3 +1,5 @@
+2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
+
 2026-12-08 ? [codex] art ? Add a work-in-progress rifle squad concept for issue #186.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
