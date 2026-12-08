@@ -1,3 +1,5 @@
+2026-12-08 — [codex] render — Use aircraft art for the flying recon drone.
+
 2026-12-08 — [codex] game — Hide range circles and unit labels until the player enables debug. Remove the unused review sheet.
 
 2026-12-08 — [codex] render — Connect the approved defender art and its poses to the demo.

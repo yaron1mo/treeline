@@ -328,7 +328,7 @@ namespace Treeline.Render
             foreach (var drone in battle.Drones)
             {
                 // The Body ID identifies the flying object; the operator's Def is not the sprite.
-                string id = drone.Body != null && drone.Body.Id == "fpv" ? "fpv" : "recon_drone";
+                string id = drone.Body != null && drone.Body.Id == "fpv" ? "fpv" : "recon_uav";
                 Sync(drone.Id, id, new Vector2(drone.X, drone.Y), false);
             }
 
