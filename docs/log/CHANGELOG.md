@@ -1,3 +1,5 @@
+2026-12-08 — [claude] ci — Add webgl-build.yml on main (manual start). It builds the integration branch for the web demo (#185).
+
 # Change log
 
 Newest on top. Format: `YYYY-MM-DD — [agent] area — what changed and why`. Do not edit old entries.
