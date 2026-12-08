@@ -71,3 +71,14 @@ The firing frame uses the muzzle flash from the rifle squad concept.
 - `anti_tank_shoot_01.png`: firing pose before the muzzle flash.
 - `anti_tank_shoot_02.png`: firing pose with the muzzle flash.
 - `anti_tank_diagonal.png`: diagonal pose, facing up-left.
+
+## Air defence sprites
+
+ImageGen made the concepts from the rifle squad reference.
+The files use a 96 × 96 px transparent canvas and a shared palette.
+The firing frame uses the muzzle flash from the rifle squad concept.
+
+- `air_defence_idle.png`: idle pose, facing up.
+- `air_defence_shoot_01.png`: firing pose before the muzzle flash.
+- `air_defence_shoot_02.png`: firing pose with the muzzle flash.
+- `air_defence_diagonal.png`: diagonal pose, facing up-left.
