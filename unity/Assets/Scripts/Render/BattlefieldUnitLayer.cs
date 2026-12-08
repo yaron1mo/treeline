@@ -26,6 +26,7 @@ namespace Treeline.Render
             public SpriteRenderer MuzzleFlash;
             public Vector2 BloodDirection;
             public float DeathStarted;
+            public bool ApprovedFall;
             public int DeathVariant;
             public bool HelmetComesOff;
             public Vector3 HelmetLanding;
@@ -60,6 +61,8 @@ namespace Treeline.Render
         bool bloodEnabled;
         Texture2D bloodTexture;
         Sprite bloodSprite;
+        Texture2D gooTexture;
+        Sprite gooSprite;
         Texture2D spiritTexture;
         Sprite spiritSprite;
         Texture2D muzzleTexture;
@@ -351,6 +354,8 @@ namespace Treeline.Render
                 {
                     fallen.BloodDirection = pendingDeaths.TryGetValue(key, out var death)
                         ? new Vector2(death.DirX, -death.DirY) : FindImpactDirection(former);
+                    fallen.ApprovedFall = fallen.UnitId == "recruit" &&
+                        pendingDeaths.TryGetValue(key, out var hit) && hit.Cause == DeathCause.Rifle;
                     BeginFall(fallen, key);
                 }
                 priorAttackers.Remove(key);
@@ -362,6 +367,16 @@ namespace Treeline.Render
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
             fallen.DeathStarted = Time.time;
+            if (fallen.ApprovedFall)
+            {
+                fallen.Spirit = CreateSpirit(fallen.Root.transform);
+                fallen.Spirit.gameObject.SetActive(false);
+                fallen.Body.sprite = sprites.ApprovedRecruitDeath(0);
+                if (bloodEnabled) AddGooPuff(fallen.Root.transform.localPosition, fallen.BloodDirection);
+                falling.Add(fallen);
+                live.Remove(key);
+                return;
+            }
             if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
@@ -407,6 +422,12 @@ namespace Treeline.Render
         void UpdateFallPose(Visual fallen, float elapsed)
         {
             Transform body = fallen.Body.transform;
+            if (fallen.ApprovedFall)
+            {
+                fallen.Body.sprite = sprites.ApprovedRecruitDeath(Mathf.Min(5, Mathf.FloorToInt(elapsed * 10f)));
+                if (elapsed >= 0.5f) fallen.Body.sortingOrder = 17;
+                return;
+            }
             if ((fallen.UnitId == "regular" || fallen.UnitId == "special_forces"))
             {
                 fallen.Body.sprite = sprites.TerraFrame(fallen.UnitId, "diagonal_backfall", Mathf.Min(5, Mathf.FloorToInt(elapsed * 8f)));
@@ -627,6 +648,32 @@ namespace Treeline.Render
             return direction;
         }
 
+        void AddGooPuff(Vector3 position, Vector2 impactDirection)
+        {
+            if (gooSprite == null)
+            {
+                gooTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                gooTexture.filterMode = FilterMode.Point;
+                var pixels = new Color32[16];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(100, 112, 91, 220);
+                gooTexture.SetPixels32(pixels);
+                gooTexture.Apply();
+                gooSprite = Sprite.Create(gooTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 2f);
+            }
+            AddBlood(position, impactDirection);
+            var mark = bloodMarks[bloodMarks.Count - 1];
+            foreach (var drop in mark.Drops)
+            {
+                drop.localScale *= 0.2f;
+                drop.GetComponent<SpriteRenderer>().sprite = gooSprite;
+            }
+            for (int i = 0; i < mark.Targets.Length; i++)
+            {
+                mark.Targets[i] *= 0.2f;
+                mark.Scales[i] *= 0.2f;
+            }
+        }
+
         void AddBlood(Vector3 position, Vector2 impactDirection)
         {
             if (bloodSprite == null)
@@ -743,6 +790,8 @@ namespace Treeline.Render
         void OnDestroy()
         {
             ClearVisuals();
+            if (gooSprite != null) Destroy(gooSprite);
+            if (gooTexture != null) Destroy(gooTexture);
             if (bloodSprite != null) Destroy(bloodSprite);
             if (bloodTexture != null) Destroy(bloodTexture);
             if (spiritSprite != null) Destroy(spiritSprite);

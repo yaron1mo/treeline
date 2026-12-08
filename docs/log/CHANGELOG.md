@@ -1,3 +1,5 @@
+2026-12-08 ? [codex] render ? Use the approved recruit fall frames for rifle deaths and add a small goo puff (#158).
+
 2026-12-08 ? [codex] game, render ? Keep each death event across Sim steps for the render layer (#158). Codex changes Game, which Claude owns.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).

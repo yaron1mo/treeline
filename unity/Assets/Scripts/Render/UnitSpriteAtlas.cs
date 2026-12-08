@@ -69,6 +69,24 @@ namespace Treeline.Render
         readonly List<Texture2D> infantryTextures = new List<Texture2D>();
         readonly Dictionary<string, Sprite[]> fallPoses = new Dictionary<string, Sprite[]>();
         Texture2D atlasTexture;
+        Sprite[] approvedRecruitDeath;
+
+        public Sprite ApprovedRecruitDeath(int frame)
+        {
+            if (approvedRecruitDeath == null)
+            {
+                approvedRecruitDeath = new Sprite[6];
+                for (int i = 0; i < approvedRecruitDeath.Length; i++)
+                {
+                    var texture = Resources.Load<Texture2D>("Art/Units/approved_recruit_death_" + i.ToString("00"));
+                    if (texture == null) throw new InvalidOperationException("Missing recruit death frame " + i);
+                    texture.filterMode = FilterMode.Point;
+                    approvedRecruitDeath[i] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                        new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+                }
+            }
+            return approvedRecruitDeath[Mathf.Clamp(frame, 0, 5)];
+        }
 
         public UnitSpriteAtlas()
         {
@@ -418,6 +436,8 @@ namespace Treeline.Render
 
         public void Dispose()
         {
+            if (approvedRecruitDeath != null)
+                foreach (var sprite in approvedRecruitDeath) UnityEngine.Object.Destroy(sprite);
             foreach (var frames in terraFrames.Values)
                 foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
             terraFrames.Clear();
