@@ -105,6 +105,7 @@ namespace Treeline.Render
         float widthMetres = 200f, heightMetres = 400f;
         bool showCatalog = true;
         bool ready;
+        bool deathPreview;
 
         public void Initialize(float width, float height)
         {
@@ -230,7 +231,7 @@ namespace Treeline.Render
 
         void Update()
         {
-            if (!ready || battle == null) return;
+            if (!ready || (battle == null && !deathPreview)) return;
 
             UpdateDebris(Time.deltaTime);
             if (corpses.Count > 80)
@@ -290,6 +291,7 @@ namespace Treeline.Render
                 }
             }
 
+            if (battle == null) return;
             missing.Clear();
             foreach (int key in live.Keys) missing.Add(key);
 
@@ -420,6 +422,39 @@ namespace Treeline.Render
             pendingDeaths.Clear();
         }
 
+        public void StartDeathPreview()
+        {
+            Initialize(100f, 40f);
+            deathPreview = true;
+            ShowPreview(false);
+            for (int i = 0; i < 4; i++) ResetPreviewRecruit(i);
+        }
+
+        void ResetPreviewRecruit(int index)
+        {
+            int key = -100 - index;
+            if (live.TryGetValue(key, out var previous) && previous.Root != null) Destroy(previous.Root);
+            var visual = Spawn("recruit", key, new Vector2(20f + index * 20f, 20f), true);
+            if (visual != null) live[key] = visual;
+        }
+
+        public void PreviewDeath(int index)
+        {
+            if (index < 0 || index > 3) return;
+            int key = -100 - index;
+            if (!live.TryGetValue(key, out var fallen))
+            {
+                ResetPreviewRecruit(index);
+                if (!live.TryGetValue(key, out fallen)) return;
+            }
+            fallen.BloodDirection = Vector2.right;
+            fallen.ApprovedFall = true;
+            fallen.MachineGunFall = index == 1;
+            fallen.Headshot = index == 2;
+            fallen.Explosive = index == 3;
+            BeginFall(fallen, key);
+        }
+
         void BeginFall(Visual fallen, int key)
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
@@ -445,6 +480,7 @@ namespace Treeline.Render
                 if (fallen.Headshot)
                 {
                     Vector3 origin = fallen.Root.transform.localPosition + Vector3.up * 2f;
+                    if (bloodEnabled) AddGooPuff(origin, fallen.BloodDirection);
                     ThrowPart("helmet", origin, new Vector2(1f, 1f), 5f, key);
                     for (int i = 0; i < 4; i++)
                         ThrowPart(i % 2 == 0 ? "chunk-01" : "chunk-02-bone", origin,
@@ -612,7 +648,7 @@ namespace Treeline.Render
             if (name == "rifle")
             {
                 var source = sprites.ApprovedRecruitDeath(5).texture;
-                sprite = Sprite.Create(source, new Rect(7, 0, 25, 30), new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
+                sprite = Sprite.Create(source, new Rect(13, 5, 15, 20), new Vector2(0.5f, 0.5f), 80f / 12f, 0, SpriteMeshType.FullRect);
                 goreSprites[name] = sprite;
                 return sprite;
             }
@@ -644,7 +680,7 @@ namespace Treeline.Render
             var renderer = body.GetComponent<SpriteRenderer>();
             renderer.sortingOrder = 18;
             debris.Add(new Debris { Root = root, Shadow = shadow, Body = renderer, Position = position,
-                Velocity = direction.normalized * speed, Height = 0.5f, VerticalSpeed = 4f + (seed & 3) * 0.4f,
+                Velocity = direction.normalized * speed * 2.5f, Height = 0.5f, VerticalSpeed = 5f + (seed & 3) * 0.5f,
                 Spin = (seed % 2 == 0 ? 1f : -1f) * 180f });
         }
 

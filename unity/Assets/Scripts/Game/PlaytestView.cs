@@ -24,7 +24,7 @@ namespace Treeline.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (!Enabled) return;
+            if (!Enabled || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "DeathPreview") return;
             if (FindFirstObjectByType<PlaytestView>() != null) return;
             new GameObject("PlaytestView").AddComponent<PlaytestView>();
         }
