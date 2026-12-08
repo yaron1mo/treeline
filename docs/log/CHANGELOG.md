@@ -16,6 +16,53 @@
 2026-12-08 ? [Codex] art ? Add loaf van concept views for issue #181.
 
 2026-12-08 ? [Codex] art ? Add IFV concept views with a low hull and wedge nose for issue #181.
+2026-12-08 — [Codex] art — Record the sources for defender concepts.
+
+2026-12-08 — [Codex] art — Give all defender views one shared palette.
+
+2026-12-08 — [Codex] art — Add a 2× defender review sheet.
+
+2026-12-08 — [Codex] art — Add howitzer views for review.
+
+2026-12-08 — [Codex] art — Add grenade ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add machine gun ground vehicle views for review.
+
+2026-12-08 — [Codex] art — Add electronic warfare station views for review.
+
+2026-12-08 — [Codex] art — Add fibre FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add bomber operator views for review.
+
+2026-12-08 — [Codex] art — Add Stugna views for review.
+
+2026-12-08 — [Codex] art — Add Igla views for review.
+
+2026-12-08 — [Codex] art — Add grenadier views for review.
+
+2026-12-08 — [Codex] art — Add marksman views for review.
+
+2026-12-08 — [Codex] art — Add recon drone views for review.
+
+2026-12-08 — [Codex] art — Add FPV operator views for review.
+
+2026-12-08 — [Codex] art — Add air defence views for review.
+
+2026-12-08 — [Codex] art — Add anti-tank views for review.
+
+2026-12-08 — [Codex] art — Add mortar views for review.
+
+2026-12-08 — [Codex] art — Add sniper views for review.
+
+2026-12-08 — [Codex] art — Add machine gun views for review.
+
+2026-12-08 — [Codex] art — Add rifle squad views on a 96 px canvas for review.
+
+2026-12-08 — [Codex] art — Add rifle squad concept views for a grid and palette check.
+
+2026-12-08 — [claude] art — rifle_squad game sprites from the Terra concept (tools/art/concept_to_sprite.py, 10c). The tool lets Codex convert the other defender concepts without PixelLab.
+
+2026-12-08 ? [codex] art ? Add a work-in-progress rifle squad concept for issue #186.
 
 2026-12-07 — [claude] docs — docs/agents/status.md: #184 session handover (PR #188).
 
