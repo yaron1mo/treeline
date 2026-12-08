@@ -1,3 +1,5 @@
+2026-12-08 ? [Codex] visual review ? Show tank turns and turret views in the vehicle capture.
+
 2026-12-08 ? [Codex] visual review ? Replace the infantry capture with a closer combat view.
 
 2026-12-08 ? [Codex] visual review ? Add a Unity UI loop capture for issue #211.
