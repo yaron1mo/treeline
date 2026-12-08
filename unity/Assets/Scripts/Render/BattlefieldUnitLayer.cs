@@ -17,6 +17,7 @@ namespace Treeline.Render
             public GameObject Root;
             public SpriteRenderer Body;
             public SpriteRenderer Shadow;
+            public SpriteRenderer Turret;
             public string UnitId;
             public Vector2 Previous;
             public float WalkPhase;
@@ -68,6 +69,7 @@ namespace Treeline.Render
         readonly List<Vector3> splatLocations = new List<Vector3>();
         readonly Dictionary<string, Sprite> goreSprites = new Dictionary<string, Sprite>();
         const int MaxDebris = 160;
+        static readonly string[] VehicleDirections = { "s", "se", "e", "ne", "n", "nw", "w", "sw" };
 
         readonly Dictionary<int, Visual> live = new Dictionary<int, Visual>();
         readonly List<int> missing = new List<int>();
@@ -201,11 +203,30 @@ namespace Treeline.Render
             sr.sprite = (unitId == "regular" || unitId == "special_forces") ? sprites.TerraFrame(unitId, "diagonal_walk", 0) : sprite;
             sr.sortingOrder = 19;
             sr.color = Color.white;
+            if (unitId == "helicopter" || unitId == "one_way_drone" || unitId == "recon_uav" || unitId == "fpv")
+            {
+                shape.transform.localPosition = new Vector3(0f, 3f, 0f);
+                silhouette.transform.localPosition = new Vector3(1f, -1f, 0f);
+            }
+
+            SpriteRenderer turret = null;
+            var turretSprite = sprites.DemoSprite(unitId + "_turret_n");
+            if (turretSprite != null)
+            {
+                var turretObject = new GameObject("Turret");
+                turretObject.transform.SetParent(root.transform, false);
+                turret = turretObject.AddComponent<SpriteRenderer>();
+                turret.sprite = turretSprite;
+                turret.sortingOrder = 20;
+                sr.sprite = sprites.DemoSprite(unitId + "_hull_straight") ?? sprite;
+                srShadow.sprite = sr.sprite;
+            }
 
             return new Visual {
                 Root = root,
                 Body = sr,
                 Shadow = srShadow,
+                Turret = turret,
                 UnitId = unitId,
                 Previous = location,
                 WalkPhase = key * 1.7f,
@@ -341,6 +362,8 @@ namespace Treeline.Render
                 if (previousShotTimes.TryGetValue(trace.ShooterId, out float fired) &&
                     fired >= trace.FiredAt - 0.0001f) continue;
                 previousShotTimes[trace.ShooterId] = trace.FiredAt;
+                if (!trace.ByAttacker && live.TryGetValue(trace.ShooterId, out var defender))
+                    defender.ShotUntil = Time.time + 0.3f;
                 if (trace.ByAttacker && live.TryGetValue(trace.ShooterId, out var shooter) &&
                     (shooter.UnitId == "recruit" || shooter.UnitId == "regular" || shooter.UnitId == "special_forces"))
                     BeginInfantryShot(shooter);
@@ -796,6 +819,14 @@ namespace Treeline.Render
 
             Vector2 velocity = pos - visual.Previous;
             visual.Root.transform.localPosition = World(pos);
+            if (type == "armoured_recruit" || type == "commander")
+            {
+                visual.WalkPhase += Time.deltaTime * 5f;
+                int frame = velocity.sqrMagnitude > 0.000001f ? Mathf.FloorToInt(visual.WalkPhase) % 4 + 1 : 1;
+                visual.Body.sprite = sprites.DemoSprite(type + "_walk_" + frame.ToString("00"));
+            }
+            if (!attacking && type == "rifle_squad")
+                visual.Body.sprite = sprites.DemoSprite(type + (Time.time < visual.ShotUntil ? "_shoot" : "_idle"));
             bool infantry = attacking && (type == "recruit" || type == "regular" || type == "special_forces");
             if (infantry)
             {
@@ -849,7 +880,26 @@ namespace Treeline.Render
                     visual.Body.sprite = sprites.DemoRecruitFrame(visual.MotionAge < 0.15f ? Mathf.FloorToInt(visual.WalkPhase * 1.27f) : 0);
 #endif
             }
-            if (!infantry && velocity.sqrMagnitude > 0.04f)
+            var vehicleSide = sprites.DemoSprite(type + "_side");
+            if (attacking && vehicleSide != null)
+            {
+                if (velocity.sqrMagnitude > 0.000001f)
+                {
+                    float angle = Mathf.Atan2(velocity.x, velocity.y) * Mathf.Rad2Deg;
+                    int direction = Mathf.RoundToInt(angle / 45f);
+                    int index = ((direction % 8) + 8) % 8;
+                    string view = Mathf.Abs(velocity.x) > Mathf.Abs(velocity.y) * 2f ? "side" :
+                        Mathf.Abs(velocity.x) > Mathf.Abs(velocity.y) * 0.4f ? "front-left" : "straight";
+                    string prefix = visual.Turret != null ? "_hull_" : "_";
+                    visual.Body.sprite = sprites.DemoSprite(type + prefix + view) ?? vehicleSide;
+                    visual.Body.flipX = velocity.x > 0f;
+                    if (visual.Turret != null)
+                        visual.Turret.sprite = sprites.DemoSprite(type + "_turret_" + VehicleDirections[index]);
+                    visual.Shadow.sprite = visual.Body.sprite;
+                    visual.Shadow.flipX = visual.Body.flipX;
+                }
+            }
+            else if (!infantry && type != "armoured_recruit" && type != "commander" && velocity.sqrMagnitude > 0.04f)
             {
                 // Visual top = world north. Convert field-Y-down direction to Unity-Y-up.
                 float angle = Mathf.Atan2(-velocity.x, -velocity.y) * Mathf.Rad2Deg;

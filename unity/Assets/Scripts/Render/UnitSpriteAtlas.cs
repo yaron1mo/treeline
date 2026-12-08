@@ -55,6 +55,19 @@ namespace Treeline.Render
 
         readonly Dictionary<string, Sprite> byId =
             new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, Sprite> demoSprites = new Dictionary<string, Sprite>();
+
+        public Sprite DemoSprite(string name)
+        {
+            if (demoSprites.TryGetValue(name, out var sprite)) return sprite;
+            var texture = Resources.Load<Texture2D>("Art/Units/demo_" + name);
+            if (texture == null) { demoSprites[name] = null; return null; }
+            texture.filterMode = FilterMode.Point;
+            sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f), texture.width / 12f, 0, SpriteMeshType.FullRect);
+            demoSprites[name] = sprite;
+            return sprite;
+        }
         readonly Dictionary<string, Sprite[]> walkFrames =
             new Dictionary<string, Sprite[]>(StringComparer.OrdinalIgnoreCase);
         Sprite[] recruitCrutchFrames;
@@ -495,7 +508,11 @@ namespace Treeline.Render
         }
 
         public bool TryGet(string unitId, out Sprite sprite)
-            => byId.TryGetValue(unitId, out sprite);
+        {
+            sprite = DemoSprite(unitId + "_straight") ?? DemoSprite(unitId + "_idle")
+                ?? DemoSprite(unitId + "_walk_01");
+            return sprite != null || byId.TryGetValue(unitId, out sprite);
+        }
 
         public Sprite Get(string unitId)
         {
@@ -551,6 +568,9 @@ namespace Treeline.Render
             foreach (var sprite in byId.Values)
                 if (sprite != null) UnityEngine.Object.Destroy(sprite);
             byId.Clear();
+            foreach (var sprite in demoSprites.Values)
+                if (sprite != null) UnityEngine.Object.Destroy(sprite);
+            demoSprites.Clear();
             if (atlasTexture != null) UnityEngine.Object.Destroy(atlasTexture);
             atlasTexture = null;
         }

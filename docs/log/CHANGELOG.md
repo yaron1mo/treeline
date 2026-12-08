@@ -1,3 +1,5 @@
+2026-12-08 — [codex] render — Connect available aircraft, vehicle and unit art to the demo. Defender art remains in review.
+
 2026-12-08 — [codex] render — Start the battlefield art layer in builds so the demo uses unit sprites.
 
 2026-12-08 — [mistral] design — Council #183 balance-lead answer (#203): targets in numbers, keep/change verdicts for the 8 economy items, 5 dynamics ideas, bot-vs-human measurement plan. docs/design/council/mistral-183.md. No data changes.
