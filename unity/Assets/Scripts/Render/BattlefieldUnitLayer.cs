@@ -65,6 +65,7 @@ namespace Treeline.Render
             public bool Landed;
         }
         readonly List<Debris> debris = new List<Debris>();
+        readonly List<Vector3> splatLocations = new List<Vector3>();
         readonly Dictionary<string, Sprite> goreSprites = new Dictionary<string, Sprite>();
         const int MaxDebris = 160;
 
@@ -232,6 +233,23 @@ namespace Treeline.Render
             if (!ready || battle == null) return;
 
             UpdateDebris(Time.deltaTime);
+            if (corpses.Count > 80)
+            {
+                var oldest = corpses[0];
+                if (oldest == null) corpses.RemoveAt(0);
+                else
+                {
+                    var renderer = oldest.GetComponentInChildren<SpriteRenderer>();
+                    if (renderer != null)
+                    {
+                        Color color = renderer.color;
+                        color.a -= Time.deltaTime;
+                        renderer.color = color;
+                        if (color.a <= 0f) { Destroy(oldest); corpses.RemoveAt(0); }
+                    }
+                    else { Destroy(oldest); corpses.RemoveAt(0); }
+                }
+            }
 
             for (int i = bloodMarks.Count - 1; i >= 0; i--)
             {
@@ -645,7 +663,11 @@ namespace Treeline.Render
                     {
                         part.Height = 0f;
                         if (part.VerticalSpeed < -2f) part.VerticalSpeed = -part.VerticalSpeed * 0.3f;
-                        else { part.VerticalSpeed = 0f; part.Landed = true; part.Body.sortingOrder = 16; }
+                        else
+                        {
+                            part.VerticalSpeed = 0f; part.Landed = true; part.Body.sortingOrder = 16;
+                            if (bloodEnabled) splatLocations.Add(part.Position);
+                        }
                         part.Velocity *= 0.45f;
                     }
                     part.Body.transform.Rotate(0f, 0f, part.Spin * dt);
@@ -658,8 +680,34 @@ namespace Treeline.Render
                 part.Root.transform.localPosition = part.Position;
                 part.Body.transform.localPosition = Vector3.up * part.Height;
                 part.Shadow.localPosition = new Vector3(part.Height * 0.5f, -part.Height * 0.25f, 0f);
-                part.Body.color = part.Landed ? new Color(0.72f, 0.72f, 0.68f, 1f) : Color.white;
+                Color tint = part.Landed ? new Color(0.72f, 0.72f, 0.68f, 1f) : Color.white;
+                if (debris.Count > 120 && part == debris[0]) tint.a = Mathf.Max(0f, part.Body.color.a - dt);
+                part.Body.color = tint;
             }
+            if (debris.Count > 120 && debris[0].Body.color.a <= 0f)
+            {
+                Destroy(debris[0].Root);
+                debris.RemoveAt(0);
+            }
+            foreach (var location in splatLocations) AddGroundSplat(location);
+            splatLocations.Clear();
+        }
+
+        void AddGroundSplat(Vector3 position)
+        {
+            var sprite = GoreSprite("splat-" + (1 + debris.Count % 3).ToString("00"));
+            if (sprite == null) return;
+            if (debris.Count >= MaxDebris) { Destroy(debris[0].Root); debris.RemoveAt(0); }
+            var root = new GameObject("Goo splat");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = position;
+            var body = CreatePart(root.transform, sprite, "Splat");
+            var renderer = body.GetComponent<SpriteRenderer>();
+            renderer.sortingOrder = 15;
+            renderer.color = new Color(0.65f, 0.65f, 0.60f, 0.8f);
+            var shadow = new GameObject("No shadow");
+            shadow.transform.SetParent(root.transform, false);
+            debris.Add(new Debris { Root = root, Shadow = shadow.transform, Body = renderer, Position = position, Landed = true });
         }
 
         void BeginInfantryShot(Visual visual)
