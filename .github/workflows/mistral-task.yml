@@ -21,9 +21,8 @@ jobs:
     runs-on: [self-hosted, Windows]
     # Job-level concurrency: only runs that pass the label check wait in line (a workflow-level group
     # would also queue the skipped runs of other issues and cancel a real pending run).
-    concurrency:
-      group: mistral
-      cancel-in-progress: false
+    # No concurrency group (Claude, 2026-12-08): a group keeps only 1 pending run and cancels the one that waits.
+    # The self-hosted runner runs 1 job at a time and keeps every queued job.
     timeout-minutes: 240
     permissions:
       contents: read
