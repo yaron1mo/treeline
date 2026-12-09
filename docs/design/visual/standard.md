@@ -21,7 +21,8 @@ Do not make final frames with a general image generator. It does not keep the sa
 
 ## 2. Camera and views
 
-- The camera is top-down with a small tilt. You see the front side and the top. Units, buildings and props use the same view.
+- The camera elevation is **60? above the ground**. At 90? the camera looks straight down.
+- Show much more of the top than the front. All units, vehicles, buildings and props use this view.
 - Each unit has 2 drawn views: **straight** (faces the viewer: attackers move down the screen, toward the defenders and the player) and **diagonal** (front-left). The front-right diagonal is the mirror of front-left. The game mirrors it; do not draw it.
 - Light comes from the top-left in all views.
 
