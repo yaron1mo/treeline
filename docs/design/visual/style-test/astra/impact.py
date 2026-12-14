@@ -176,6 +176,7 @@ def build(path,bodyfn=None):
         if t>=8:stain(im,57,55,t-8)
         if t>0:
             x,y,z,r=shell_track(t)
+            if bodyfn is not None:x=40-.84*(x-39)
             cast(im,x,y,11+z*.10,5+z*.08,max(20,114-3*z))
             gx,gy,gz,angle=gun_track(t)
             cast(im,gx,gy,10,3,118-5*gz)
@@ -198,7 +199,7 @@ def build(path,bodyfn=None):
             else:
                 dust(im,t-6,19,57)
                 centre(im,rifle.rotate(angle,expand=True),gx,gy-gz)
-            dust(im,t-9,58,30)
+            dust(im,t-9,58 if bodyfn is None else 24,30)
             centre(im,helmet(r),x,y-6-z)
             ballistic(im,t,True)
             # A broad fan on the exit side, narrow at the origin.
