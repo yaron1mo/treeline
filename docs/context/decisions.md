@@ -4,6 +4,8 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-14 **Infantry style** — Yaroslav approved the normal M4 recruit for all 5 attackers. M4 had the label B in the blind test. Use 1 shared palette. (source: chat)
+- 2026-12-14 **Dropped** — Yaroslav rejected the alternate M4 face with white eyes and a harder expression. (source: chat)
 - 2026-12-14 **Codex models:** default GPT-6.2-Astra; GPT-6.3-Astra (label model:astra-6.3) for brainstorm and complex tasks; GPT-6.1-Terra (label model:terra) as the cheaper visual analyst. (source: chat)
 - 2026-12-14 **Unit style test:** methods × models (`docs/design/unit-style-test.md`); agents pick their own tools after research, free first; paid only Meshy/fal, $10 for stage 1. Anchor = approved recruit; units from layers. (source: chat)
 - 2026-12-14 **Vision session done:** `docs/design/vision.md` is the single source for look, tone and product; it wins over older files. (source: chat)

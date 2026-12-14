@@ -4,15 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated: 2026-12-14 19:42 UTC (Astra).
+Updated on 2026-12-14 at 20:45 UTC by Astra.
 
-## TREELINE SAVE — 2026-12-14 19:42 — codex
+## TREELINE SAVE — 2026-12-14 20:45 — codex
 
-- **Decisions** — No new owner decision.
-- **Tasks** — Stage 1 is ready for blind review on `codex/style-test-s1-astra`. No PR requested.
-- **Facts** — [Offline review](../design/visual/style-test/astra/review.html) and [results after judging](../design/visual/style-test/astra/SUMMARY.md). Five methods, two looks each, 80 PixelLab generations, three built-in images, $0 extra. Stage 0 reports remain [here](../design/style-research/README.md).
-- **Dropped** — None.
-- **Open questions** — Yaroslav chooses the methods for Stage 2 after blind review.
+- **Decisions** — Yaroslav chose the normal M4 recruit. It had the label B in the blind test.
+- **Tasks** — All 5 infantry attackers are ready for review on `codex/attack-infantry-b`. Keep the commits local.
+- **Facts** — The [phone preview](../design/visual/attack-infantry/lineup-phone.png) shows both views. The [check](../design/visual/attack-infantry/check.py) confirms 0 different pixels for all 10 stacks. The 10 new sheets cost $0 extra. Unity files have no changes.
+- **Dropped** — Yaroslav rejected the alternate face with white eyes.
+- **Open questions** — None for this set.
 
 ## Owner decisions in force
 See `docs/context/decisions.md` (single list, append-only).
