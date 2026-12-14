@@ -1,3 +1,4 @@
+2026-12-14 — [codex] art — Added 2 M4 views for each of 5 infantry attackers. All 10 layer stacks match the sprites. See docs/design/visual/attack-infantry/.
 2026-12-14 — [codex] art — Stage 1 compared five recruit methods and head hits in docs/design/visual/style-test/astra/ with an offline blind viewer, models and repeatable layer checks.
 2026-12-14 — [claude] design — Stage 0 done: Opus 5.5 and Astra GPT-6.3 agree (M1 > M5 > M2 > M3/M4); shared result docs/design/style-research/README.md (no debate needed; only M3/M4 order differs). unit-style-test.md v3 (Yaroslav): stage 1 = only the recruit (improved look + optional new interpretation), straight + diagonal, body + layers + STRUCTURE.md, ONE physical head-hit death (Hotline Miami weight); no walk, no side view.
 
