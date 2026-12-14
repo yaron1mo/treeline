@@ -4,10 +4,15 @@ name: Design task
 on:
   issues:
     types: [labeled]
+  workflow_dispatch:   # the dispatcher script starts it (a GITHUB_TOKEN label does not)
+    inputs:
+      issue:
+        description: 'Issue number'
+        required: true
 
 jobs:
   design:
-    if: github.event.label.name == 'agent:design'
+    if: github.event.label.name == 'agent:design' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Job-level concurrency: only runs that pass the label check wait in line (a workflow-level group
     # would also queue the skipped runs of other issues and cancel a real pending run).
@@ -33,7 +38,7 @@ jobs:
           allowed_bots: "claude,claude[bot]"
           prompt: |
             You are the Treeline designer agent. Follow docs/agents/designer.md exactly (read it first; it is on the
-            main branch: `git show origin/main:docs/agents/designer.md`). Your task is issue #${{ github.event.issue.number }}
+            main branch: `git show origin/main:docs/agents/designer.md`). Your task is issue #${{ github.event.issue.number || github.event.inputs.issue }}
             in ${{ github.repository }}: read it with gh. When you finish, write a comment on the issue with the PR link,
             then remove the label agent:design from the issue.
           claude_args: |

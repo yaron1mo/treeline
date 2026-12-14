@@ -1,0 +1,11 @@
+a,b,n_pairs,mean_a,mean_b,mean_diff,paired_se,reached40_a,reached40_b
+prepare_x1,prepare_blind_x1,32,18.97,18.81,+0.16,0.12,0,0
+prepare_x5,prepare_blind_x5,32,19.25,19.22,+0.03,0.05,0,0
+prepare_x1,prepfixed_x1,32,18.97,18.97,+0.00,0.00,0,0
+prepare_x5,prepfixed_x5,32,19.25,19.25,+0.00,0.00,0,0
+prepare_x1,dumb_x1,32,18.97,18.78,+0.19,0.12,0,0
+prepare_x1,smart_x1,32,18.97,18.78,+0.19,0.12,0,0
+prepare_x5,dumb_x5,32,19.25,19.31,-0.06,0.15,0,0
+prepare_x5,smart_x5,32,19.25,19.34,-0.09,0.12,0,0
+prepare_rich200_x1,prepare_x1,32,22.44,18.97,+3.47,0.22,0,0
+prepare_rich400_x1,prepare_x1,32,25.66,18.97,+6.69,0.64,0,0

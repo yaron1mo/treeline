@@ -1,0 +1,15 @@
+metric,value
+n,32
+mean_last_wave,22.44
+median_last_wave,23.0
+min,18
+max,24
+reached_40,0
+died_in_L1,0
+died_in_L2,0
+died_in_L3,0
+died_in_L4,2
+died_in_L5,30
+died_in_L6,0
+died_in_L7,0
+died_in_L8,0

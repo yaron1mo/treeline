@@ -1,7 +1,9 @@
 # Dispatcher: rules
 
 Written by Claude (CTO), 2026-11-27. Approved by Yaroslav (CEO).
-You are the Treeline dispatcher. You run every 3 hours on Sonnet. You do not write code, specs or reviews. You give ready tasks to free agents and you find stuck work. Write in ASD-STE100. Read `docs/agents/office.md` first.
+**Since 2026-12-14 these rules run as a script without an AI model: `tools/office/dispatch.py` (Yaroslav: cut token use). Steps 2.3, 2.4 and 3.3 are not in the script: Claude (CTO) plans new tasks in chat, and `claude-review` starts on every agent PR.** Change the script when you change these rules.
+
+You are the Treeline dispatcher. You run every 3 hours. You do not write code, specs or reviews. You give ready tasks to free agents and you find stuck work. Write in ASD-STE100. Read `docs/agents/office.md` first.
 
 ## 1. Find the state
 

@@ -78,7 +78,21 @@ Rules from 2026-11-27 (research: issue #44 took 5 runs and made 3 branches):
 - Codex writes a final answer only when all items are done, for a design decision, or for a broken tool.
 - Split big art tasks: one unit per issue is best.
 
-## 7. Auto-merge
+## 6c. Art steps: locked base, one step, Astra gate
+
+Rules from 2026-11-30 (Yaroslav; PixelLab rounds 1–5 did not converge):
+- Yaroslav writes the art brief in an issue, in his own words. Astra (CDO) writes the structured spec as a comment. Then Claude with PixelLab makes the step, and Astra reviews it (`ACCEPT` / `REWORK`, at most 2 tries). Workflow: `art-step.yml` (calls `art-make.yml` and `art-review.yml`).
+- A step starts only from `docs/design/visual/approved/`. Nobody changes those files. One run = one change.
+- Yaroslav gets images only after Astra ACCEPT and the Claude review. Branches `art/issue-<N>` do not go to Telegram by the push trigger.
+- Brief: Claude copies Yaroslav's message into the issue word for word, with links to the start files only. Claude does not rewrite it. Astra writes the spec and the PixelLab call (with `.claude/skills/`); she asks Claude in the issue only when something is unclear. This keeps the tokens on one agent.
+- Full rules: `docs/design/visual/standard.md` section 10a.
+
+## 6d. Usage limits (Yaroslav, 2026-11-30)
+
+The office works within the limits of each subscription. When Codex (Terra, Astra) hits its usage limit, Claude takes over its work until the limit resets:
+- Codex tasks: `codex-task.yml` sees "usage limit" in the Codex output and starts `claude-task.yml` on the same branch `codex/issue-<N>`. Claude does code, data, tests and docs. Unity-only items stay for Codex.
+- Astra in the art step: the spec and the review fall back to Claude with Astra's own instructions (`spec_claude`, `review_claude`). The comment says that Claude wrote it.
+
 
 The `Auto-merge` workflow merges a PR when all these conditions are true:
 - Claude (`claude[bot]`) added `ready-to-merge`.
@@ -97,3 +111,10 @@ The `Notify` workflow sends a Telegram message to Yaroslav when an issue or PR g
 - The repo is public. The self-hosted runner runs only the workflow `mistral-task.yml`, which starts on a label. Only people with write access can add a label.
 - Set "Require approval for all external contributors" in Settings > Actions > General, so that a PR from a fork cannot start a workflow without Yaroslav.
 - Mistral pushes and opens PRs with Yaroslav's own git and gh login on his computer. A push with `GITHUB_TOKEN` does not start other workflows.
+
+## 6e. Who does what (Yaroslav, 2026-12-06)
+
+- **Codex (Terra)** is the bottleneck (one session, Unity, a usage limit). Give it only what needs Unity or the image generator: Unity scenes, Render, UI, concept art.
+- **Claude in GitHub Actions** (`claude-task.yml`) takes all work without Unity in parallel: Sim, data, tests, tools, docs. Its PRs go to the integration branch.
+- **Mistral** balance runs; **Astra** design questions and art review; **PixelLab** only finishes approved images (`standard.md` 10c).
+- **Decisions for Yaroslav** are collected by the acting CTO and sent once a day as one list (`status.md` "Waiting for Yaroslav").

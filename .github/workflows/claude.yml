@@ -39,6 +39,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "chatgpt-codex-connector"
           claude_args: |
-            --max-turns 40
+            --model claude-sonnet-5-5
+            --max-turns 25
             --append-system-prompt "You are Claude, CTO of the Treeline team. Follow AGENTS.md and docs/agents/office.md. Write in ASD-STE100. Never merge. Never read or print secrets."
             --allowedTools "Bash(gh:*),Bash(git:*),Bash(bash tools/tests/*),Bash(python3:*),Read,Grep,Glob,Edit,Write"

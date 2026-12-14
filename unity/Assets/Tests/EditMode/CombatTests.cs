@@ -14,13 +14,13 @@ namespace Treeline.Tests
 
         static Field Open() => new Field { Name = "test", Width = 40f, Height = 100f };
 
-        static Battle Make(Field field, float lineHealth = 20f, int seed = 1)
+        static Battle Make(Field field, float lineHealth = 20f, int seed = 1, BattleRules rules = null)
         {
             var table = ObstacleTable.Parse(Data("obstacles.csv"));
             var grid = new NavGrid(field, table);
             var vision = new VisionMap(field, table);
             return new Battle(grid, UnitTable.Parse(Data("units.csv")), 5000f, vision,
-                ArmourTable.Parse(Data("armour.csv")), lineHealth, seed);
+                ArmourTable.Parse(Data("armour.csv")), lineHealth, seed, rules);
         }
 
         static void Run(Battle b, float seconds, float dt = 0.05f)
@@ -63,7 +63,7 @@ namespace Treeline.Tests
             var field = Open();
             field.Spawns.Add(8f);
             field.Spawns.Add(32f);
-            var b = Make(field);
+            var b = Make(field, rules: new BattleRules { SquadStyles = false });   // a herd (#153) would spread wider
             b.QueueWave("recruit", 12, 0f, 0.1f);
             b.StartRound();
             for (int i = 0; i < 40; i++) b.Step(0.05f);
@@ -158,6 +158,24 @@ namespace Treeline.Tests
         }
 
         [Test]
+        public void DirectFire_UsesDiscreteShotsAndAnAttackSpeedCooldown()
+        {
+            var b = Make(Open(), seed: 1);
+            Assert.IsTrue(b.TryPlace("rifle_squad", 20f, 15f, out var defender, out _));
+            Assert.AreEqual(1f, defender.Def.AttackSpeed);
+            Assert.Greater(defender.Def.Damage, 0f);   // the number itself is balance (Sheet)
+            Assert.IsTrue(b.QueueWave("recruit", 1, 0f, 1f));
+            b.StartRound();
+            b.Step(0.05f);
+            Assert.AreEqual(1, defender.ShotsFired, "first attack is a discrete shot");
+            Assert.AreEqual(1, b.Stats["rifle_squad"].ShotsFired);
+            for (int i = 0; i < 8; i++) b.Step(0.05f);
+            Assert.AreEqual(1, defender.ShotsFired, "cannot fire again before its attack interval");
+            Run(b, 1.0f);
+            Assert.GreaterOrEqual(defender.ShotsFired, 2, "fires again after cooldown");
+        }
+
+        [Test]
         public void WeaponClasses_OnlyHitWhatTheyShould()
         {
             var u = UnitTable.Parse(Data("units.csv"));
@@ -175,7 +193,7 @@ namespace Treeline.Tests
         {
             var a = ArmourTable.Parse(Data("armour.csv"));
             Assert.AreEqual(1f, a.Factor("small_arms", ""), "empty armour means none");
-            Assert.AreEqual(0.5f, a.Factor("small_arms", "low"));
+            Assert.AreEqual(0.8f, a.Factor("small_arms", "low"));
             Assert.AreEqual(0f, a.Factor("small_arms", "high"));
             Assert.Greater(a.Factor("anti_tank", "high"), a.Factor("small_arms", "high"));
             Assert.AreEqual(1f, a.Factor("unknown", "high"), "unknown damage types do not reduce damage");

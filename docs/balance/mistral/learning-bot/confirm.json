@@ -1,0 +1,119 @@
+{
+ "top": [
+  {
+   "rank": 0,
+   "genome_idx": 2,
+   "rank_fit": 22.46875,
+   "genome": "sq=recon_drone|air_defence|rifle_squad|igla|ew_station|stugna|grenadier,plan=d2>a7>a5>d7>d5>d3>a1,paths=igla|fpv_operator|machine_gun|sniper|fpv_fibre_operator|marksman|stugna,uf=0,res=0;sq=sniper|grenadier|rifle_squad|recon_drone|marksman|fpv_fibre_operator|fpv_operator|ugv_mg|air_defence,plan=i5>a6>i3>d6>a1>i6>d8>a3>d1,fort=trench:1@K+wire:3@F+trench:3@F,paths=sniper|igla|stugna|fpv_operator|machine_gun|marksman,uf=0,res=0;sq=rifle_squad|rifle_squad|grenadier|anti_tank|sniper|machine_gun,plan=a8>d6>i6>i3>d1>a1>d7>a3,paths=stugna,uf=0,res=50;sq=marksman|ew_station|recon_drone|bomber_operator|mortar|rifle_squad|ugv_grenade,plan=i3>i2>d2>a1>a3>d7>a6>a8>i4>a2>d5,fort=wire:2@F+hedgehog:3@K+hedgehog:2@K+hedgehog:1@K,paths=sniper|stugna|machine_gun|marksman,uf=0,res=50;sq=bomber_operator|rifle_squad|mortar|fpv_operator|grenadier|recon_drone|ugv_mg|air_defence|machine_gun,plan=d2>d7>d5>d8>i8>a2,fort=trench:2@K+hedgehog:3@F,paths=sniper|fpv_fibre_operator|fpv_operator|machine_gun|marksman|igla|stugna,uf=0,res=50;sq=recon_drone|anti_tank|marksman|machine_gun|grenadier|rifle_squad|igla|stugna,plan=d8>a1>i6>d1>i2>a5>d4>a3>a4>d2>i7>d3,fort=hedgehog:3@K+wire:3@F+trench:3@F,paths=igla|stugna|machine_gun|fpv_fibre_operator,uf=0,res=50;sq=rifle_squad|grenadier|mortar|stugna,plan=d7>i5>d3>a7>d4>d1>a2>i8>d5>i4>a5>d2>i7>i6,fort=hedgehog:2@F+wire:3@F+hedgehog:3@K,paths=sniper|igla|marksman|fpv_operator|stugna,uf=1,res=50;sq=recon_drone|stugna|mortar|grenadier|igla|marksman|fpv_fibre_operator,plan=d7>a1>d1>i6>d6>a2>i7>d5>d2>a3>a8>i4>a5,fort=hedgehog:2@F,paths=sniper|fpv_operator|igla|machine_gun|marksman,uf=0,res=0"
+  },
+  {
+   "rank": 1,
+   "genome_idx": 20,
+   "rank_fit": 22.46875,
+   "genome": "sq=recon_drone|rifle_squad|igla|fpv_operator|ew_station|grenadier,plan=a7>i5>d6>a5>i2>d7>d3>d5>a1,paths=machine_gun|marksman|fpv_operator|fpv_fibre_operator|igla|sniper,uf=0,res=0;sq=sniper|grenadier|rifle_squad|recon_drone|marksman|fpv_operator|ugv_mg|air_defence,plan=i5>d1>d8>a3>a1>d6>i3,fort=trench:1@K+wire:3@F+trench:3@F,paths=sniper|marksman,uf=1,res=0;sq=recon_drone|igla|rifle_squad|grenadier,plan=a8>d6>i6>d1>a1>d7>a3,fort=wire:3@K+wire:2@K+trench:3@K,paths=marksman|sniper,uf=0,res=50;sq=recon_drone|rifle_squad|bomber_operator|anti_tank,plan=i3>i2>d2>a1>a3>d7>a6>a8>i4>a2>d6>d5,fort=wire:2@F+hedgehog:2@K+hedgehog:2@K,paths=sniper|stugna|machine_gun,uf=1,res=50;sq=bomber_operator|rifle_squad|mortar|fpv_operator|grenadier|recon_drone|ugv_mg|air_defence|machine_gun,plan=d7>d2>d5>i8>d8>a2,fort=wire:1@F+trench:1@F+hedgehog:3@F,paths=stugna|fpv_operator|marksman|fpv_fibre_operator|machine_gun|igla|sniper,uf=1,res=50;sq=sniper|recon_drone|marksman|fpv_fibre_operator|rifle_squad|ugv_grenade|stugna,plan=d3>d8>d5>i8>d1>a6>i3,fort=hedgehog:3@K+wire:3@K+trench:4@F,paths=sniper|machine_gun|marksman,uf=0,res=0;sq=rifle_squad|igla|mortar|stugna,plan=d5>d7>d3>d2>i4>i8>d4>a2>d1>i6>a7>a5>i3>i5,fort=hedgehog:1@F+wire:3@F+hedgehog:2@F+trench:2@K,paths=stugna,uf=1,res=50;sq=mortar|recon_drone|ugv_mg|stugna|grenadier|rifle_squad|igla|marksman|fpv_fibre_operator|fpv_operator,plan=a1>i4>a2>a3>d6>d1>i7>i6>d5>d7,fort=hedgehog:1@K+trench:1@K,paths=machine_gun|marksman|igla|fpv_operator|sniper,uf=0,res=200"
+  },
+  {
+   "rank": 2,
+   "genome_idx": 3,
+   "rank_fit": 22.3125,
+   "genome": "sq=recon_drone|air_defence|rifle_squad|igla|ew_station|ugv_mg|stugna|grenadier,plan=a7>d6>a5>i2>a3>d7>d5>d3>a1,paths=fpv_operator|sniper|machine_gun|marksman|igla,uf=0,res=0;sq=sniper|grenadier|rifle_squad|recon_drone|marksman|fpv_fibre_operator|fpv_operator|ugv_mg|air_defence,plan=i5>a6>d1>d8>a3>a1>i6>d6>i3,fort=trench:1@K+wire:3@F+trench:4@F,paths=marksman|sniper,uf=1,res=0;sq=recon_drone|rifle_squad|grenadier,plan=a8>d6>i6>d1>a1>d7>a3,fort=wire:3@K+wire:2@K+trench:3@K,paths=marksman|sniper,uf=0,res=50;sq=recon_drone|rifle_squad|bomber_operator,plan=i3>i2>d2>a1>a3>d7>a6>a8>i4>a2>d6>d5,fort=wire:2@F+hedgehog:2@K+hedgehog:2@K,paths=sniper|stugna|machine_gun,uf=1,res=50;sq=bomber_operator|recon_drone|fpv_operator|rifle_squad|mortar|grenadier|marksman|air_defence|machine_gun,plan=d7>d2>d5>i8>d8>a2,fort=wire:1@F+trench:1@F+hedgehog:3@F,paths=stugna|fpv_operator|marksman|fpv_fibre_operator|machine_gun|igla|sniper,uf=1,res=50;sq=recon_drone|marksman|fpv_fibre_operator|rifle_squad|stugna,plan=d3>d8>d5>i8>d1>a6>i3,fort=hedgehog:3@K+wire:3@F+trench:3@F,paths=sniper|machine_gun|marksman,uf=0,res=0;sq=rifle_squad|igla|mortar|stugna,plan=d5>d7>d3>d2>i4>i8>d4>a2>d1>i6>a7>a5>i5,fort=hedgehog:1@F+wire:3@F+hedgehog:2@K,paths=fpv_fibre_operator|stugna,uf=1,res=50;sq=mortar|recon_drone|ugv_mg|stugna|grenadier|rifle_squad|igla|marksman|fpv_fibre_operator|fpv_operator,plan=d6>i4>i6>d7>a2>i7>d5>a3>d1>a1,fort=hedgehog:1@K,paths=igla|marksman|fpv_operator|sniper|machine_gun,uf=0,res=200"
+  },
+  {
+   "rank": 3,
+   "genome_idx": 12,
+   "rank_fit": 22.25,
+   "genome": "sq=recon_drone|rifle_squad|igla|ew_station|stugna|grenadier,plan=a7>d6>a5>d7>i2>d5>d3>a1,paths=igla|fpv_operator|machine_gun|sniper|fpv_fibre_operator|marksman,uf=0,res=0;sq=ew_station|grenadier|rifle_squad|recon_drone|marksman|fpv_fibre_operator|ugv_mg|air_defence,plan=d6>a1>i5>d8>i3>i6>a6>a3>d1,fort=trench:1@K+wire:4@F+trench:3@F,paths=marksman|sniper,uf=0,res=50;sq=recon_drone|rifle_squad|grenadier|anti_tank|sniper,plan=a8>d6>d5>a3>d1>a1>d7,fort=wire:3@K+wire:2@K+trench:2@K,paths=marksman|sniper|machine_gun,uf=1,res=50;sq=recon_drone|rifle_squad|grenadier|bomber_operator,plan=i3>a2>a1>d5>i4>a6>d7>a3>i2>d2>a8,fort=wire:2@F+hedgehog:3@K+hedgehog:2@K,paths=fpv_operator|stugna|fpv_fibre_operator|machine_gun|marksman,uf=0,res=0;sq=bomber_operator|recon_drone|rifle_squad|mortar|grenadier|igla|ugv_mg|air_defence|machine_gun,plan=d7>d2>d5>i8>d8>a2,fort=trench:3@F+trench:3@F+wire:3@F,paths=stugna|fpv_fibre_operator|marksman|igla|sniper|machine_gun,uf=0,res=200;sq=recon_drone|igla|grenadier|rifle_squad|stugna,plan=d3>d8>d5>d1>a6>i3,fort=hedgehog:2@K+wire:3@K+trench:3@F,paths=machine_gun|marksman,uf=0,res=0;sq=grenadier|ew_station|stugna,plan=d7>i5>d3>a7>d1>a2>i8>d5>i4>a4>a5>d2>i6,fort=hedgehog:1@F+wire:3@K+hedgehog:2@K,paths=sniper|fpv_operator,uf=0,res=50;sq=recon_drone|stugna|mortar|grenadier|igla|marksman|fpv_fibre_operator,plan=i4>a2>a1>d2>d7>d5>i6>a3>d6>a8>d1>i7>a5,fort=hedgehog:2@F,paths=fpv_operator|igla|machine_gun|marksman,uf=0,res=0"
+  },
+  {
+   "rank": 4,
+   "genome_idx": 0,
+   "rank_fit": 22.125,
+   "genome": "sq=recon_drone|rifle_squad|igla|ew_station|stugna|grenadier,plan=a7>d6>a5>d7>i2>d5>d3>a1,paths=igla|fpv_operator|machine_gun|sniper|fpv_fibre_operator|marksman,uf=0,res=0;sq=ew_station|grenadier|rifle_squad|recon_drone|marksman|fpv_fibre_operator|fpv_operator|ugv_mg|air_defence,plan=i5>a6>d1>d8>a3>a1>i6>d6>i3,fort=trench:1@K+wire:4@F+trench:3@F,paths=marksman|sniper,uf=0,res=50;sq=recon_drone|rifle_squad|grenadier|anti_tank|sniper,plan=a8>d6>a3>d1>a1>d7,fort=wire:3@K+wire:2@K+trench:2@K,paths=marksman|sniper|machine_gun,uf=1,res=50;sq=recon_drone|rifle_squad|grenadier|bomber_operator,plan=a3>a1>a2>d2>i3>i2>d5>d7>a8>i4>a6,fort=wire:2@F+hedgehog:3@K+hedgehog:2@K,paths=fpv_fibre_operator|fpv_operator|stugna|machine_gun|marksman,uf=0,res=0;sq=bomber_operator|recon_drone|rifle_squad|mortar|grenadier|ugv_mg|air_defence|machine_gun,plan=d7>d2>d5>i8>d8>a2,fort=trench:3@F+trench:2@F+wire:3@F,paths=stugna|fpv_fibre_operator|marksman|igla|sniper|machine_gun,uf=0,res=200;sq=recon_drone|marksman|grenadier|rifle_squad|stugna,plan=d3>d8>d5>d1>a6>i3,fort=hedgehog:2@K+wire:3@F+trench:3@F,paths=sniper|machine_gun|marksman,uf=0,res=0;sq=grenadier|ew_station|stugna,plan=d7>i5>d3>a7>d4>d1>a2>i8>d5>i4>a4>a5>d2>i6,fort=hedgehog:1@F+wire:3@F+hedgehog:2@K,paths=sniper,uf=0,res=50;sq=recon_drone|ew_station|grenadier|rifle_squad|igla|marksman|fpv_fibre_operator,plan=d7>a5>i2>d1>i6>d6>a2>i7>d5>d2>a3>i4>a1,fort=trench:3@K,paths=igla|marksman|fpv_operator|sniper|machine_gun|fpv_fibre_operator,uf=1,res=0"
+  }
+ ],
+ "summary": {
+  "top0": {
+   "n": 32,
+   "mean": 21.28125,
+   "max": 24,
+   "min": 17,
+   "line_damage": 63.90625
+  },
+  "top1": {
+   "n": 32,
+   "mean": 21.1875,
+   "max": 24,
+   "min": 17,
+   "line_damage": 64.75
+  },
+  "top2": {
+   "n": 32,
+   "mean": 21.03125,
+   "max": 24,
+   "min": 17,
+   "line_damage": 64.0
+  },
+  "top3": {
+   "n": 32,
+   "mean": 21.09375,
+   "max": 24,
+   "min": 17,
+   "line_damage": 63.78125
+  },
+  "top4": {
+   "n": 32,
+   "mean": 21.40625,
+   "max": 24,
+   "min": 17,
+   "line_damage": 63.4375
+  },
+  "smart": {
+   "n": 32,
+   "mean": 18.84375,
+   "max": 21,
+   "min": 16,
+   "line_damage": 63.09375
+  },
+  "prepare": {
+   "n": 32,
+   "mean": 19.09375,
+   "max": 21,
+   "min": 16,
+   "line_damage": 63.71875
+  }
+ },
+ "confirm_seeds": [
+  950001,
+  950002,
+  950003,
+  950004,
+  950005,
+  950006,
+  950007,
+  950008,
+  950009,
+  950010,
+  950011,
+  950012,
+  950013,
+  950014,
+  950015,
+  950016,
+  950017,
+  950018,
+  950019,
+  950020,
+  950021,
+  950022,
+  950023,
+  950024,
+  950025,
+  950026,
+  950027,
+  950028,
+  950029,
+  950030,
+  950031,
+  950032
+ ]
+}

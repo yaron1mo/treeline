@@ -1,0 +1,11 @@
+rank,evo_fitness_16seeds,confirm_mean_last_wave_32newseeds,plan
+0,14.500,13.625,a8>d7>i4>d4>a5>d8>i8>d2>a1>d6>d1>i3>i2>d3>a2>d5>a7>i7>i6>i5>a6>a3>a4
+1,14.500,13.719,a4>a8>d6>d7>i6>a3>i7>a5>a6>a7>i8>d1>i4>d4>i3>d5>i5>a1>d2>a2>i2>d8>d3
+2,14.500,13.719,d6>d2>a3>d7>i6>i7>a5>a6>i8>d3>a7>d5>d1>d4>i3>a1>a4>a2>i4>i5>i2>d8>a8
+3,14.500,13.656,a4>d8>d6>a3>a6>d7>i6>i7>a5>d3>a7>i8>d5>d1>d4>i3>a1>a2>i4>i5>d2>i2>a8
+4,14.500,13.719,a4>a8>d6>d7>i6>a3>i7>a5>a6>d3>i8>d1>i4>d4>i3>d5>i5>a1>d2>a2>i2>d8>a7
+5,14.500,13.656,a4>d6>i4>a3>a8>d7>i6>i7>a5>a6>i8>i3>d1>d4>a7>d5>i5>a1>d2>a2>i2>d8>d3
+6,14.438,13.688,d8>d7>i7>a3>i6>d6>a7>i8>a5>i4>d4>d2>a6>i3>d1>a1>a4>d3>a8>a2>i5>d5>i2
+7,14.438,13.812,d8>a6>d6>d7>i6>i5>a4>a5>i7>d3>a7>i8>d5>d1>d4>i3>a1>a2>i4>a3>d2>i2>a8
+8,14.438,13.844,d3>d6>a3>d7>i6>i7>a5>i5>a6>i8>a7>d5>d4>a1>d1>i3>a4>a8>a2>i4>d2>i2>d8
+9,14.375,13.562,i7>a4>d8>a3>a6>d7>d6>i6>i3>a8>a5>a7>i8>d1>d4>i4>d5>a1>d2>a2>i5>i2>d3
