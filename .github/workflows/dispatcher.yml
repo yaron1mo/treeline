@@ -1,6 +1,6 @@
 name: Dispatcher
 # Agent office, stage 3 (2026-11-27). Every 3 hours: a script (no AI model since 2026-12-14) gives ready tasks to free agents and finds stuck work
-# (docs/agents/dispatcher.md). Then, if open issues have "needs-spec", Sonnet writes the specs.
+# (docs/agents/dispatcher.md). Then, if open issues have "needs-spec", Sonnet writes the specs (at most 2 per run).
 on:
   schedule:
     - cron: '17 */3 * * *'
@@ -71,6 +71,11 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      # The digest reads issues and PRs. Without these, gh api got 403 and the job failed (20+ runs, 2026-12-08..14).
+      contents: read
+      issues: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - name: Send the digest

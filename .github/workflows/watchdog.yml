@@ -3,10 +3,11 @@ name: Watchdog
 # - A Mistral or Codex run that failed, on an open issue with no agent/queue/needs label: start it again (workflow_dispatch).
 # - A run that is in progress for more than 70 minutes while the task branch got no push for 50 minutes: cancel and start again.
 #   Mistral (long Sim measurements): 140 and 120 minutes (2026-11-30; #57 was cancelled 3 times while it measured).
-# - At most 3 restarts per issue in 24 hours; then needs:yaroslav (Telegram).
+# - At most 3 restarts per issue in 24 hours; then needs:yaroslav (Telegram). No Codex restart for 6 hours after a usage limit.
+# - A run that ended with "not complete": continue at most 2 times in 24 hours (was 6; token cut 2026-12-14).
 # The agent continues from its branch, so a restart does not lose pushed work.
 # GitHub often delays or drops scheduled runs, so the watchdog loops itself: one job checks every 10 minutes for
-# about 5.5 hours, starts the Dispatcher every 3 hours, then starts the next watchdog job. Free on a public repo.
+# about 5.5 hours, starts the Dispatcher when it did not run for 3 hours, then starts the next watchdog job. Free on a public repo.
 on:
   schedule:
     - cron: '*/20 * * * *'
@@ -47,27 +48,36 @@ jobs:
                 except Exception: return {}
             def t(s): return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
             import re
+            open_issues = [i for i in api(f"repos/{repo}/issues?state=open&per_page=100") if "pull_request" not in i]
             def issue_no(run):
                 title = run.get("display_title", "")
                 m = re.match(r"Restart issue #(\d+)", title)
-                if m:
-                    i = api(f"repos/{repo}/issues/{m.group(1)}")
-                    return i if i.get("state") == "open" else None
-                for i in api(f"repos/{repo}/issues?state=open&per_page=100"):
-                    if "pull_request" not in i and i["title"] == title: return i
+                for i in open_issues:
+                    if (m and i["number"] == int(m.group(1))) or (not m and i["title"] == title): return i
                 return None
+            # Check the newest run of EACH issue, not only the newest run of the workflow (2026-12-14): Codex and
+            # Mistral have no concurrency group, so several issues run one after another on the runner.
+            todo = []
             for wf, agent in (("mistral-task.yml", "mistral"), ("codex-task.yml", "codex")):
-                runs = [r for r in api(f"repos/{repo}/actions/workflows/{wf}/runs?per_page=20").get("workflow_runs", [])
-                        if r["conclusion"] not in ("skipped", "cancelled") and r["event"] in ("issues", "workflow_dispatch")]
-                if not runs: continue
-                last = runs[0]
-                issue = issue_no(last)
-                if not issue: continue
+                seen = set()
+                for r in api(f"repos/{repo}/actions/workflows/{wf}/runs?per_page=30").get("workflow_runs", []):
+                    if r["conclusion"] in ("skipped", "cancelled") or r["event"] not in ("issues", "workflow_dispatch"): continue
+                    if now - t(r["updated_at"]) > dt.timedelta(hours=24): continue  # old runs: no action
+                    i = issue_no(r)
+                    if i and i["number"] not in seen:
+                        seen.add(i["number"]); todo.append((wf, agent, r, i))
+            for wf, agent, last, issue in todo:
                 n = issue["number"]; labels = {l["name"] for l in issue["labels"]}
                 comments = api(f"repos/{repo}/issues/{n}/comments?per_page=100")
                 restarts = [c for c in comments if c["body"].startswith("Watchdog: restart")
                             and now - t(c["created_at"]) < dt.timedelta(hours=24)]
+                # Codex usage limit: Claude took over the issue (codex-task.yml starts claude-task.yml). Do not restart
+                # Codex for 6 hours: each restart hit the limit again and started one more Claude run (#104, #158: 4 runs).
+                limit_hit = any(c["body"].startswith("Codex hit its usage limit")
+                                and now - t(c["created_at"]) < dt.timedelta(hours=6) for c in comments)
                 def restart(reason):
+                    if limit_hit:
+                        print("skip restart", agent, n, "(usage limit, Claude took over)"); return
                     if len(restarts) >= 3:
                         if "needs:yaroslav" not in labels:
                             gh("issue", "comment", str(n), "--repo", repo, "--body",
@@ -83,12 +93,12 @@ jobs:
                     lastc = comments[-1]["body"].lower()
                     conts = [c for c in comments if c["body"].startswith("Watchdog: continue") and now - t(c["created_at"]) < dt.timedelta(hours=24)]
                     if ("not complete" in lastc or "is not finished" in lastc) and t(comments[-1]["created_at"]) > t(last["created_at"]):
-                        if len(conts) < 6:
-                            gh("issue", "comment", str(n), "--repo", repo, "--body", f"Watchdog: continue {agent} (the last run said the task is not complete). Continue {len(conts)+1} of 6.")
+                        if len(conts) < 2:
+                            gh("issue", "comment", str(n), "--repo", repo, "--body", f"Watchdog: continue {agent} (the last run said the task is not complete). Continue {len(conts)+1} of 2.")
                             gh("workflow", "run", wf, "--repo", repo, "-f", f"issue={n}")
                             print("continued", agent, n)
                         elif "needs:yaroslav" not in labels:
-                            gh("issue", "comment", str(n), "--repo", repo, "--body", f"@yaron1mo Watchdog: {agent} did not finish this task in 6 runs today. Stopped.")
+                            gh("issue", "comment", str(n), "--repo", repo, "--body", f"@yaron1mo Watchdog: {agent} did not finish this task in 3 runs today. Stopped.")
                             gh("issue", "edit", str(n), "--repo", repo, "--add-label", "needs:yaroslav")
                         continue
                 if last["status"] == "completed" and last["conclusion"] in ("failure", "timed_out") and not busy:
@@ -102,6 +112,9 @@ jobs:
                             c = api(f"repos/{repo}/commits/{b['commit']['sha']}")
                             d = t(c["commit"]["committer"]["date"]) if c else None
                             if d and (newest is None or d > newest): newest = d
+                    if agent == "codex":  # the branch of this issue only (codex/issue-<N>)
+                        b = api(f"repos/{repo}/branches/codex/issue-{n}")
+                        newest = t(b["commit"]["commit"]["committer"]["date"]) if b.get("commit") else newest
                     if newest is None or now - newest > dt.timedelta(minutes=(120 if agent == "mistral" else 50)):
                         gh("api", "-X", "POST", f"repos/{repo}/actions/runs/{last['id']}/cancel", ok=True)
                         restart("no push for a long time; the run looks stalled")
@@ -109,8 +122,14 @@ jobs:
            except Exception as e:
               print("loop error:", e)
            if loop % 18 == 17:
-              subprocess.run(["gh", "workflow", "run", "dispatcher.yml", "--repo", repo])
-              print("dispatcher started")
+              # Start the Dispatcher only when its own schedule did not run in the last 3 hours (GitHub can drop
+              # scheduled runs). Before 2026-12-14 it always started it, so the Dispatcher ran about twice as often.
+              r = subprocess.run(["gh", "api", f"repos/{os.environ['REPO']}/actions/workflows/dispatcher.yml/runs?per_page=1",
+                                  "--jq", ".workflow_runs[0].created_at"], capture_output=True, text=True).stdout.strip()
+              last_d = dt.datetime.fromisoformat(r.replace("Z", "+00:00")) if r else None
+              if not last_d or dt.datetime.now(dt.timezone.utc) - last_d > dt.timedelta(hours=3):
+                  subprocess.run(["gh", "workflow", "run", "dispatcher.yml", "--repo", os.environ["REPO"]])
+                  print("dispatcher started")
            time.sleep(600)
           subprocess.run(["gh", "workflow", "run", "watchdog.yml", "--repo", repo])
           print("next watchdog started")

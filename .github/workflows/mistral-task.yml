@@ -74,7 +74,7 @@ jobs:
           if ($labels -contains 'mistral:large') { $env:VIBE_ACTIVE_MODEL = 'mistral-large-4-0'; Write-Host "Model: Mistral Large 4" }
           $code = 1
           for ($i = 1; $i -le 4; $i++) {
-            vibe --prompt-file "$env:RUNNER_TEMP\task.md" --auto-approve --max-turns 400 --time-limit 13800 --output-dir "$env:RUNNER_TEMP\vibe-out" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\vibe-$i.log"
+            vibe --prompt-file "$env:RUNNER_TEMP\task.md" --auto-approve --max-turns 200 --time-limit 13800 --output-dir "$env:RUNNER_TEMP\vibe-out" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\vibe-$i.log"
             $code = $LASTEXITCODE
             if ($code -eq 0) { break }
             $tail = Get-Content "$env:RUNNER_TEMP\vibe-$i.log" -Tail 20 | Out-String
