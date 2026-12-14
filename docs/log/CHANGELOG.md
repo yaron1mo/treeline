@@ -1,3 +1,5 @@
+2026-12-14 — [astra-dry] art — M4 diagonal recruit dry run: built-in image redraw, comparison sheet, and pipeline report; no paid generations.
+
 2026-12-14 — [claude] agents — Codex model rule (Yaroslav): default GPT-6.2-Astra (local config, repo variables); label model:astra-6.3 = GPT-6.3-Astra for brainstorm and complex tasks; label model:terra = GPT-6.1-Terra, the cheaper visual analyst (codex-task.yml). unit-style-test.md: rules for agents (research first, free tools first, Meshy/fal only within $10, no shapes-in-code bodies, skip a method if it cannot reach the anchor).
 
 2026-12-14 — [claude] agents/art — Astra moved to GPT-6.3-Astra (local Codex config + repo variable ASTRA_MODEL; Codex CLI updated 0.172 → 0.177.4, the old CLI refused 6.3). Meshy and fal MCP servers added to Claude Code (user scope; login needed). New docs/design/unit-style-test.md: unit style test plan, 5 methods (2D layers PixelLab, 3D mesh → pixel, voxel, image-model redraw, 3D guide + 2D paint) × generators, 3 stages, blind comparison (Yaroslav).
