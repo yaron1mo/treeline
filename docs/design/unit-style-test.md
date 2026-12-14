@@ -44,7 +44,7 @@ All views, walk animation, special forces; check in the game (8-direction catalo
 2. **Camera:** the same as the anchor, about 40° above the ground (see `art-pipeline.md` §2). **For 3D methods (M2, M3, M5) set the camera to about 40°.** 60° shows only the helmet (#216, #222, #223).
 3. **Views:** diagonal = body turned 45° to the viewer's left, as `diagonal-ready-01.png`. Side = body faces left (90°). Light from the top-left. 1 px dark outline.
 4. **Pose:** the ready pose of the anchor (rifle at the shoulder, forward and a little down, both hands).
-5. **Palette:** the A-clean palette of the anchor for this test (fair comparison). The new colour script comes later and applies to the winner.
+5. **Palette:** not fixed (Yaroslav, 2026-12-14). Each agent chooses the palette that it thinks fits the tone and the vision (`vision.md`: serious war + satire, steppe, more colour than now). Write the palette and the reason in the README.
 6. **A result that breaks rules 1–4 does not count** (wrong view, size or pose), even if it looks good.
 7. For 3D and voxel methods also deliver the model (file + screenshot): it shows how easy other views and animations are.
 
@@ -59,11 +59,17 @@ All views, walk animation, special forces; check in the game (8-direction catalo
 7. Time limit per agent and stage: **4 hours**. If there is no new file or commit for 45 minutes, the run is stopped and what exists is scored.
 8. Save prompts, seeds and scripts, so the winner can repeat the result for 30 more units.
 
-## 5. How we compare
+## 5. How we compare (Yaroslav, 2026-12-14)
 
-One sheet per stage: anchor | results, at 1×, 4× and phone size (0.65 cm). Names hidden (blind pick) first, then shown. Score 1–5:
-**coherence between views** · **coherence between layers** · **coherence between units (stage 2)** · likeness to the anchor · readable on the phone · tone (`vision.md`) · cost · time · ease to scale (animation, 30 units).
+1. **Yaroslav judges, with Claude.** First pass: Yaroslav looks at each result and says yes or no by taste. If he does not like the picture, no score saves it. No pre-filter by another model.
+2. Second pass, only for the results he likes: a detailed look with the criteria: coherence between views · between layers · between units · likeness to the anchor · readable on the phone (0.65 cm) · tone · cost · time · ease to scale.
+3. One sheet per stage: anchor | results, at 1×, 4× and phone size. Names hidden first, then shown.
 
-## 6. Open points (decide before stage 1)
+## 6. Debate rules (stage 0)
 
-Added after Yaroslav's answers to the CTO list of 2026-12-14.
+The two models organise the debate themselves: each reads the other's raw files and answers the arguments (maximum 2 rounds). Claude (CTO) only moves the files between them and does not judge. Where they agree, the shared file records it. **Where they do not agree, Yaroslav decides** from the 2 options with pros and cons.
+
+## 7. Defaults (CTO, no objection from Yaroslav)
+
+1. The side view has no approved anchor: it is judged against the same agent's diagonal (same size, detail, palette).
+2. A result whose tool licence does not allow a commercial mobile game (or blocks some regions) does not count.
