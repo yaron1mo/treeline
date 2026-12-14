@@ -1,3 +1,5 @@
+2026-12-14 — [claude] art — Physics units prototype (method B of art-pipeline.md): tools/art/physics_units.py turns the approved recruit sprite and gore parts into rigid parts with 2.5D physics (arc, spin, bounce, goo decals) and a burn shader (char, embers, ash). 5 preview GIFs in docs/design/visual/mockups/physics-units/ (FPV blast, sniper head, mine, fire with legs standing, crowd fire). Preview only, no game code (Yaroslav).
+
 2026-12-14 — [claude] design — Vision session: docs/design/vision.md rewritten as the single source (defenders human → undead by upgrade level, no veterans, tone half satire / half real at 16+, 10 deaths as the key feature, unit size test 0.6–0.75 cm, product refs PvZ + Air Defense TDS). New docs/design/art-pipeline.md (proposal: 2D live units, deaths tested as 3D bake vs 2D runtime, first 10 deaths). decisions.md updated; art-brief.md marked outdated where it differs (Yaroslav).
 
 2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
