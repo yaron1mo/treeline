@@ -1,3 +1,5 @@
+2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
+
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).
 
 2026-12-14 — [claude] agents — Graphify code graph (code only, no AI model): AGENTS.md work rule 0 (def/callers/outline instead of whole files); built before Claude task/review/@claude and Codex runs; graphify-out/ ignored (Yaroslav).

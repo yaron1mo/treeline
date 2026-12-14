@@ -1,13 +1,22 @@
 # Status (handover file)
 
-Acting CTO: none (Claude's chat of 2026-12-07/08 ended; next Claude chat starts from this file)
+Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this file)
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated: 2026-12-08 21:00 UTC (Claude).
+Updated: 2026-12-14 14:00 UTC (Claude).
 
 ## Owner decisions in force
 See `docs/context/decisions.md` (single list, append-only).
+
+## Done 2026-12-14 (Claude)
+- Token cut: script dispatcher `tools/office/dispatch.py`, Sonnet + lower turn limits, Codex effort medium (`da90396`).
+- Context protocol `docs/context/` (README, decisions.md, inbox/) (`c426df4`).
+- Graphify code graph + Claude Code hook + rules (`bb8a0f4`, `5a3a696`). main = integration = `5a3a696`.
+- Check at the next Codex run: does the Windows runner have Python, so the "Code graph" step works? (it is continue-on-error).
+
+## Next
+Graphics style (Yaroslav): try styles, improve the 3D model, or drop the 3D → pixel snapshot pipeline. Start in a new chat from this file.
 
 ## Waiting for Yaroslav
 1. **C1 time setting (#205, synthesis `docs/design/council/synthesis-183.md`):** gap 5 s, foot ×1.5, field 70% deep → 41.5 s/wave, 3.6 min/level; demo = test levels 1, 3, 4, 6 (15.1 min). Also fixes tiny units on screen.
