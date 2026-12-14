@@ -1,3 +1,5 @@
+2026-12-14 — [claude] design — Vision session: docs/design/vision.md rewritten as the single source (defenders human → undead by upgrade level, no veterans, tone half satire / half real at 16+, 10 deaths as the key feature, unit size test 0.6–0.75 cm, product refs PvZ + Air Defense TDS). New docs/design/art-pipeline.md (proposal: 2D live units, deaths tested as 3D bake vs 2D runtime, first 10 deaths). decisions.md updated; art-brief.md marked outdated where it differs (Yaroslav).
+
 2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
 
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).

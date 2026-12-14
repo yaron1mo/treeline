@@ -16,7 +16,7 @@ See `docs/context/decisions.md` (single list, append-only).
 - Check at the next Codex run: does the Windows runner have Python, so the "Code graph" step works? (it is continue-on-error).
 
 ## Next
-Graphics style (Yaroslav): try styles, improve the 3D model, or drop the 3D → pixel snapshot pipeline. Start in a new chat from this file.
+Vision done (`docs/design/vision.md`, 2026-12-14). Next: (1) remove the veteran mechanic from Sim, data and tests; (2) clean the repo of old art context and stale art PRs (list for Yaroslav first); (3) death test FPV + fire, 3D bake vs 2D runtime (`docs/design/art-pipeline.md`); (4) unit size test 0.6 / 0.65 / 0.75 cm.
 
 ## Waiting for Yaroslav
 1. **C1 time setting (#205, synthesis `docs/design/council/synthesis-183.md`):** gap 5 s, foot ×1.5, field 70% deep → 41.5 s/wave, 3.6 min/level; demo = test levels 1, 3, 4, 6 (15.1 min). Also fixes tiny units on screen.
