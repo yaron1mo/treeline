@@ -23,6 +23,8 @@ namespace Treeline.Render
             public float WalkPhase;
             public float MotionAge;
             public int WalkVariant;
+            public UnitView View;   // drawn view picked by UnitFacing from the move direction
+            public bool Flip;
             public float ShotUntil;
             public SpriteRenderer MuzzleFlash;
             public Vector2 BloodDirection;
@@ -153,6 +155,47 @@ namespace Treeline.Render
 
         public bool CatalogEnabled => showCatalog;
 
+        // Direction catalog (2026-12-14): each attacker walks in 8 directions through the normal Sync path,
+        // so a capture shows the views the game really picks. Columns: S, SW, W, NW, N, NE, E, SE.
+        public static readonly string[] DirectionCatalogIds =
+        {
+            "recruit", "regular", "special_forces", "armoured_recruit", "commander",
+            "fpv", "recon_uav", "one_way_drone", "helicopter",
+            "old_tank", "modern_tank", "ifv", "mrap", "buggy", "motorbike", "van"
+        };
+        bool directionCatalog;
+        float directionCatalogStart;
+
+        public void StartDirectionCatalog()
+        {
+            ClearVisuals();
+            for (int i = 0; i < showroom.Count; i++)
+                if (showroom[i].Root != null) Destroy(showroom[i].Root);
+            showroom.Clear();
+            directionCatalog = true;
+            directionCatalogStart = Time.time;
+        }
+
+        void UpdateDirectionCatalog()
+        {
+            float t = Time.time - directionCatalogStart;
+            float cellW = widthMetres / 8f;
+            float cellH = heightMetres / (DirectionCatalogIds.Length + 1);
+            for (int row = 0; row < DirectionCatalogIds.Length; row++)
+                for (int col = 0; col < 8; col++)
+                {
+                    float a = col * 45f * Mathf.Deg2Rad;            // 0 = down the screen, then clockwise to the left
+                    var dir = new Vector2(-Mathf.Sin(a), Mathf.Cos(a));
+                    float travel = Mathf.Repeat(t * 2.5f, cellH * 0.5f) - cellH * 0.25f;
+                    var centre = new Vector2((col + 0.5f) * cellW, (row + 1f) * cellH);
+                    int key = 900000 + row * 8 + col;
+                    // On the jump back to the start, keep the move direction (no one-frame turn).
+                    if (live.TryGetValue(key, out var v) && Vector2.Dot(centre + dir * travel - v.Previous, dir) < 0f)
+                        v.Previous = centre + dir * (travel - 0.01f);
+                    Sync(key, DirectionCatalogIds[row], centre + dir * travel, true);
+                }
+        }
+
         public void ShowPreview(bool enabled)
         {
             showCatalog = enabled;
@@ -200,7 +243,7 @@ namespace Treeline.Render
             var shape = new GameObject("Pixel-lite sprite");
             shape.transform.SetParent(root.transform, false);
             var sr = shape.AddComponent<SpriteRenderer>();
-            sr.sprite = (unitId == "regular" || unitId == "special_forces") ? sprites.TerraFrame(unitId, "diagonal_walk", 0) : sprite;
+            sr.sprite = sprites.WalkView(unitId, UnitView.Straight, 0) ?? sprite;
             sr.sortingOrder = 19;
             sr.color = Color.white;
             if (unitId == "helicopter" || unitId == "one_way_drone" || unitId == "recon_uav" || unitId == "fpv")
@@ -252,9 +295,10 @@ namespace Treeline.Render
 
         void Update()
         {
-            if (!ready || (battle == null && !deathPreview)) return;
+            if (!ready || (battle == null && !deathPreview && !directionCatalog)) return;
 
             UpdateDebris(Time.deltaTime);
+            if (directionCatalog) { UpdateDirectionCatalog(); return; }
             if (corpses.Count > 80)
             {
                 var oldest = corpses[0];
@@ -843,11 +887,18 @@ namespace Treeline.Render
                 if (velocity.sqrMagnitude > 0.000001f) visual.MotionAge = 0f;
                 else visual.MotionAge += Time.deltaTime;
 
-                if ((type == "regular" || type == "special_forces"))
+                // One rule for all pigs (2026-12-14): the move direction picks the drawn view (UnitFacing).
+                if (velocity.sqrMagnitude > 0.000001f)
+                    visual.View = UnitFacing.Pick(velocity, false, out visual.Flip);
+                if (sprites.HasWalkView(type, visual.View))
                 {
-                    if (velocity.sqrMagnitude > 0.000001f) visual.Body.flipX = velocity.x > 0f;
-                    visual.WalkPhase += Time.deltaTime * 8f;
-                    visual.Body.sprite = sprites.TerraFrame(type, "diagonal_walk", visual.MotionAge < 0.15f ? Mathf.FloorToInt(visual.WalkPhase) % 4 : 0);
+                    if (visual.MotionAge < 0.15f)
+                    {
+                        float fps = type == "recruit" ? 9f * (0.85f + visual.WalkVariant * 0.075f) : type == "regular" ? 8f : 10f;
+                        visual.WalkPhase += Time.deltaTime * fps;
+                    }
+                    visual.Body.sprite = sprites.WalkView(type, visual.View, Mathf.FloorToInt(visual.WalkPhase));
+                    visual.Body.flipX = visual.Flip;
                     visual.Body.transform.localPosition = Vector3.zero;
                     visual.Body.transform.localRotation = Quaternion.identity;
                 }
@@ -879,16 +930,13 @@ namespace Treeline.Render
                     float shotElapsed = 0.3f - (visual.ShotUntil - Time.time);
                     int shotFrame = shotElapsed < 0.08f ? 0 : shotElapsed < 0.18f ? 1 : 2;
                     visual.Body.sprite = (type == "regular" || type == "special_forces") ? sprites.TerraFrame(type, "diagonal_shoot", shotFrame) : sprites.GetInfantryShootFrame(type, shotFrame, visual.WalkVariant);
+                    if (type == "recruit") visual.Body.flipX = false; // the recruit shoot frames are the straight view
                     visual.Body.transform.localRotation = Quaternion.identity;
                     visual.Body.transform.localPosition = Vector3.zero;
                     if (visual.MuzzleFlash != null)
                         visual.MuzzleFlash.enabled = shotElapsed < 0.14f;
                 }
                 else if (visual.MuzzleFlash != null) visual.MuzzleFlash.enabled = false;
-#if UNITY_WEBGL && !UNITY_EDITOR
-                if (type == "recruit")
-                    visual.Body.sprite = sprites.DemoRecruitFrame(visual.MotionAge < 0.15f ? Mathf.FloorToInt(visual.WalkPhase * 1.27f) : 0);
-#endif
             }
             var vehicleSide = sprites.DemoSprite(type + "_side");
             if (attacking && vehicleSide != null)
@@ -908,6 +956,17 @@ namespace Treeline.Render
                     visual.Shadow.sprite = visual.Body.sprite;
                     visual.Shadow.flipX = visual.Body.flipX;
                 }
+            }
+            else if (!infantry && sprites.DemoSprite(type + "_diagonal") != null && sprites.DemoSprite(type + "_idle") == null
+                     && velocity.sqrMagnitude > 0.000001f)
+            {
+                // Aircraft are drawn in the game view (straight, front-left). Do not rotate the picture: pick the view.
+                UnitView view = UnitFacing.Pick(velocity, false, out bool flip);
+                visual.Body.sprite = sprites.DemoSprite(type + "_" + UnitFacing.Name(view)) ?? visual.Body.sprite;
+                visual.Body.flipX = flip;
+                visual.Shadow.sprite = visual.Body.sprite;
+                visual.Shadow.flipX = flip;
+                visual.Root.transform.rotation = Quaternion.identity;
             }
             else if (!infantry && (attacking || sprites.DemoSprite(type + "_idle") == null) && type != "armoured_recruit" && type != "commander" && velocity.sqrMagnitude > 0.04f)
             {

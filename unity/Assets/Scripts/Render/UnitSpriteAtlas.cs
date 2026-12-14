@@ -320,6 +320,52 @@ namespace Treeline.Render
         }
 #endif
 
+        // One loader for walk views (2026-12-14): Art/Units/unit_<id>_<view>_walk.png, square frames in a row.
+        // Every view uses the same pixel size (64 px = 12 world units, as the old 64 px set), so a body of
+        // 50 px has the same size in all views. The pivot is 25 px above the lowest foot pixel of the strip,
+        // so the unit does not jump when the view changes and stays where the old centred 64 px sprite was.
+        const float WalkPixelsPerUnit = 64f / 12f;
+        readonly Dictionary<string, Sprite[]> walkViews = new Dictionary<string, Sprite[]>(StringComparer.OrdinalIgnoreCase);
+
+        public bool HasWalkView(string unitId, UnitView view) => WalkViewFrames(unitId, view) != null;
+
+        public Sprite WalkView(string unitId, UnitView view, int frame)
+        {
+            var frames = WalkViewFrames(unitId, view);
+            return frames == null ? null : frames[((frame % frames.Length) + frames.Length) % frames.Length];
+        }
+
+        Sprite[] WalkViewFrames(string unitId, UnitView view)
+        {
+            string key = "unit_" + unitId + "_" + UnitFacing.Name(view) + "_walk";
+            if (walkViews.TryGetValue(key, out var cached)) return cached;
+            var texture = Resources.Load<Texture2D>("Art/Units/" + key);
+            Sprite[] frames = null;
+            if (texture != null)
+            {
+                texture.filterMode = FilterMode.Point;
+                texture.wrapMode = TextureWrapMode.Clamp;
+                int size = texture.height;
+                int count = Mathf.Max(1, texture.width / size);
+                int foot = size;
+                if (texture.isReadable)
+                {
+                    Color32[] px = texture.GetPixels32();
+                    for (int y = 0; y < size && foot == size; y++)
+                        for (int x = 0; x < texture.width; x++)
+                            if (px[y * texture.width + x].a > 0) { foot = y; break; }
+                }
+                if (foot == size) foot = size / 10;
+                var pivot = new Vector2(0.5f, Mathf.Clamp01((foot + 25f) / size));
+                frames = new Sprite[count];
+                for (int i = 0; i < count; i++)
+                    frames[i] = Sprite.Create(texture, new Rect(i * size, 0, size, size), pivot,
+                        WalkPixelsPerUnit, 0, SpriteMeshType.FullRect);
+            }
+            walkViews[key] = frames;
+            return frames;
+        }
+
         public Sprite TerraFrame(string unitId, string pose, int frame)
         {
             string key = unitId + "_" + pose;
@@ -532,6 +578,9 @@ namespace Treeline.Render
             foreach (var frames in terraFrames.Values)
                 foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
             terraFrames.Clear();
+            foreach (var frames in walkViews.Values)
+                if (frames != null) foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
+            walkViews.Clear();
             foreach (var frames in infantryShootFrames.Values)
                 foreach (var frame in frames) UnityEngine.Object.Destroy(frame);
             infantryShootFrames.Clear();

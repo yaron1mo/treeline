@@ -166,6 +166,66 @@ public static class AgentTools
         EditorApplication.Exit(code);
     }
 
+    // Direction catalog capture (2026-12-14): every attacker walks in 8 directions in play mode;
+    // saves -agentFrames PNG frames to -agentOutDir (python tools/art/frames_to_gif.py makes the GIF).
+    static int catalogFrame;
+    static double catalogNext;
+
+    public static void CaptureCatalog()
+    {
+        try
+        {
+            EditorSceneManager.OpenScene(Arg("-agentScene", "Assets/Scenes/SampleScene.unity"));
+            playStart = -1;
+            catalogFrame = -1;
+            EditorApplication.update += CatalogTick;
+            EditorApplication.EnterPlaymode();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[AgentTools] " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
+    static void CatalogTick()
+    {
+        if (!EditorApplication.isPlaying) return;
+        double now = EditorApplication.timeSinceStartup;
+        if (playStart < 0) playStart = now;
+        try
+        {
+            if (catalogFrame < 0)
+            {
+                if (now - playStart < 2.0) return;
+                Type layerType = null;
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                    if ((layerType = asm.GetType("Treeline.Render.BattlefieldUnitLayer")) != null) break;
+                var layer = layerType == null ? null : UnityEngine.Object.FindFirstObjectByType(layerType);
+                if (layer == null) throw new InvalidOperationException("No BattlefieldUnitLayer in the scene.");
+                layerType.GetMethod("StartDirectionCatalog").Invoke(layer, null);
+                catalogFrame = 0;
+                catalogNext = now + 1.0;
+                return;
+            }
+            if (now < catalogNext) return;
+            string dir = Arg("-agentOutDir", "build/shots/catalog");
+            Save(FindCamera(), Path.Combine(dir, "frame_" + catalogFrame.ToString("000") + ".png"));
+            catalogFrame++;
+            catalogNext = now + 0.08;
+            if (catalogFrame < ArgInt("-agentFrames", 30)) return;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[AgentTools] " + e);
+            EditorApplication.update -= CatalogTick;
+            EditorApplication.Exit(1);
+            return;
+        }
+        EditorApplication.update -= CatalogTick;
+        EditorApplication.Exit(0);
+    }
+
     public static void Showroom()
     {
         try
