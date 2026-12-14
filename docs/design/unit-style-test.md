@@ -4,6 +4,12 @@ Goal: find how we make ALL units in one style, from layers, at scale. Rules: `do
 Anchor (Yaroslav likes it): the approved recruit (`docs/design/visual/approved/recruit/final/`) — look, animation, density. It may get more detail.
 Status: **plan**. Stage 1 starts after Yaroslav sets the cost limit.
 
+## 0. This is a competition between models
+
+The AI models compete: same task, same rules, same budget, same time. Yaroslav judges the results blind (names hidden). Each model does its best on every method and may pick any allowed tools. The winner (method + model) makes the unit art.
+Contestants, stage 1: Astra (GPT-6.3-Astra, Codex) and Claude (Opus, Claude Code). Others may join later on the same brief.
+**Dry run first:** small models (GPT-6-Luna, Claude Haiku) run one method for 20 minutes to check the pipeline (tools, logins, research, output files, push). Their images do not compete.
+
 ## 1. The same task for every candidate
 
 "Recruit base body" from the approved recruit:
