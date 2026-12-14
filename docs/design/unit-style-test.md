@@ -39,6 +39,14 @@ Not every pair: each method uses its own generators; each method is run by both 
 
 Cost: subscriptions first (PixelLab, ChatGPT, Claude). Pay-per-use (Meshy, fal) only in stage 1 limits set by Yaroslav. Each run logs the cost.
 
+## 4a. Rules for every agent (Yaroslav, 2026-12-14)
+
+1. **Research first.** For each method, search how professionals do it (articles, talks, tools, open projects). List the approaches, pick the best for final quality, and write why (with links).
+2. **You choose the tools.** Free tools first (open models, Blender, Unity, Python, MagicaVoxel-like tools, free web tiers). Paid: only Meshy and fal, inside the budget (stage 1: $10 total, $5 per agent). Log every paid call and its cost.
+3. **Do not do it yourself if a tool does it better.** Never build a body from simple shapes in code (spheres, cylinders); that failed in #216, #222, #223. If you think a method cannot reach the anchor quality, say so with the reason and skip it.
+4. Do not change approved files or game code. Work on your own branch, outputs only in `docs/design/visual/style-test/<agent>/<method>/`.
+5. Each method folder: `diagonal.png` (80×80, body 50 px, feet at row 74), `helmet.png` (layer on the same canvas, fits the head), `compare.png` (approved recruit | result, 1× and 4×), `README.md` (approach, research links, tools, cost, time, what failed).
+
 ## 5. How we compare
 
 One sheet per stage: approved recruit | candidates, at 1×, 4× and phone size (0.65 cm). Names hidden (blind pick) first, then shown. Score 1–5:
