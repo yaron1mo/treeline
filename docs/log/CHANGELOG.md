@@ -1,3 +1,13 @@
+2026-12-14 — [claude] design — unit-style-test.md v2 from Yaroslav's spec: main criterion = coherence (views, layers, units); new stage 0 = independent research of M1–M5 by Claude Opus 5.5 and Astra GPT-6.3 with debate (max 2 rounds) → docs/design/style-research/M<N>.md; stage 1 = diagonal + side + helmet layer; stage 2 = regular from the same base; 3D camera about 40°; model IDs in every README; result branches from main; 4 h limit, stop after 45 min without progress. Branch claude/style-test-docs = docs only, from main.
+
+2026-12-14 — [claude] agents — Codex model rule (Yaroslav): default GPT-6.2-Astra (local config, repo variables); label model:astra-6.3 = GPT-6.3-Astra for brainstorm and complex tasks; label model:terra = GPT-6.1-Terra, the cheaper visual analyst (codex-task.yml). unit-style-test.md: rules for agents (research first, free tools first, Meshy/fal only within $10, no shapes-in-code bodies, skip a method if it cannot reach the anchor).
+
+2026-12-14 — [claude] agents/art — Astra moved to GPT-6.3-Astra (local Codex config + repo variable ASTRA_MODEL; Codex CLI updated 0.172 → 0.177.4, the old CLI refused 6.3). Meshy and fal MCP servers added to Claude Code (user scope; login needed). New docs/design/unit-style-test.md: unit style test plan, 5 methods (2D layers PixelLab, 3D mesh → pixel, voxel, image-model redraw, 3D guide + 2D paint) × generators, 3 stages, blind comparison (Yaroslav).
+
+2026-12-14 — [claude] design — Vision session: docs/design/vision.md rewritten as the single source (defenders human → undead by upgrade level, no veterans, tone half satire / half real at 16+, 10 deaths as the key feature, unit size test 0.6–0.75 cm, product refs PvZ + Air Defense TDS). New docs/design/art-pipeline.md (proposal: 2D live units, deaths tested as 3D bake vs 2D runtime, first 10 deaths). decisions.md updated; art-brief.md marked outdated where it differs (Yaroslav).
+
+2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
+
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).
 
 2026-12-14 — [claude] agents — Graphify code graph (code only, no AI model): AGENTS.md work rule 0 (def/callers/outline instead of whole files); built before Claude task/review/@claude and Codex runs; graphify-out/ ignored (Yaroslav).

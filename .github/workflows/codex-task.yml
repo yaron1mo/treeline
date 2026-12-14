@@ -91,12 +91,13 @@ jobs:
           Write-Output "graph ok"
       - name: Run Codex
         # Unity 6000.3.28f1 on Yaroslav's computer (local Personal licence; batch mode costs nothing).
-        # Model: GPT-6.1 Terra for visual work (Yaroslav, 2026-11-27). Override with the repo variable CODEX_MODEL.
         # Resume loop (2026-11-27): codex exec ends when the model writes a final answer. When that answer says
         # NOT COMPLETE (or a run ends with work left), resume the SAME session (codex exec resume --last), so that
         # Codex keeps its context. At most 10 resumes and 200 minutes per job. The Watchdog is the fallback.
         env:
-          CODEX_MODEL: ${{ vars.CODEX_MODEL || 'gpt-6.1-terra' }}
+          # Model rule (Yaroslav, 2026-12-14): default GPT-6.2-Astra; label model:astra-6.3 = brainstorm and complex tasks;
+          # label model:terra = GPT-6.1-Terra, the cheaper visual analyst.
+          CODEX_MODEL: ${{ contains(github.event.issue.labels.*.name, 'model:astra-6.3') && 'gpt-6.3-astra' || contains(github.event.issue.labels.*.name, 'model:terra') && 'gpt-6.1-terra' || vars.CODEX_MODEL || 'gpt-6.2-astra' }}
           UNITY_EXE: C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe
         run: |
           $start = Get-Date

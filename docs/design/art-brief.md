@@ -1,4 +1,4 @@
-> **Current vision (2026-12-02): `docs/design/vision.md`** — horde slasher feel, serious war theme, destructible voxel units, grey-green goo. It replaces older look notes in this file where they differ.
+> **OUTDATED where it differs from `docs/design/vision.md` (2026-12-14).** Replaced: veterans (removed), "no horror / funny violence" (now half satire, half real; real deaths at the 16+ limit), defenders (human → undead by upgrade level). To be merged into one art standard.
 
 # Art brief
 
