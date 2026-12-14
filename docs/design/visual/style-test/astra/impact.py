@@ -70,10 +70,10 @@ def wound(im,x,y):
             if k!='.' and x+i<80 and y+j<80:
                 im.putpixel((x+i,y+j),P[cmap[k]] if k!='-' else (0,0,0,0))
     return im
-def keys():
+def keys(src):
     out=[]
     for i,(x,y) in enumerate([(46,14),(51,19),(54,26),(53,26)]):
-        a=quant(rgba('M1/source/fall%d.png'%i),range(37))
+        a=quant(rgba(src/('source/fall%d.png'%i)),range(37))
         a=wound(a,x,y)
         # Clear any disconnected islands, leave the bottom half of the jaw.
         lab,n=ndi.label(mask(a),np.ones((3,3)))
@@ -164,7 +164,7 @@ def dust(bg,t,x,y):
         ellipse(im,x+cos(a)*(8+r),y+sin(a)*(4+r*.4)-1.2*t,2-t*.36,1-t*.2,(227,202,155,158-30*t))
     put(bg,im)
 def build(path,bodyfn=None):
-    poses=keys()
+    poses=keys(path if (path/'source/fall0.png').exists() else Path('M1'))
     bg=terrain()
     rifle=loose()
     ready=rgba(path/'diagonal.png')
