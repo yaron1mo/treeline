@@ -4,15 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated: 2026-12-14 18:57 UTC (Astra).
+Updated: 2026-12-14 19:42 UTC (Astra).
 
-## TREELINE SAVE — 2026-12-14 18:57 — codex
+## TREELINE SAVE — 2026-12-14 19:42 — codex
 
 - **Decisions** — No new owner decision.
-- **Tasks** — Astra completed independent Stage 0 research on `codex/style-research-astra`. Comparison comes next.
-- **Facts** — [Reports and ranking](../design/style-research/raw/astra-gpt-6.3/SUMMARY.md). M1 ranks first before testing. No generation calls.
+- **Tasks** — Stage 1 is ready for blind review on `codex/style-test-s1-astra`. No PR requested.
+- **Facts** — [Offline review](../design/visual/style-test/astra/review.html) and [results after judging](../design/visual/style-test/astra/SUMMARY.md). Five methods, two looks each, 80 PixelLab generations, three built-in images, $0 extra. Stage 0 reports remain [here](../design/style-research/README.md).
 - **Dropped** — None.
-- **Open questions** — No new questions.
+- **Open questions** — Yaroslav chooses the methods for Stage 2 after blind review.
 
 ## Owner decisions in force
 See `docs/context/decisions.md` (single list, append-only).
