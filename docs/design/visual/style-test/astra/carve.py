@@ -183,7 +183,7 @@ def texture(name,xyz,normals,view=None):
 adjust={'handL':[4.4,1,-3.9],'handR':[.4,1.7,-.4],'sleeveL':[2.2,0,-1.7],
         'farBoot':[0,0,-1.8],'boot':[.5,-.4,1.4],'helmet':[0,.4,.1],
         'muzzle':[.9,1,-.9],'pack':[.9,-1,0]}
-def save_mesh():
+def save_mesh(folder='M2',first=False):
     scene=trimesh.Scene()
     for name in spec:
         mesh=carve(name)
@@ -193,14 +193,14 @@ def save_mesh():
             mesh.vertices[:,2]+=1.1
         if name=='farBoot':
             mesh.vertices[:,0]-=1.5
-            mesh.vertices[:,2]=2+(mesh.vertices[:,2]-2)*1.51
-        if name=='pack':mesh.vertices[:,0]+=.7
+            if not first:mesh.vertices[:,2]=2+(mesh.vertices[:,2]-2)*1.51
+        if name=='pack':mesh.vertices[:,0]+=1.6 if first else .7
         if name=='boot':mesh.vertices[:,0]+=1.1
         if name=='handR' or name=='handL':
             mesh.vertices[:]=mesh.centroid+(mesh.vertices-mesh.centroid)*.83
         mesh.apply_translation(adjust.get(name,[0,0,0]))
         scene.add_geometry(mesh,node_name=name,geom_name=name)
         print(name,len(mesh.faces),np.round(mesh.bounds,1).tolist(),mesh.is_watertight)
-    scene.export('M2/recruit.glb')
-    Path('M2/rig.json').write_text(json.dumps({k:{'parent':v[-1],'pivot':v[-2]} for k,v in spec.items()},indent=2))
+    scene.export(folder+'/recruit.glb')
+    Path(folder+'/rig.json').write_text(json.dumps({k:{'parent':v[-1],'pivot':v[-2]} for k,v in spec.items()},indent=2))
 if __name__=='__main__':save_mesh()

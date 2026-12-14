@@ -2,13 +2,13 @@
 from carve import *
 from shell import samples
 from functools import lru_cache
-def meshes():
-    scene=trimesh.load_scene('M2/recruit.glb',process=False)
+def meshes(folder='M2'):
+    scene=trimesh.load_scene(folder+'/recruit.glb',process=False)
     return {name:scene.geometry[name] for name in spec}
 @lru_cache(None)
-def meshcloud(rate=0):
+def meshcloud(rate=0,folder='M2'):
     out={}
-    for name,m in meshes().items():
+    for name,m in meshes(folder).items():
         if rate:
             xyz,n,ids=samples(m.vertices,m.faces,np.arange(len(m.faces)),rate)
             n=m.face_normals[ids]
@@ -17,7 +17,7 @@ def meshcloud(rate=0):
             n=np.vstack([m.vertex_normals,m.face_normals])
         out[name]=(xyz,n,None)
     return out
-def render(cloud,angle=0,scale=1,hide=(),rig=None,clay=False,split=False):
+def render(cloud,angle=0,scale=1,hide=(),rig=None,clay=False,first=False):
     mat=lens(angle)
     pts=[]; ids=[]; norms=[]; org=[];rgb=[]
     for j,(name,(xyz,n,c)) in enumerate(cloud.items(),1):
@@ -86,7 +86,7 @@ def render(cloud,angle=0,scale=1,hide=(),rig=None,clay=False,split=False):
                         py=np.clip(py+int(j),0,79)
                         col[m]=photos[j][1]['head'][py,px]
                         outside=~photos[j][0]['head'][py,px]&~photos[j][0]['muzzle'][py,px]
-                        col[np.flatnonzero(m)[outside]]=maps['head'][j][py[outside],px[outside]]
+                        if not first:col[np.flatnonzero(m)[outside]]=maps['head'][j][py[outside],px[outside]]
                         holes=col[m].sum(1)==0
                         col[np.flatnonzero(m)[holes]]=P[4][:3]
     if clay:

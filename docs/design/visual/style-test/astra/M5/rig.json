@@ -1,0 +1,114 @@
+{
+  "head": {
+    "parent": "coat",
+    "pivot": [
+      0,
+      0,
+      31
+    ]
+  },
+  "farEar": {
+    "parent": "head",
+    "pivot": [
+      -10,
+      1,
+      44
+    ]
+  },
+  "ear": {
+    "parent": "head",
+    "pivot": [
+      10,
+      1,
+      44
+    ]
+  },
+  "muzzle": {
+    "parent": "head",
+    "pivot": [
+      0,
+      10,
+      39
+    ]
+  },
+  "coat": {
+    "parent": null,
+    "pivot": [
+      0,
+      -1,
+      15
+    ]
+  },
+  "pack": {
+    "parent": "coat",
+    "pivot": [
+      8,
+      -2,
+      15
+    ]
+  },
+  "farBoot": {
+    "parent": "coat",
+    "pivot": [
+      -4,
+      -2,
+      14
+    ]
+  },
+  "boot": {
+    "parent": "coat",
+    "pivot": [
+      4,
+      1,
+      14
+    ]
+  },
+  "sleeveL": {
+    "parent": "coat",
+    "pivot": [
+      -8,
+      0,
+      27
+    ]
+  },
+  "sleeveR": {
+    "parent": "coat",
+    "pivot": [
+      8,
+      0,
+      27
+    ]
+  },
+  "handL": {
+    "parent": "sleeveL",
+    "pivot": [
+      -9,
+      9,
+      26
+    ]
+  },
+  "handR": {
+    "parent": "sleeveR",
+    "pivot": [
+      0,
+      12,
+      25
+    ]
+  },
+  "weapon": {
+    "parent": "coat",
+    "pivot": [
+      -2,
+      13,
+      26
+    ]
+  },
+  "helmet": {
+    "parent": "head",
+    "pivot": [
+      0,
+      0,
+      45
+    ]
+  }
+}
