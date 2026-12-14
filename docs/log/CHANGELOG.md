@@ -1,3 +1,5 @@
+2026-12-14 — [claude] agents — Graphify code graph (code only, no AI model): AGENTS.md work rule 0 (def/callers/outline instead of whole files); built before Claude task/review/@claude and Codex runs; graphify-out/ ignored (Yaroslav).
+
 2026-12-14 — [claude] agents — Context protocol docs/context/README.md: one memory for Claude Code, claude.ai, Codex and ChatGPT (status.md = now, decisions.md = append-only owner decisions, inbox/ for chats without repo access, TREELINE SAVE block). Owner decisions moved from status.md to docs/context/decisions.md. Pointer in AGENTS.md (Yaroslav).
 
 2026-12-08 — [claude] ci — mistral-task.yml: an issue with the label mistral:large runs on Mistral Large 4 (VIBE_ACTIVE_MODEL). Other tasks keep the default model.

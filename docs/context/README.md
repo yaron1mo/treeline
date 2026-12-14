@@ -43,4 +43,4 @@ For each file in `docs/context/inbox/`: do section 3 (with repo access), then de
 
 - A chat is for one topic. After a save, start a new chat with: "Read docs/context/README.md and docs/agents/status.md".
 - Never paste whole files or logs into a chat; link the path.
-- Code search: use the code graph when it exists (Graphify, planned), not full file reads.
+- Code search: use the code graph (Graphify, `AGENTS.md` work rule 0), not full file reads. Decisions and status stay in the files above, not in the graph.

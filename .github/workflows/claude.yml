@@ -34,6 +34,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Code graph (Graphify, no LLM, ~10 s)
+        continue-on-error: true
+        run: pip install -q graphifyy && graphify update . > /dev/null && echo "graph ok"
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -42,4 +45,4 @@ jobs:
             --model claude-sonnet-5-5
             --max-turns 25
             --append-system-prompt "You are Claude, CTO of the Treeline team. Follow AGENTS.md and docs/agents/office.md. Write in ASD-STE100. Never merge. Never read or print secrets."
-            --allowedTools "Bash(gh:*),Bash(git:*),Bash(bash tools/tests/*),Bash(python3:*),Read,Grep,Glob,Edit,Write"
+            --allowedTools "Bash(gh:*),Bash(git:*),Bash(bash tools/tests/*),Bash(python3:*),Bash(graphify:*),Read,Grep,Glob,Edit,Write"

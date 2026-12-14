@@ -33,6 +33,9 @@ jobs:
         run: |
           if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD; else git checkout -q -B "$BR" && git push -q origin "$BR"; fi
           sudo apt-get install -y -q mono-mcs >/dev/null 2>&1 || true
+      - name: Code graph (Graphify, no LLM, ~10 s)
+        continue-on-error: true
+        run: pip install -q graphifyy && graphify update . > /dev/null && echo "graph ok"
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

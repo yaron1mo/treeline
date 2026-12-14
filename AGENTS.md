@@ -61,6 +61,8 @@ Ownership is a default, not a wall. Either agent may edit anything, but **say so
 
 ## Work rules
 
+0. **Code search: use the code graph, not whole files** (Yaroslav, 2026-12-14, token cut). Before code work run `graphify update .` (about 10 s, no AI model, no tokens; if missing: `pip install graphifyy`). Then ask the graph: `graphify def NAME`, `graphify callers NAME`, `graphify callees NAME`, `graphify outline FILE`, `graphify affected NAME`, `graphify tests NAME`. Read only the lines it points to. Never read `graphify-out/graph.json` or `GRAPH_REPORT.md` whole. `graphify-out/` is not committed.
+
 1. **Branches**: `claude/<topic>`, `codex/<topic>` and `mistral/<topic>`. Never two agents on the same branch. A push to `mistral/**` starts the `Balance run` workflow. Merge to `main` through a pull request; Yaroslav approves.
 2. **Logs are mandatory.** Every change that is more than a typo gets a dated line in `docs/log/CHANGELOG.md` (newest on top): `YYYY-MM-DD — [agent] area — what changed and why`. Story, names, texts and setting changes **also** go in `docs/story/log.md` with the old and new wording. Never rewrite old log entries; add new ones.
 3. **Unity files**: commit every `.meta` file together with its asset. Never commit `Library/`, `Temp/`, `Logs/`, `UserSettings/`. Do not rename or move assets outside the Unity editor without moving the `.meta` too. Scenes and prefabs are text (YAML) — keep diffs small, and avoid two agents editing the same scene; prefer building content from data in code.

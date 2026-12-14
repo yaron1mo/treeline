@@ -82,6 +82,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh issue edit ${{ github.event.issue.number || github.event.inputs.issue }} --repo ${{ github.repository }} --add-label in-progress
+      - name: Code graph (Graphify, no LLM, ~10 s)
+        continue-on-error: true
+        shell: powershell
+        run: |
+          python -m pip install -q graphifyy
+          graphify update . | Out-Null
+          Write-Output "graph ok"
       - name: Run Codex
         # Unity 6000.3.28f1 on Yaroslav's computer (local Personal licence; batch mode costs nothing).
         # Model: GPT-6.1 Terra for visual work (Yaroslav, 2026-11-27). Override with the repo variable CODEX_MODEL.

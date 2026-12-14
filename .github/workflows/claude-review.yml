@@ -26,6 +26,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Code graph (Graphify, no LLM, ~10 s)
+        continue-on-error: true
+        run: pip install -q graphifyy && graphify update . > /dev/null && echo "graph ok"
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -37,4 +40,4 @@ jobs:
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 20
-            --allowedTools "Bash(gh:*),Bash(git:*),Bash(bash tools/tests/*),Bash(python3:*),Read,Grep,Glob"
+            --allowedTools "Bash(gh:*),Bash(git:*),Bash(bash tools/tests/*),Bash(python3:*),Bash(graphify:*),Read,Grep,Glob"
