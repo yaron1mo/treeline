@@ -23,7 +23,6 @@ def shell():
             colors.extend([j,j])
     return np.array(xyz),np.array(faces),np.array(colors)
 def samples(vertices,faces,material,rate=3):
-    from functools import lru_cache
     # Regular barycentric sample grid per triangle size, rendered with a depth test.
     tri=vertices[faces]
     n=np.ceil(np.linalg.norm(tri-np.roll(tri,1,1),axis=2).max(1)*rate).astype(int).clip(1)
@@ -71,6 +70,15 @@ def helmet(rot,scale=1):
     colors[inner]=np.where(l[inner]>.15,7,1)
     colors[inner&(j[k]==13)]=3
     colors[inner&(j[k]>=14)]=0
+    # Webbing inside the upturned shell and a worn ochre rim.
+    band=inner&(np.abs(y+.28*x+1.6)<1.17)&(abs(x)<11.6)
+    colors[band]=np.where(l[band]>.2,20,19)
+    colors[band&(x<-4)&(x>-6)]=9
+    colors[inner&(abs(y+6)<.7)&(abs(x)<3)]=8
+    colors[(j[k]==10)&(x<0)&(y>0)]=15
+    colors[(j[k]==9)&(x<-3)&(x>-7)]=17
+    colors[(j[k]==8)&(x>5)&(x<7)&(y>1)]=23
+    colors[(j[k]<7)&(x>2)&(x<4)&(z>5)&(y<0)]=16
     a=np.zeros((size,size,4),np.uint8)
     a[v,u]=np.array(P)[colors]
     return ink(Image.fromarray(a),True)

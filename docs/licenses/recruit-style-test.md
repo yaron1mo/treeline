@@ -1,0 +1,5 @@
+# Stage 1 recruit study · 2026-12-14
+
+The [study](../design/visual/style-test/astra/SUMMARY.md) uses the owner-supplied [approved recruit](../design/visual/approved/recruit/final/) and its fall drawings. The originals are PixelLab outputs. The eight new batches of edits come from [PixelLab](https://pixellab.ai/termsofservice) under the project's subscription. The [Stage 0 licence notes](../design/style-research/README.md) record the right to use the output and the restriction on model training. No training was performed.
+
+The new redraws are original OpenAI built-in image outputs made for this project by Codex. [M4's record](../design/visual/style-test/astra/M4/README.md) includes the three output IDs and prompts. The mesh and painted volumes were derived locally from those drawings. The terrain, shell, effects and scripts were made for this study. No third-party model, sprite library, sound, font file or game asset is distributed. Review lettering is rasterised from the installed system font. No fal or Meshy output was used.

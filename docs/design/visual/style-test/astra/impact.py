@@ -168,18 +168,27 @@ def build(path,bodyfn=None):
     bg=terrain()
     rifle=loose()
     ready=rgba(path/'diagonal.png')
+    # The two unpainted 3D falls lose the near ear as a separate piece.
+    torn_ear=path.name in ('M2','M3')
+    if torn_ear:
+        ear=cut(rgba(path/'layers/diagonal/body.png'),poly([(47,40),(54,42),(54,51),(50,53),(46,50),(45,45)]))
+        ear=ink(ear.crop(ear.getbbox()),True)
     frames=[]
     for frame in range(24):
         t=frame-3
         im=bg.copy()
+        # Wind in the two grass tips gives the held pose three distinct ticks.
+        if t<0:
+            line(im,(11,16),(11+t,12),'#d0c28a')
+            line(im,(68,68),(70+t,65),'#b2ac76')
         p=pose(path,t,poses) if bodyfn is None else bodyfn(t)
         if t>=8:stain(im,57,55,t-8)
         if t>0:
             x,y,z,r=shell_track(t)
             if bodyfn is not None:x=40-.84*(x-39)
-            cast(im,x,y,11+z*.10,5+z*.08,max(20,114-3*z))
+            cast(im,x+2+z*.08,y+2,13+z*.07,7+z*.08,max(20,125-3*z))
             gx,gy,gz,angle=gun_track(t)
-            cast(im,gx,gy,10,3,118-5*gz)
+            cast(im,gx,gy+1,11,3,118-5*gz)
             ballistic(im,t,False)
         cast(im,40,68,12,5,80)
         if t>=5:cast(im,46,61,15,7,min(110,(t-4)*24))
@@ -201,6 +210,13 @@ def build(path,bodyfn=None):
                 centre(im,rifle.rotate(angle,expand=True),gx,gy-gz)
             dust(im,t-9,58 if bodyfn is None else 24,30)
             centre(im,helmet(r),x,y-6-z)
+            if torn_ear:
+                et=min(9,t)
+                ex=49+2.42*et+.5*min(3,t-et)
+                ey=47-5.0*et+.53*et*et
+                ey-=max(0,(t-9)*(12-t))
+                cast(im,ex,46+max(0,9-et),4,2,112-6*(9-et))
+                centre(im,ear.rotate(-31*min(t,12),expand=True),ex,ey)
             ballistic(im,t,True)
             # A broad fan on the exit side, narrow at the origin.
             for j,(du,dv) in enumerate([(6,-8),(10,-8),(11,-4),(12,-1),(10,2),(4,-10),(9,-6),(11,-2)]):
