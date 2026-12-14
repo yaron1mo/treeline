@@ -26,23 +26,24 @@ A dry run with small models (GPT-6-Luna, Claude Haiku) checked the pipeline on 2
 ### Stage 0 — research (before any generation)
 1. Claude Opus 5.5 and Astra GPT-6.3 each research EVERY method M1–M5 **independently**: how professionals do it (articles, talks, open-source projects, tools), the best approach for our quality, risks, cost and time estimate. With links.
 2. Compare: if the two conclusions for a method agree, we record them. If not: debate. Each model answers the arguments of the other (maximum 2 rounds). Then one shared conclusion, or 2 options with pros and cons for Yaroslav.
-3. Output: one file per method, `docs/design/style-research/M<N>.md`: summary, recommended approach, tools, risks, where the models did not agree. Raw answers: `docs/design/style-research/raw/<model>/M<N>.md`.
+3. Output: `docs/design/style-research/README.md` (shared result per method, where the models did not agree). Raw answers: `docs/design/style-research/raw/<model>/M<N>.md`.
 4. The agents of stage 1 use these files as the base. They do not repeat the research.
 
-### Stage 1 — recruit, 2 views + helmet layer
-Per method × model: the recruit in **2 views: diagonal (front-left) and side (left)**, plus the **helmet as a separate layer** for both views. Two views show drift between views at once (the dry run of M4 gave an almost front pose instead of the diagonal).
+### Stage 1 — ONE unit: the recruit + ONE death (v3, Yaroslav, 2026-12-14)
+Only the recruit. No other units, no walk animation, no side view. Per method × model:
+1. **Look.** (A) required: the approved recruit, improved (more detail, same character). (B) optional, if time: a second interpretation that keeps the character: white eyes, dirty and shabby, half-alive zombie pig "just pulled out of a trough", angry, does not understand much, pushes forward to kill because that is how it survives.
+2. **Views:** straight + diagonal (both have an anchor). Two views show drift at once (the dry run of M4 gave a front pose instead of the diagonal).
+3. **Structure:** body + separate layers (at least helmet and weapon). `STRUCTURE.md`: is there a skeleton (rig) or a base body with attach points; how a new view, a new unit and a new animation come out of it; how it scales to 30 units.
+4. **One death: a head hit (sniper bullet to the head), diagonal view.** Physical and heavy, like Hotline Miami: heavy body, heavy objects; the helmet flies off on a real arc and bounces (a 3D helmet model is allowed); a part of the head is destroyed with visible detail; the rifle drops with weight; chunks fly; grey-green goo and bone, no red blood (16+). About 12–24 frames at 12–15 fps, ends in a corpse frame. Deliver a GIF at 4× and at phone size. **The death must be "wow".**
 
-### Stage 2 — second unit from the same base
-The 2–3 best results of stage 1 add the **regular** from the same base (layer swap: smooth olive helmet, slimmer gear). "Same style between units" is a separate score.
-
-### Stage 3 — winner
-All views, walk animation, special forces; check in the game (8-direction catalog).
+### Stage 2 — the 2–3 best
+More deaths (FPV blast, fire) and a second unit from the same base, to prove the scale.
 
 ## 3. Fixed technical rules
 
 1. **Canvas and size:** 80×80 px, body about 50 px, feet at row 74, transparent background. Same pixel size in all views.
 2. **Camera:** the same as the anchor, about 40° above the ground (see `art-pipeline.md` §2). **For 3D methods (M2, M3, M5) set the camera to about 40°.** 60° shows only the helmet (#216, #222, #223).
-3. **Views:** diagonal = body turned 45° to the viewer's left, as `diagonal-ready-01.png`. Side = body faces left (90°). Light from the top-left. 1 px dark outline.
+3. **Views:** straight = faces the viewer, as `straight-ready-01.png`; diagonal = body turned 45° to the viewer's left, as `diagonal-ready-01.png`. Light from the top-left. 1 px dark outline.
 4. **Pose:** the ready pose of the anchor (rifle at the shoulder, forward and a little down, both hands).
 5. **Palette:** not fixed (Yaroslav, 2026-12-14). Each agent chooses the palette that it thinks fits the tone and the vision (`vision.md`: serious war + satire, steppe, more colour than now). Write the palette and the reason in the README.
 6. **A result that breaks rules 1–4 does not count** (wrong view, size or pose), even if it looks good.
