@@ -52,7 +52,7 @@ More deaths (FPV blast, fire) and a second unit from the same base, to prove the
 ## 4. Rules for every agent
 
 1. Research first (stage 0 files), then choose the best approach for final quality.
-2. You choose the tools. Free tools first. Paid: only Meshy and fal, $10 total per stage ($5 per agent). PixelLab: at most 100 generations per agent per stage (subscription). Log every paid call and its cost.
+2. You choose the tools. Free tools first. Paid: only Meshy and fal, $4 total per stage ($2 per agent, Yaroslav 2026-12-14). PixelLab: at most 100 generations per agent per stage (subscription). Log every paid call and its cost.
 3. Do not do it yourself if a tool does it better. Never build a body from simple shapes in code (#216, #222, #223). If a method cannot reach the anchor quality, explain why and skip it.
 4. Do not change approved files or game code. **Result branches start from `main`**, not from a feature branch, so they hold no extra Unity code.
 5. Output: `docs/design/visual/style-test/<agent>/<method>/` with the view and layer PNGs, `compare.png` (anchor | result, 1× and 4×, and phone size 0.65 cm), `README.md`.
