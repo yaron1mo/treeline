@@ -4,6 +4,8 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-14 **The 3D model exists first of all for many death animations** (break, crush, blow apart; each death different). The 3D model does not have to replace the drawn 2D unit while it is alive. Yaroslav does not like the current deaths. The visual part is the core of the game, more than the mechanics. (source: chat)
+- 2026-12-14 **Vision session:** Yaroslav gives his full visual vision in a separate chat; Claude writes it to `docs/design/vision.md`; all art work is checked against it. (source: chat)
 - 2026-12-14 **Context lives in the repo, not in chats.** One protocol for Claude Code, claude.ai, Codex and ChatGPT: `docs/context/README.md`, save with the TREELINE SAVE block. (source: chat)
 - 2026-12-14 **Yaroslav gives tasks mainly from the terminal (Claude Code)** and from chats; Claude carries out the steps (push, merge) for him, no manual commands. (source: chat)
 - 2026-12-14 **Token cut:** dispatcher is a script without an AI model; Claude agents in Actions on Sonnet with lower turn limits; Codex reasoning medium. (source: chat)
