@@ -1,6 +1,6 @@
 # AGENTS.md — rules for every agent working in this repo
 
-Read this file first. It applies to Claude, Codex, Mistral and any other agent. The human owner is Yaroslav (analyst, not a developer): explain in plain words, keep changes small and reviewable.
+Read this file first. It applies to Claude, Codex, Mistral and any other agent. **Context protocol (every session, every tool): `docs/context/README.md` — start from `docs/agents/status.md` and `docs/context/decisions.md`, save with the TREELINE SAVE block, never rely on old chats.** The human owner is Yaroslav (analyst, not a developer): explain in plain words, keep changes small and reviewable.
 
 ## The game
 

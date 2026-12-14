@@ -6,14 +6,8 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session. O
 
 Updated: 2026-12-08 21:00 UTC (Claude).
 
-## Owner decisions in force (newest first)
-- 2026-12-08 **Defenders are undead skeleton soldiers, modern military style** (not fantasy). Approved defender sprites #186 do not match yet; look decided in council #215. `docs/design/vision.md`.
-- 2026-12-08 **Time target:** a wave ~40 s with the gap; a level of 5 waves 3–3.5 min; demo ≤ 20 waves, 10–15 min. Levers: faster foot attackers (not vehicles), shorter field, short gap.
-- 2026-12-08 **Vehicles use sprite stacking** with detail from drawn/3D sources (not code models, not views). Camera 60° above the ground.
-- 2026-12-08 Demo date is not fixed: quality first.
-- 2026-12-08 Threat preview = the recon branch of the tree, not a new mechanic.
-- 2026-12-07 Economy #183/#184 in the game (income 180, Stugna 350, Shahed 100 hp + MG, line 100, refund 0.7/1.0, kill rewards always, peak +300, reinforcements, early call 1/s). #197: gap 45 s, test-level counts ×1.3.
-- 2026-12-07 Attack first, then defence (art order). Attacker art done.
+## Owner decisions in force
+See `docs/context/decisions.md` (single list, append-only).
 
 ## Waiting for Yaroslav
 1. **C1 time setting (#205, synthesis `docs/design/council/synthesis-183.md`):** gap 5 s, foot ×1.5, field 70% deep → 41.5 s/wave, 3.6 min/level; demo = test levels 1, 3, 4, 6 (15.1 min). Also fixes tiny units on screen.

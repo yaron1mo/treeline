@@ -1,0 +1,13 @@
+# Owner decisions (append-only)
+
+Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-DD **decision** (source: chat/terminal/issue #N)`.
+Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
+Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
+
+- 2026-12-08 **Defenders are undead skeleton soldiers, modern military style** (not fantasy). Approved defender sprites #186 do not match yet; look decided in council #215. `docs/design/vision.md`.
+- 2026-12-08 **Time target:** a wave ~40 s with the gap; a level of 5 waves 3–3.5 min; demo ≤ 20 waves, 10–15 min. Levers: faster foot attackers (not vehicles), shorter field, short gap.
+- 2026-12-08 **Vehicles use sprite stacking** with detail from drawn/3D sources (not code models, not views). Camera 60° above the ground.
+- 2026-12-08 Demo date is not fixed: quality first.
+- 2026-12-08 Threat preview = the recon branch of the tree, not a new mechanic.
+- 2026-12-07 Economy #183/#184 in the game (income 180, Stugna 350, Shahed 100 hp + MG, line 100, refund 0.7/1.0, kill rewards always, peak +300, reinforcements, early call 1/s). #197: gap 45 s, test-level counts ×1.3.
+- 2026-12-07 Attack first, then defence (art order). Attacker art done.
