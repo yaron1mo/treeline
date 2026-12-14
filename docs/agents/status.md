@@ -43,3 +43,5 @@ Known: units too small (whole field in view) — fix with C1 field or camera zoo
 - Label `mistral:large` → Mistral Large 4.
 - Unity: Web Build Support installed (6000.3.28f1). WebGL workflow `webgl-build.yml` on main.
 - Unity stand-in for the compile check: `tools/tests/UnityEngineStub.cs` — add members when new Unity APIs are used.
+
+- Recruit #215: [model comparison, Blender files and silhouette results](../design/visual/mockups/recruit-lab/README.md). Astra was selected for iteration. Production graphics direction remains open.

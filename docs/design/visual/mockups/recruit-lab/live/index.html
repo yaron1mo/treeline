@@ -1,0 +1,13 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Treeline · Рекрут</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,48px);max-width:1100px;background:#1f2420;color:#e9ecdf;font:16px Inter,system-ui,sans-serif}h1{font-size:clamp(24px,4vw,38px);margin:0}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{justify-content:flex-start;margin:22px 0}button{background:#363e35;color:inherit;padding:9px 16px;border:1px solid #57614f;border-radius:5px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#d0daaf;color:#202720}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}img{background:#727d56;display:block;width:100%;border-radius:5px}main img{image-rendering:pixelated}figcaption,summary{padding:10px 0}summary{cursor:pointer}small{color:#c3ccb8}details img{max-height:70vh;object-fit:contain;background:#42493e}</style>
+<header><h1>Treeline · Новобранець</h1><small id="status" role="status">Завантаження…</small></header>
+<nav aria-label="Ракурс"><button data-angle="front" aria-pressed="true">Фронт</button><button data-angle="diagonal" aria-pressed="false">Діагональ</button></nav>
+<main><figure><img id="ref" alt="Затверджений спрайт"><figcaption>Затверджений 2D</figcaption></figure><figure><img id="candidate" alt="Рендер моделі"><figcaption>Робоча 3D-модель · Astra</figcaption></figure></main>
+<details><summary>Накладання силуетів</summary><img id="overlay" alt="Порівняння контурів"></details>
+<details><summary>Крупний план моделі</summary><img id="studio" alt="Студійний ракурс"></details>
+<script>
+let angle='front', stamps={};function draw(){for(const [id,key] of Object.entries({ref:'ref-'+angle,candidate:angle,overlay:'overlay-'+angle,studio:'studio'})){if(stamps[key]){const path='img/'+key+'?v='+stamps[key];const el=document.getElementById(id);if(el.getAttribute('src')!==path)el.src=path}}}
+async function refresh(){try{const r=await fetch('state',{cache:'no-store'});if(!r.ok)throw Error();stamps=await r.json();draw();document.getElementById('status').textContent='Автооновлення · кожні 3 с'}catch{document.getElementById('status').textContent='Перепідключення…'}}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{angle=b.dataset.angle;document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});refresh();setInterval(refresh,3000)
+</script></html>

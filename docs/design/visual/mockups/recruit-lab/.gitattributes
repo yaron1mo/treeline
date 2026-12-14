@@ -1,0 +1,5 @@
+*.py text diff merge eol=lf
+*.sh text diff merge eol=lf
+*.md text diff merge eol=lf
+*.json text diff merge eol=lf
+*.html text diff merge eol=lf
