@@ -10,6 +10,8 @@ Every step sends the whole chat again, so a long chat costs more per step.
 3. Scheduled check-ins run as **fresh scheduled sessions** with a short prompt (what to check, what to do), not as wake-ups of a long chat.
 4. Keep tool output short: filter logs (`tail`, `grep`, `--jq`), never print whole files or long JSON.
 5. At the end of the day, rewrite `status.md` (section 2).
+6. A claude.ai chat sends all its earlier messages again with each new message. When a chat has about 20 messages, or one message costs more than ~1% of the week, the acting CTO writes a short handover in `status.md` and asks Yaroslav to open a new chat.
+7. Model limits in GitHub Actions (2026-12-14): dispatcher = script (no model); specs, review, `@claude` and `claude-task` = Sonnet (`claude-task` max 80 turns; repo variable `CLAUDE_TASK_MODEL` for Opus on one hard task); Codex reasoning `medium` (repo variable `CODEX_EFFORT=high` for hard art tasks).
 
 ## 1. Start of a session (every time)
 

@@ -1,5 +1,5 @@
 name: Dispatcher
-# Agent office, stage 3 (2026-11-27). Every 3 hours: Sonnet gives ready tasks to free agents and finds stuck work
+# Agent office, stage 3 (2026-11-27). Every 3 hours: a script (no AI model since 2026-12-14) gives ready tasks to free agents and finds stuck work
 # (docs/agents/dispatcher.md). Then, if open issues have "needs-spec", Opus writes the specs.
 on:
   schedule:
@@ -20,18 +20,13 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
-      actions: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
-      - uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: |
-            You are the Treeline dispatcher in ${{ github.repository }}. Follow docs/agents/dispatcher.md exactly.
-          claude_args: |
-            --model claude-sonnet-5-5
-            --max-turns 25
-            --allowedTools "Bash(gh:*),Read,Grep,Glob"
+      - name: Dispatch (script, no AI model; Yaroslav 2026-12-14)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/office/dispatch.py "${{ github.repository }}"
 
   specs:
     needs: dispatch
@@ -66,8 +61,8 @@ jobs:
             queue:mistral or queue:codex. If the spec needs information that only Yaroslav has (story, names, art
             direction, money), do not guess: add needs:yaroslav and write "@yaron1mo" and the exact question.
           claude_args: |
-            --model claude-opus-5-5
-            --max-turns 40
+            --model claude-sonnet-5-5
+            --max-turns 25
             --allowedTools "Bash(gh:*),Bash(git:*),Read,Grep,Glob"
 
   digest:

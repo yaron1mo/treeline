@@ -95,7 +95,7 @@ jobs:
           $start = Get-Date
           $last = "$env:RUNNER_TEMP\codex-last.md"
           $ev = "$env:RUNNER_TEMP\codex-events.jsonl"
-          $opts = @('-m', $env:CODEX_MODEL, '-c', 'model_reasoning_effort=high', '--dangerously-bypass-approvals-and-sandbox', '--json', '--output-last-message', $last)
+          $opts = @('-m', $env:CODEX_MODEL, '-c', "model_reasoning_effort=$(if ($env:CODEX_EFFORT) { $env:CODEX_EFFORT } else { 'medium' })", '--dangerously-bypass-approvals-and-sandbox', '--json', '--output-last-message', $last)
           Get-Content "$env:RUNNER_TEMP\codex-task.md" -Raw | codex exec @opts - | Tee-Object -FilePath $ev | Out-Null
           $code = $LASTEXITCODE
           $cont = "Continue the same task on branch $env:BRANCH. Read the PR checklist. Do the next open item, then the next, until all items are done. Commit and push after each item. Write a final answer only when all items are done, or for a design decision, or when a tool is broken (start it with NOT COMPLETE)."

@@ -1,3 +1,5 @@
+2026-12-14 — [claude] agents — Cut token use: dispatcher is now a script without an AI model (tools/office/dispatch.py, starts agents by workflow_dispatch; design-task can be started that way too); specs, review, @claude and claude-task on Sonnet with lower turn limits; Codex reasoning medium; chat-size rules in cto.md (Yaroslav).
+
 2026-12-08 — [claude] agents — Rewrite status.md as a full handover (decisions, waiting items, running work, web demo, infrastructure); old entries moved to status-archive-2026-12.md. cto.md: new section 0 "Session size" (#218).
 
 2026-12-08 — [claude] vision — Defenders are undead skeleton soldiers in modern military style (Yaroslav). Council #215 started (Astra, Mistral #217); Stage 1 runs as #216.
