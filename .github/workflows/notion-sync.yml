@@ -1,0 +1,70 @@
+name: Notion weekly sync
+# Weekly Notion update (Yaroslav, 2026-12-14). GitHub is the single source of truth; Notion only shows the roadmap.
+# Agents do not write to Notion any more. Once a week the cheapest model (Haiku) reads the GitHub issues and PRs of the
+# last 7 days and updates the Notion Tasks database (status of the current tasks) and writes one weekly review.
+# Needs the secret NOTION_TOKEN (a Notion internal integration that has access to the Treeline pages).
+# Without the secret, the job stops at once (no tokens).
+on:
+  schedule:
+    - cron: '23 7 * * 1'   # Monday 07:23 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - name: Check the secret
+        id: secret
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "No NOTION_TOKEN secret: skip"; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.ok == 'true'
+      - name: Week summary from GitHub (script, no AI model)
+        if: steps.secret.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          {
+            echo "# Issues changed since $since"
+            gh api --paginate "repos/${{ github.repository }}/issues?state=all&since=$since&per_page=100" \
+              --jq '.[] | select(.pull_request | not) | "#\(.number) [\(.state)] \(.title) | labels: \([.labels[].name] | join(",")) | \(.html_url)"'
+            echo
+            echo "# Pull requests changed since $since"
+            gh api --paginate "repos/${{ github.repository }}/issues?state=all&since=$since&per_page=100" \
+              --jq '.[] | select(.pull_request) | "PR #\(.number) [\(.state)\(if .pull_request.merged_at then ", merged" else "" end)] \(.title) | \(.html_url)"'
+          } > "$RUNNER_TEMP/week.md"
+          wc -l "$RUNNER_TEMP/week.md"
+          cp "$RUNNER_TEMP/week.md" week.md
+      - uses: anthropics/claude-code-action@v1
+        if: steps.secret.outputs.ok == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You update Notion for the Treeline team once a week. Do not read repo files other than week.md.
+            week.md has the GitHub issues and PRs that changed in the last 7 days. GitHub is the source of truth.
+            1. Notion Tasks database id 40fa28a48f9a81af8ecadaee889bb1f4. Read its schema once. For each task that
+               matches an issue in week.md (by issue number or link in the task, else by title), set Status:
+               open issue with in-progress or agent:* label = "In progress"; label needs:yaroslav = "Blocked";
+               closed issue or merged PR = "Needs verification" with the link in Evidence and today in Last checked.
+               Never set "Done" (only Yaroslav does that). Do not create tasks for small steps.
+            2. On the page "10 — Strategy & Roadmap" (id 422a28a48f9a81b7bd16edad1fb62d4a), add one section at the
+               end: "Weekly review <date>": done (max 8 lines), in progress, blocked / waits for Yaroslav. Short, with links.
+            Write in ASD-STE100. Do not change anything on GitHub.
+          claude_args: |
+            --model ${{ vars.NOTION_MODEL || 'claude-haiku-5-5' }}
+            --max-turns 30
+            --mcp-config '{"mcpServers":{"notion":{"command":"npx","args":["-y","@notionhq/notion-mcp-server"],"env":{"NOTION_TOKEN":"${{ secrets.NOTION_TOKEN }}"}}}}'
+            --allowedTools "Read,mcp__notion"

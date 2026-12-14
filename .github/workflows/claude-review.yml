@@ -1,19 +1,25 @@
 name: Claude review
 # Agent office, stage 0 (2026-11-26). Claude reviews each pull request from a mistral/** or codex/** branch when it opens
-# or becomes ready. For a new review after changes, write "@claude review" in a PR comment (workflow claude.yml).
+# or becomes ready. A new review after changes: the dispatcher starts this workflow with workflow_dispatch (input pr)
+# when the PR has new commits after the last Claude review (2026-12-14). By hand: "@claude review" in a PR comment.
 # Auth: the CLAUDE_CODE_OAUTH_TOKEN secret (Yaroslav's Claude subscription, `claude setup-token`). No API billing.
 # Rules: docs/agents/office.md.
 on:
   pull_request:
     types: [opened, ready_for_review, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR number (new review after changes)'
+        required: true
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.event.pull_request.number || inputs.pr }}
   cancel-in-progress: true
 
 jobs:
   review:
-    if: (startsWith(github.head_ref, 'mistral/') || startsWith(github.head_ref, 'codex/') || startsWith(github.head_ref, 'design/')) && !github.event.pull_request.draft
+    if: github.event_name == 'workflow_dispatch' || ((startsWith(github.head_ref, 'mistral/') || startsWith(github.head_ref, 'codex/') || startsWith(github.head_ref, 'design/')) && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -33,8 +39,8 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
-            You are Claude, CTO of the Treeline team. Review pull request #${{ github.event.pull_request.number }}
-            (branch ${{ github.head_ref }} into ${{ github.base_ref }}) in ${{ github.repository }}.
+            You are Claude, CTO of the Treeline team. Review pull request #${{ github.event.pull_request.number || inputs.pr }}
+            in ${{ github.repository }}. Get the branches with gh pr view. ${{ github.event_name == 'workflow_dispatch' && 'This is a new review after changes: read your last review and check only the new commits (gh pr diff, git log). Do gh pr checkout first.' || '' }}
             Follow docs/agents/office.md, section "Review". Read AGENTS.md and the task spec of the author
             (docs/agents/mistral.md for mistral/**, the linked issue for codex/**, docs/agents/designer.md for design/**: check only that the proposal can be built and measured; the design decision is Yaroslav's). Write in ASD-STE100.
           claude_args: |

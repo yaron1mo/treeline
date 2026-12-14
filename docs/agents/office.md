@@ -24,7 +24,7 @@ The agents do not call each other directly. They write on GitHub (issues, labels
 | `agent:mistral`, `agent:codex` | Start the agent on this issue now. The workflow removes the label when the run ends | Dispatcher, Claude, Yaroslav |
 | `agent:design` | Start the designer agent (Sonnet) on this issue | Claude, dispatcher, Yaroslav |
 | `agent:claude` | This issue is for Claude | Anyone |
-| `needs-spec` | The task has no full spec yet. Claude (Opus) writes it in the next dispatcher run | Dispatcher, Yaroslav |
+| `needs-spec` | The task has no full spec yet. Claude (Sonnet) writes it in the next dispatcher run (at most 2 per run) | Dispatcher, Yaroslav |
 | `in-progress` | An agent works on this issue now | The workflow |
 | `needs:yaroslav` | A design decision, missing information (story, art direction) or a stop. Agents do not continue. Telegram message | Any agent |
 | `ready-to-merge` | Claude approved the PR. The auto-merge workflow merges it when the checks pass | Claude |
@@ -46,8 +46,8 @@ Do not merge by hand. Do not change the PR branch in a review. Do not read or pr
 
 ## 4. Limits
 
-- Claude: at most 40 turns per run, 40 minutes per run.
-- Mistral: one task at a time, at most 200 turns, 230 minutes per run.
+- Claude (Sonnet by default): review 20 turns, `@claude` 25, specs 25, Claude task 80. Art workflows: model from the repo variable `ART_MODEL` (default Sonnet; set it to an Opus id only to test). Notion sync: Haiku, 30 turns.
+- Mistral: at most 200 turns, 230 minutes per run.
 - At most 3 review rounds per PR. Then Yaroslav decides.
 - Daily token limits (Yaroslav, 2026-11-26): Claude 18% and Codex 19% of the weekly limit per day. The subscriptions do not show this percent to scripts. Stage 3 counts the tokens of each run for 1 week, compares them with the percent in the apps, and then sets the daily limits in tokens. Note: 18% per day for 7 days is 126% of a week.
 
@@ -58,17 +58,18 @@ Do not merge by hand. Do not change the PR branch in a review. Do not read or pr
 | 0 | Claude review on PRs; `@claude` in comments; labels | Works (2026-11-26) |
 | 1 | Mistral on the label `agent:mistral` (self-hosted runner) | Works (2026-11-27) |
 | 2 | Codex on the label `agent:codex` (second runner on the same computer) | Works (2026-11-27) |
-| 3 | Dispatcher (Sonnet, every 3 hours), spec writer (Opus), auto-merge, Telegram | Files ready (2026-11-27) |
+| 3 | Dispatcher (script, every 3 hours), spec writer (Sonnet), auto-merge, Telegram | Works (script since 2026-12-14) |
 | 4 | Token counts per day and daily limits | Not started |
 
 ## 6. Dispatcher
 
-The `Dispatcher` workflow runs every 3 hours (and by hand). Model: Sonnet. Rules: `docs/agents/dispatcher.md`.
-When open issues have `needs-spec`, the same workflow then starts Claude (Opus) to write the specs.
+The `Dispatcher` workflow runs every 3 hours (and by hand). It is a script without an AI model (`tools/office/dispatch.py`). Rules: `docs/agents/dispatcher.md`.
+It also starts a new Claude review when an agent PR has new commits after the last review (at most 2 per run, at most 3 reviews per PR).
+When open issues have `needs-spec`, the same workflow then starts Claude (Sonnet) to write the specs.
 
 ## 6a. Watchdog
 
-The `Watchdog` workflow runs every 20 minutes without an AI model. It restarts a Mistral or Codex run that failed, or that runs for more than 70 minutes with no push to the agent branch for 50 minutes (cancel, then start again with `workflow_dispatch`). At most 3 restarts per issue in 24 hours; then `needs:yaroslav`. Inside a Mistral run, Vibe is retried up to 4 times with a 3-minute pause when it fails (high demand).
+The `Watchdog` workflow runs every 20 minutes without an AI model. It checks the newest run of each issue from the last 24 hours. It restarts a Mistral or Codex run that failed, or that runs for more than 70 minutes with no push to the agent branch for 50 minutes (cancel, then start again with `workflow_dispatch`). At most 3 restarts per issue in 24 hours; then `needs:yaroslav`. A run that says "not complete" continues at most 2 times in 24 hours. After a Codex usage limit, it does not restart Codex for 6 hours (Claude has the issue). Inside a Mistral run, Vibe is retried up to 4 times with a 3-minute pause when it fails (high demand).
 
 ## 6b. Codex runs: one branch, one session
 
@@ -98,7 +99,9 @@ The `Auto-merge` workflow merges a PR when all these conditions are true:
 - Claude (`claude[bot]`) added `ready-to-merge`.
 - The PR is from `mistral/**` or `codex/**` into `codex/playable-steppe-patch-integration`.
 - The PR has no `needs:yaroslav` label.
-- All checks of the PR pass.
+- All checks of the PR pass. If checks are still pending after 50 minutes, it does not merge.
+
+When the PR changes game data (units, armour, stop, battle rules, obstacles, fields), Auto-merge starts `Model refit`.
 
 Nothing merges into `main` without Yaroslav.
 

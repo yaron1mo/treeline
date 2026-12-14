@@ -82,7 +82,7 @@ jobs:
             Yaroslav's words and say "Claude decision". Post ONE issue comment that starts with "## Answers (Claude)".
             ASD-STE100. Do not change files.
           claude_args: |
-            --model claude-opus-5-5
+            --model ${{ vars.ART_MODEL || 'claude-sonnet-5-5' }}
             --max-turns 30
             --allowedTools "Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue list:*),Read,Grep,Glob"
         env:
@@ -166,7 +166,7 @@ jobs:
             Her instructions are in _astra/prompt.md. The issue text is in _astra/issue.md (the instructions name it by a
             Windows temp path). Follow the instructions exactly. Write ONLY the spec to the file _astra/spec.md. Do not post comments.
           claude_args: |
-            --model claude-opus-5-5
+            --model ${{ vars.ART_MODEL || 'claude-sonnet-5-5' }}
             --max-turns 60
             --allowedTools "Read,Write,Grep,Glob"
       - name: Post the spec

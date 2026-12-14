@@ -19,6 +19,7 @@ jobs:
       contents: write
       pull-requests: write
       checks: read
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
@@ -31,8 +32,24 @@ jobs:
             if echo "$b" | grep -q pending; then sleep 30; continue; fi
             break
           done
+          # Still pending after 50 minutes: do not merge (before 2026-12-14 the loop ended and the PR merged anyway).
+          if echo "$b" | grep -q pending; then
+            gh pr comment "$PR" --repo "$REPO" --body "Auto-merge stopped: checks still pending after 50 minutes. Remove and add \`ready-to-merge\` again to retry."
+            exit 1
+          fi
           if echo "$b" | grep -qE 'fail|cancel'; then
             gh pr comment "$PR" --repo "$REPO" --body "Auto-merge stopped: a check failed. See \`gh pr checks\`."
             exit 1
           fi
           gh pr merge "$PR" --repo "$REPO" --merge
+      - name: Start the model refit when game data changed
+        # A merge with GITHUB_TOKEN does not start push workflows, so the push trigger of model-refit.yml never ran
+        # after an auto-merge (2026-12-14). Start it here for the same data files.
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          if echo "$files" | grep -qE '^(unity/Assets/Data/(units|armour|stop|battle_rules|obstacles)\.csv|tools/balance/stop\.csv|unity/Assets/Resources/Fields/)'; then
+            gh workflow run model-refit.yml --repo "$REPO" --ref codex/playable-steppe-patch-integration
+            echo "model refit started"
+          else
+            echo "no game data change"
+          fi
