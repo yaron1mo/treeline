@@ -1,0 +1,23 @@
+{
+  "duration_ms": [90, 60, 90, 60, 90, 60, 90, 60],
+  "straight": [
+    {"frame": 0, "weapon": [0, 0], "headgear": [0, 0]},
+    {"frame": 1, "weapon": [1, 1], "headgear": [1, 2]},
+    {"frame": 2, "weapon": [1, 0], "headgear": [1, 2]},
+    {"frame": 3, "weapon": [0, -1], "headgear": [0, 1]},
+    {"frame": 4, "weapon": [-1, 0], "headgear": [0, 1]},
+    {"frame": 5, "weapon": [-1, 1], "headgear": [-1, 2]},
+    {"frame": 6, "weapon": [-1, 0], "headgear": [-1, 2]},
+    {"frame": 7, "weapon": [0, -1], "headgear": [0, 1]}
+  ],
+  "diagonal": [
+    {"frame": 0, "weapon": [0, 0], "headgear": [0, 0]},
+    {"frame": 1, "weapon": [1, 1], "headgear": [1, 2]},
+    {"frame": 2, "weapon": [1, 0], "headgear": [1, 2]},
+    {"frame": 3, "weapon": [0, -1], "headgear": [0, 1]},
+    {"frame": 4, "weapon": [-2, 0], "headgear": [0, 1]},
+    {"frame": 5, "weapon": [-1, 1], "headgear": [-1, 2]},
+    {"frame": 6, "weapon": [-1, 0], "headgear": [-1, 2]},
+    {"frame": 7, "weapon": [0, -1], "headgear": [0, 1]}
+  ]
+}
