@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Changed the west view of `buggy` to show both pigs and 2 wheels in 1 row. The lowest west IoU is 0.93905.
 2026-12-15 — [codex] art — Gave `recon_uav` a red nose to show its heading. All 4 aircraft use the correct yaw angles.
 2026-12-15 — [codex] art — Saved the camera decision and linked the 50° procedure from the first vehicle test.
 2026-12-15 — [codex] art — Recorded the 50° camera, game files, art sources and steps to add a vehicle.

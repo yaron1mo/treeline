@@ -2,9 +2,11 @@
 
 ![straight](layers/straight/pose.png) ![diagonal](layers/diagonal/pose.png) ![side](layers/side/pose.png)
 
-Each pig has a separate layer. The buggy carries a canvas pack. I used the [second drawing](source/side.png) for the side view. I kept the heads from the first drawing. The [second prompt](source/side.txt) uses the side guide and the first drawing. Its output ID is `exec-58788dbd-afa9-4329-b274-bf41e0b84013`.
+The [west view](source/side.png) shows 2 wheels in 1 row. Both pigs look left. Each pig has a separate layer. The [3D model](source/model.py) puts 1 seat forward in this view to show both faces. The other 2 views keep the original seats.
 
-Use the [metadata](meta.json) to place the layers. Each frame measures 120 × 120 px. Play the 4 frames at 12 fps. The wheels touch row 94.
+The [west prompt](source/side.txt) uses the [west guide](guide/side.png) at 8× and the [M4 reference](../../attack-vehicles/lineup-phone.png). The output ID is `exec-c1497fbb-8541-4fab-b676-db45ecd50f43`.
+
+Use the [metadata](meta.json) to place the layers. Each frame measures 120 × 120 px. Play the 4 frames at 12 fps. The wheels touch row 94. Use (60, 82) for the west pivot.
 
 ## Outline check
 
@@ -20,13 +22,13 @@ All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.9098
 | `diagonal_1` | 0.92169 |
 | `diagonal_2` | 0.93499 |
 | `diagonal_3` | 0.93073 |
-| `side` | 0.93039 |
-| `side_1` | 0.92099 |
-| `side_2` | 0.93039 |
-| `side_3` | 0.92807 |
+| `side` | 0.97472 |
+| `side_1` | 0.94289 |
+| `side_2` | 0.97472 |
+| `side_3` | 0.93905 |
 
 ## Source and cost
 
 The built-in OpenAI image tool drew the [M4 sheet](source/redraw.png). It used the [3D guide](guide/sheet.png) and the [style reference](../../attack-vehicles/lineup-phone.png). See the [prompt](source/prompt.txt), [model](source/model.py) and [pixel settings](source/layout.json).
 
-The output ID is `exec-55a445b5-538c-43b1-b43d-1a78a7d82636`. The initial work took about 3 min. The extra cost was $0. I used no PixelLab, fal or Meshy jobs.
+The first output ID is `exec-55a445b5-538c-43b1-b43d-1a78a7d82636`. The first sheet took about 3 min. The 2 west drawings took about 2 min. The extra cost was $0. I used no PixelLab, fal or Meshy jobs.
