@@ -4,7 +4,9 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
-- 2026-12-15 **Rifleman** — Keep the rear views. Use the old light skin colour, a short face, separate eyebrows and a closed mouth. Compare the 3 expressions before a change to the final files. (source: chat)
+- 2026-12-15 **Rifleman** — Start with 3 new human defenders. Keep the face wider than its height. Keep the chin clear of the collar. Wait for a selection before work on the rear views. (source: chat)
+- 2026-12-15 **Dropped** — Yaroslav rejected the scared face, the "ape" face and V1 to V3. He said, "the faces are too stretched, not real. Redo it completely, from scratch." (source: chat)
+- 2026-12-15 **Rifleman** — ~~Keep the rear views. Use the old light skin colour, a short face, separate eyebrows and a closed mouth. Compare the 3 expressions before a change to the final files.~~ → replaced 2026-12-15 (source: chat)
 - 2026-12-15 **Dropped** — The second rifleman face was too dark. The jaw extended too far forward. The eyebrows looked like one line. (source: chat)
 - 2026-12-15 **Infantry defenders** — Use marksman B with the skull print, live eyes and gloves. Give the young rifleman a calm, serious face ~~and a firm jaw~~ → replaced 2026-12-15. Keep the sniper and machine gunner. In the north view, show only the muzzle above the helmet, a little to the right. Turn the tip with the figure in the northwest view. (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav said that marksman A looked like a "blue face". Keep A and C for reference only. Remove the scared expression and the colour on the cheeks of the rifleman. (source: chat)

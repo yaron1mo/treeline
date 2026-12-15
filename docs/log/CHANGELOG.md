@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Recorded the rejection of the old rifleman faces. Saved the 3 new concepts for review.
 2026-12-15 — [codex] art — Compared the 3 new riflemen with marksman B and the sniper at 1×, 2× and 4×. Checked all 75 images on the sheets.
 2026-12-15 — [codex] art — Reduced the 3 new studies to 9 sprites. Drew the eyes, cheeks and kit with the M4 palette. All 9 outlines pass the guide check.
 2026-12-15 — [codex] art — Made 3 new rifleman studies. Used the 3D guides for the camera angle and 4 approved units for the style.
