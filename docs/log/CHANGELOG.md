@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Drew 8 frames for each view of `armoured_recruit`. Kept the slow steps and the 1200 ms cycle.
 2026-12-15 — [codex] art — Matched both heads and the loose olive helmet to `recruit`. Added the 4× comparison for the new padded vest.
 2026-12-15 — [codex] art — Saved the first 2 poses, layers, loose helmet and walks for `armoured_recruit` in `source/old/`.
 2026-12-15 — [codex] art — Gave `modern_tank` an angular turret, a mesh screen, side skirts and dark camouflage. All 204 outlines pass.
