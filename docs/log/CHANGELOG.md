@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added 5 source sheets for the M4 vehicle test. The empty vehicles supply the pixels behind the crew and cargo. See docs/design/visual/attack-vehicles/.
 2026-12-15 — [codex] art — Added 8 walk frames per view for 5 infantry attackers. The body strips and offsets let artists change the gear. All 80 stacks match. See docs/design/visual/attack-infantry/.
 2026-12-14 — [codex] art — Added 2 M4 views for each of 5 infantry attackers. All 10 layer stacks match the sprites. See docs/design/visual/attack-infantry/.
 2026-12-14 — [codex] art — Stage 1 compared five recruit methods and head hits in docs/design/visual/style-test/astra/ with an offline blind viewer, models and repeatable layer checks.
