@@ -30,21 +30,21 @@
   "layers": {
     "straight": [
       "hull",
+      "pack",
       "crew",
-      "wheel",
-      "pack"
+      "wheel"
     ],
     "diagonal": [
       "hull",
+      "pack",
       "crew",
-      "wheel",
-      "pack"
+      "wheel"
     ],
     "side": [
       "hull",
+      "pack",
       "crew",
-      "wheel",
-      "pack"
+      "wheel"
     ]
   },
   "iou": {

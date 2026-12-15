@@ -54,13 +54,13 @@
     "diagonal_full": 0.96669,
     "side": 0.97976,
     "side_full": 0.97976,
-    "turret_s": 0.91567,
-    "turret_sw": 0.9064,
-    "turret_w": 0.90588,
-    "turret_nw": 0.93353,
-    "turret_n": 0.91211,
-    "turret_ne": 0.92385,
-    "turret_e": 0.90607,
-    "turret_se": 0.92213
+    "turret_s": 0.9256,
+    "turret_sw": 0.90875,
+    "turret_w": 0.90625,
+    "turret_nw": 0.93756,
+    "turret_n": 0.92069,
+    "turret_ne": 0.92415,
+    "turret_e": 0.90732,
+    "turret_se": 0.92701
   }
 }

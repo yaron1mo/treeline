@@ -1,4 +1,4 @@
-﻿# Transport helicopter
+# Transport helicopter
 
 ![straight](layers/straight/pose.png) ![diagonal](layers/diagonal/pose.png) ![side](layers/side/pose.png)
 
@@ -8,7 +8,7 @@ Use the [metadata](meta.json) to place the layers. Each frame measures 336 × 33
 
 ## Outline check
 
-All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.91834. The check measures the body and all 4 frames in each view.
+All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.91834. The check includes all 4 frames in each view.
 
 | View | IoU |
 | --- | ---: |
@@ -32,4 +32,4 @@ All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.9183
 
 The built-in OpenAI image tool drew the [M4 sheet](source/redraw.png). It used the [3D guide](guide/sheet.png) and the [style reference](../../attack-vehicles/lineup-phone.png). See the [prompt](source/prompt.txt), [model](source/model.py) and [pixel settings](source/layout.json).
 
-The output ID is `exec-85afb7e4-ded2-41bf-ae34-314fc33bc1bc`. The work took about 1 min. The extra cost was $0. I used 0 PixelLab, fal or Meshy jobs.
+The output ID is `exec-85afb7e4-ded2-41bf-ae34-314fc33bc1bc`. The initial work took about 1 min. The extra cost was $0. I used no PixelLab, fal or Meshy jobs.

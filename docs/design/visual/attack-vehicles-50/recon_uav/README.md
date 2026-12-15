@@ -1,4 +1,4 @@
-﻿# Scout plane
+# Scout plane
 
 ![straight](layers/straight/pose.png) ![diagonal](layers/diagonal/pose.png) ![side](layers/side/pose.png)
 
@@ -8,7 +8,7 @@ Use the [metadata](meta.json) to place the layers. Each frame measures 96 × 96 
 
 ## Outline check
 
-All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.94844. The check measures the body and all 4 frames in each view.
+All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.94844. The check includes all 4 frames in each view.
 
 | View | IoU |
 | --- | ---: |
@@ -32,4 +32,4 @@ All views use 50° above the ground. The limit is 0.85. The lowest IoU is 0.9484
 
 The built-in OpenAI image tool drew the [M4 sheet](source/redraw.png). It used the [3D guide](guide/sheet.png) and the [style reference](../../attack-vehicles/lineup-phone.png). See the [prompt](source/prompt.txt), [model](source/model.py) and [pixel settings](source/layout.json).
 
-The output ID is `exec-22db2ff1-32ea-403d-b760-a2a4d9e8ee6c`. The work took about 2 min. The extra cost was $0. I used 0 PixelLab, fal or Meshy jobs.
+The output ID is `exec-22db2ff1-32ea-403d-b760-a2a4d9e8ee6c`. The initial work took about 2 min. The extra cost was $0. I used no PixelLab, fal or Meshy jobs.

@@ -14,22 +14,63 @@ function inside(x,y,shape){
   }
   return yes
 }
-function split(pic,parts,origin,key){
+function backing(name,layer,pic,x,y,options){
+  // Draw a recessed seat, an empty socket or the deck under the loose part.
+  const [l,t,w,h]=options.box
+  const dx=x-l,dy=y-t
+  const edge=[[-1,0],[1,0],[0,-1],[0,1]].some(([u,v])=>!get(layer,x+u,y+v))
+  if(name.startsWith('crew')){
+    if(options.bike){
+      const [u,v]=[x-options.origin[0],y-options.origin[1]]
+      const view=options.view
+      // The pack and saddle continue behind the rider.
+      const back=view===0?v-4:view===1?v-.65*(u-24)-3:99
+      if(view!==2 && back>=0 && back<=8 && (view===0?u>=2&&u<=26:u>=23)){
+        if(back<1||back>=7)return pal[0]
+        if([8,9,20,21,28,29].includes(u))return pal[3]
+        return pal[back<3?28:back<6?27:25]
+      }
+      const seat=view===0?u>=6&&u<=22&&v>=12:view===1?u>=13&&v>=13&&u+v>=31:v>=20
+      if(!seat&&v<19)return 0
+      if(edge||v===12||v===19)return pal[0]
+      return pal[v<16?4:v<21?2:1]
+    }
+    const a=dx/w,b=dy/h
+    if(edge||a<.13||a>.87||b<.14||b>.87)return pal[0]
+    if(a<.22||b<.22)return pal[4]
+    if(a>.77||b>.76)return pal[1]
+    return pal[b<.48?3:b<.6?1:2]
+  }
+  if(name==='wheel'||name==='track_shoe'){
+    if(dy>h*.55)return 0
+    return pal[dy<h*.2?1:0]
+  }
+  if(name==='road_wheel'||name==='hatch')return pal[edge?2:dy<h*.6?0:1]
+  if(edge||!get(pic,x-1,y)||!get(pic,x+1,y))return pal[0]
+  if(dy===1||dx===1)return pal[11]
+  if(dy>=h-3||dx>=w-3)return pal[8]
+  return pal[(dx*13+dy*23)%37===1?10:9]
+}
+function split(pic,parts,origin,key,bike=false,view=0){
   const layers={[key]:copy(pic)}
   for(const [name,shape] of Object.entries(parts)){
     const layer=layers[name]=blank(pic.width)
     each(layers[key],(x,y,c)=>{
       if(!c||!inside(x-origin[0],y-origin[1],shape))return
       put(layer,x,y,c)
-      const under=name.includes('wheel')||name.includes('hatch')?0:name.includes('crew')?2:9
-      put(layers[key],x,y,pal[under])
+    })
+    const options={box:bounds(layer),bike,origin,view}
+    each(layer,(x,y,c)=>{
+      if(c)put(layers[key],x,y,backing(name,layer,pic,x,y,options))
     })
     if(!bounds(layer)[2] || bounds(layer)[2]<0)throw Error('Empty '+name)
   }
   return layers
 }
 function movement(layers,layout,view,bob,n){
-  const base=layers.hull, [l,t,w,h]=bounds(base)
+  const base=blank(n)
+  for(const p of Object.values(layers))blit(base,p)
+  const [l,t,w,h]=bounds(base)
   const bottom=new Int32Array(n)
   each(base,(x,y,c)=>{if(c)bottom[x]=y})
   const strips={},full=blank(n*4,n)
@@ -52,11 +93,11 @@ function movement(layers,layout,view,bob,n){
             if((phase&3)===0)c=pal[37]
             else if((phase&3)===1)c=pal[0]
           }
-          if(wheel && (key==='hull'||key.includes('wheel'))){
+          if(wheel && (key==='hull'||key.includes('wheel')) && !(key==='hull' && layers.wheel && get(layers.wheel,x,sy))){
             const [cx,cy,a,b]=wheel,X=(u-cx)/a,Y=(y-t-cy)/b
             const r=Math.hypot(X,Y)
-            if(r<.71&&r>.35&&view>0){
-              if(Math.cos(Math.atan2(Y,X)+f*Math.PI/2)>.78)c=pal[12]
+            if(r<.56&&r>.27&&view>0){
+              if(Math.cos(Math.atan2(Y,X)+f*Math.PI/2)>.80)c=pal[11]
               else if(Math.cos(Math.atan2(Y,X)+f*Math.PI/2)<-.82)c=pal[8]
             }else if(r>.76 && r<.98 && (view===0?y-f:Math.floor(6*Math.atan2(Y,X))+f)%4===0)c=pal[33]
           }
@@ -98,7 +139,7 @@ function build(id){
     const pivot=meta.hull_pivot[name]=(data.points.pivot||data.offset).map(round)
     let loop
     if(air)loop=require('./flight.cjs')(pic,cfg,i,data,id)
-    else loop=movement(split(pic,cfg.parts[i],bounds(pic),'hull'),cfg,i,bob,n)
+    else loop=movement(split(pic,cfg.parts[i],bounds(pic),'hull',id==='motorbike',i),cfg,i,bob,n)
     const {full,strips}=loop
     meta.layers[name]=Object.keys(strips)
     for(const [k,p] of Object.entries(strips))save(id+'/layers/'+name+'/'+k,p)

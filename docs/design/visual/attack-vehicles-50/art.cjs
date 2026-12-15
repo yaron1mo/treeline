@@ -80,7 +80,6 @@ const views=['straight','diagonal','side']
 function draw(id){
   const spec=json(id+'/guide/camera'), src=read(id+'/source/redraw'), n=spec.size
   const settings=json(id+'/source/layout')
-  const pieces=components(src)
   const sheet=blank(3*146,settings.crops.length>3?400:140)
   const poses={}
   Object.keys(spec.views).forEach((name,i)=>{
@@ -108,7 +107,7 @@ function draw(id){
         const tip=u>end-5
         const w=r+(tip?.7:0)
         if(u>end || Math.abs(v)>w){
-          if(u>=start+1||Math.abs(v)<r+4)put(p,x,y,0)
+          if(u>start+3 || (u>=start && Math.abs(v)<r+3))put(p,x,y,0)
           return
         }
         const t=v*((uy-ux)>=0?1:-1)

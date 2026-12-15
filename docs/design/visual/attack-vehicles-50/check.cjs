@@ -40,13 +40,20 @@ function verify(id){
       const img=frame(p,f),[l,t,w,h]=bounds(img)
       frames.add(require('node:crypto').createHash('sha256').update(img.data).digest('hex'))
       if(m.flight_height_px)test(v+'_'+f,img,require('./art.cjs').mask(g+v+'_'+f+'_mask'))
-      else assert.equal(t+h-1,m.ground_contact_row,v+' contact '+f)
+      else {
+        assert.equal(t+h-1,m.ground_contact_row,v+' contact '+f)
+        if(f)results[v+'_'+f]=iou(img,read(g+v))
+      }
       assert(l>0&&t>0&&l+w<n&&t+h<n,v+' margin')
       for(const [d,part] of Object.entries(turrets)){
         const dx=m.hull_pivot[v][0]-m.turret_pivot[0],dy=m.hull_pivot[v][1]-m.turret_pivot[1]+m.body_y[f]
         const [x,y,a,b]=bounds(part)
         assert(x+dx>=0&&y+dy>=0&&x+dx+a<=n&&y+dy+b<=n,d+' clips on '+v)
         fits++
+        if(f&&d===['s','sw','w'][i]){
+          const q=blit(read(g+v),read(g+'turret_'+d),dx,dy-m.body_y[f])
+          results[v+'_full_'+f]=iou(blit(img,part,dx,dy),q)
+        }
         if(!f&&d===['s','sw','w'][i]){
           blit(pose,part,dx,dy)
           blit(guide,read(g+'turret_'+d),dx,dy)
@@ -63,11 +70,16 @@ function verify(id){
     each(p,(x,y,c)=>alpha.add(c&255))
     assert(alpha.size>8&&Math.max(...alpha)<160&&alpha.has(0))
   }
+  for(const [k,s] of Object.entries(results))assert(s>=.85,id+' '+k+' '+s)
   console.log(id,Math.min(...Object.values(results)),Object.keys(results).length,'outlines, 12 frames,',fits,'turret placements')
   return results
 }
 if(require.main===module){
   const ids=process.argv.slice(2)
-  for(const id of ids.length?ids:fs.readdirSync('.').filter(k=>fs.existsSync(k+'/meta.json')))verify(id)
+  const rows=['unit,view,iou']
+  for(const id of ids.length?ids:fs.readdirSync('.').filter(k=>fs.existsSync(k+'/meta.json'))){
+    for(const [k,s] of Object.entries(verify(id)))rows.push([id,k,s.toFixed(5)].join(','))
+  }
+  if(!ids.length)fs.writeFileSync('results.csv',rows.join('\n')+'\n')
 }
 module.exports=verify
