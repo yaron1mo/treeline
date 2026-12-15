@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Gave `recon_uav` a red nose to show its heading. All 4 aircraft use the correct yaw angles.
 2026-12-15 — [codex] art — Saved the camera decision and linked the 50° procedure from the first vehicle test.
 2026-12-15 — [codex] art — Recorded the 50° camera, game files, art sources and steps to add a vehicle.
 2026-12-15 — [codex] art — Added the 3 lineups and 2 GIFs. All 32 GIF frames match the game files.
