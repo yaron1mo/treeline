@@ -4,15 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-14 at 20:45 UTC by Astra.
+Updated on 2026-12-15 at 00:15 UTC by Astra.
 
-## TREELINE SAVE — 2026-12-14 20:45 — codex
+## TREELINE SAVE — 2026-12-15 00:15 — codex
 
-- **Decisions** — Yaroslav chose the normal M4 recruit. It had the label B in the blind test.
-- **Tasks** — All 5 infantry attackers are ready for review on `codex/attack-infantry-b`. Keep the commits local.
-- **Facts** — The [phone preview](../design/visual/attack-infantry/lineup-phone.png) shows both views. The [check](../design/visual/attack-infantry/check.py) confirms 0 different pixels for all 10 stacks. The 10 new sheets cost $0 extra. Unity files have no changes.
-- **Dropped** — Yaroslav rejected the alternate face with white eyes.
-- **Open questions** — None for this set.
+- **Decisions** — Yaroslav approved the 10 ready poses for the 5 infantry attackers.
+- **Tasks** — Review the [2× walks](../design/visual/attack-infantry/walk-lineup-phone.gif) or the [4× walks](../design/visual/attack-infantry/walk-lineup.gif). Keep the commits local on `codex/attack-infantry-b`.
+- **Facts** — All 10 walks start with the approved poses. The [check](../design/visual/attack-infantry/check_walk.py) found 0 different pixels in 80 stacks and 12 previews. The extra cost was $0. Unity files have no changes.
+- **Dropped** — No camera change for `armoured_recruit`. The comparison showed no clear angle error.
+- **Open questions** — None for these walks.
 
 ## Owner decisions in force
 See `docs/context/decisions.md` (single list, append-only).
