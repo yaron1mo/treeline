@@ -1,0 +1,61 @@
+{
+  "id": "fpv",
+  "frame_size": 72,
+  "frames": 4,
+  "fps": 16,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "flight_height_px": 20,
+  "hull_pivot": {
+    "straight": [
+      36,
+      36
+    ],
+    "diagonal": [
+      36,
+      36
+    ],
+    "side": [
+      36,
+      36
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "layers": {
+    "straight": [
+      "body",
+      "rotor"
+    ],
+    "diagonal": [
+      "body",
+      "rotor"
+    ],
+    "side": [
+      "body",
+      "rotor"
+    ]
+  },
+  "iou": {
+    "straight": 0.91724,
+    "straight_0": 0.93299,
+    "straight_1": 0.92318,
+    "straight_2": 0.9317,
+    "straight_3": 0.93108,
+    "diagonal": 0.95184,
+    "diagonal_0": 0.94821,
+    "diagonal_1": 0.95773,
+    "diagonal_2": 0.96415,
+    "diagonal_3": 0.95059,
+    "side": 0.96132,
+    "side_0": 0.97055,
+    "side_1": 0.95669,
+    "side_2": 0.96921,
+    "side_3": 0.96447
+  }
+}

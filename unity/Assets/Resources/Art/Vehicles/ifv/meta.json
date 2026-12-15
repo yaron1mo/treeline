@@ -1,0 +1,66 @@
+{
+  "id": "ifv",
+  "frame_size": 176,
+  "frames": 4,
+  "fps": 8,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 140,
+  "hull_pivot": {
+    "straight": [
+      88,
+      79
+    ],
+    "diagonal": [
+      92,
+      78
+    ],
+    "side": [
+      94,
+      102
+    ]
+  },
+  "turret_pivot": [
+    88,
+    88
+  ],
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "pack",
+      "track_shoe"
+    ],
+    "diagonal": [
+      "hull",
+      "pack",
+      "road_wheel"
+    ],
+    "side": [
+      "hull",
+      "pack",
+      "road_wheel"
+    ]
+  },
+  "iou": {
+    "straight": 0.977,
+    "straight_full": 0.977,
+    "diagonal": 0.96669,
+    "diagonal_full": 0.96669,
+    "side": 0.97976,
+    "side_full": 0.97976,
+    "turret_s": 0.9256,
+    "turret_sw": 0.90875,
+    "turret_w": 0.90625,
+    "turret_nw": 0.93756,
+    "turret_n": 0.92069,
+    "turret_ne": 0.92415,
+    "turret_e": 0.90732,
+    "turret_se": 0.92701
+  }
+}

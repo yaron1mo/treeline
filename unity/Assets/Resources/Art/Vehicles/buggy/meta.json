@@ -1,0 +1,58 @@
+{
+  "id": "buggy",
+  "frame_size": 120,
+  "frames": 4,
+  "fps": 12,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 94,
+  "hull_pivot": {
+    "straight": [
+      60,
+      75
+    ],
+    "diagonal": [
+      60,
+      68
+    ],
+    "side": [
+      60,
+      82
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "crew_left",
+      "crew_right",
+      "wheel",
+      "pack"
+    ],
+    "diagonal": [
+      "hull",
+      "crew_left",
+      "crew_right",
+      "wheel",
+      "pack"
+    ],
+    "side": [
+      "hull",
+      "crew_left",
+      "crew_right",
+      "wheel",
+      "pack"
+    ]
+  },
+  "iou": {
+    "straight": 0.92468,
+    "diagonal": 0.93499,
+    "side": 0.97472
+  }
+}

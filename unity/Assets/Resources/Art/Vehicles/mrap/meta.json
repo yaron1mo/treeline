@@ -1,0 +1,55 @@
+{
+  "id": "mrap",
+  "frame_size": 144,
+  "frames": 4,
+  "fps": 12,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 116,
+  "hull_pivot": {
+    "straight": [
+      72,
+      87
+    ],
+    "diagonal": [
+      72,
+      88
+    ],
+    "side": [
+      72,
+      101
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "pack",
+      "hatch",
+      "wheel"
+    ],
+    "diagonal": [
+      "hull",
+      "pack",
+      "hatch",
+      "wheel"
+    ],
+    "side": [
+      "hull",
+      "pack",
+      "hatch",
+      "wheel"
+    ]
+  },
+  "iou": {
+    "straight": 0.96868,
+    "diagonal": 0.96667,
+    "side": 0.97593
+  }
+}

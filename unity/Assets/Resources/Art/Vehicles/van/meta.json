@@ -1,0 +1,55 @@
+{
+  "id": "van",
+  "frame_size": 128,
+  "frames": 4,
+  "fps": 12,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 103,
+  "hull_pivot": {
+    "straight": [
+      64,
+      80
+    ],
+    "diagonal": [
+      64,
+      80
+    ],
+    "side": [
+      64,
+      90
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "pack",
+      "tyre",
+      "wheel"
+    ],
+    "diagonal": [
+      "hull",
+      "pack",
+      "tyre",
+      "wheel"
+    ],
+    "side": [
+      "hull",
+      "pack",
+      "tyre",
+      "wheel"
+    ]
+  },
+  "iou": {
+    "straight": 0.97096,
+    "diagonal": 0.97734,
+    "side": 0.98395
+  }
+}

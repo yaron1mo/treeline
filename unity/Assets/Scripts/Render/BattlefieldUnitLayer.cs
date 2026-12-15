@@ -25,6 +25,8 @@ namespace Treeline.Render
             public int WalkVariant;
             public UnitView View;   // drawn view picked by UnitFacing from the move direction
             public bool Flip;
+            public UnitSpriteAtlas.VehicleArt Vehicle;   // 50° vehicle/aircraft art, null for other units
+            public int TurretDirection;
             public float ShotUntil;
             public SpriteRenderer MuzzleFlash;
             public Vector2 BloodDirection;
@@ -265,11 +267,41 @@ namespace Treeline.Render
                 srShadow.sprite = sr.sprite;
             }
 
+            var vehicle = sprites.Vehicle(unitId);
+            if (vehicle != null)
+            {
+                // 50° art: one pixel size for all attackers; the sprite pivot is the ground point (or the point above it).
+                root.transform.localScale = Vector3.one * InfantryScale;
+                sr.sprite = vehicle.Frame(UnitView.Straight, 0);
+                shape.transform.localPosition = new Vector3(0f, vehicle.FlightHeight, 0f);
+                if (vehicle.Air)
+                {
+                    srShadow.sprite = vehicle.Shadow != null ? vehicle.Shadow : sr.sprite;
+                    srShadow.color = vehicle.Shadow != null ? Color.white : new Color(0.08f, 0.12f, 0.09f, 0.31f);
+                    silhouette.transform.localPosition = Vector3.zero;
+                }
+                else
+                {
+                    srShadow.sprite = sr.sprite;
+                    silhouette.transform.localPosition = new Vector3(0.25f, -0.25f, 0f);
+                }
+                if (turret != null) { Destroy(turret.gameObject); turret = null; }
+                if (vehicle.Turret != null)
+                {
+                    var turretObject = new GameObject("Turret");
+                    turretObject.transform.SetParent(shape.transform, false);
+                    turret = turretObject.AddComponent<SpriteRenderer>();
+                    turret.sprite = vehicle.Turret[0];
+                    turret.sortingOrder = 20;
+                }
+            }
+
             return new Visual {
                 Root = root,
                 Body = sr,
                 Shadow = srShadow,
                 Turret = turret,
+                Vehicle = vehicle,
                 UnitId = unitId,
                 Previous = location,
                 WalkPhase = key * 1.7f,
@@ -277,10 +309,12 @@ namespace Treeline.Render
             };
         }
 
+        const float InfantryScale = 1.3417f;
+
         static float DisplayScale(string id)
         {
             if (id == "recruit" || id == "regular" || id == "special_forces"
-                || id == "armoured_recruit" || id == "commander") return 1.3417f;
+                || id == "armoured_recruit" || id == "commander") return InfantryScale;
             if (id == "old_tank" || id == "modern_tank") return 0.86f;
             if (id == "helicopter" || id == "one_way_drone") return 1.0f;
             if (id == "ifv" || id == "mrap" || id == "van") return 0.72f;
@@ -946,7 +980,40 @@ namespace Treeline.Render
                 else if (visual.MuzzleFlash != null) visual.MuzzleFlash.enabled = false;
             }
             var vehicleSide = sprites.DemoSprite(type + "_side");
-            if (attacking && vehicleSide != null)
+            if (visual.Vehicle != null)
+            {
+                // 50° vehicles and aircraft (2026-12-15): view from the move direction, mirrored for the east side,
+                // move loop at the art fps, turret in 8 world directions on the hull pivot.
+                var art = visual.Vehicle;
+                bool moving = velocity.sqrMagnitude > 0.000001f;
+                if (moving)
+                {
+                    visual.View = UnitFacing.Pick(velocity, true, out visual.Flip);
+                    float a = Mathf.Atan2(velocity.x, velocity.y) * Mathf.Rad2Deg;
+                    visual.TurretDirection = ((Mathf.RoundToInt(a / 45f) % 8) + 8) % 8;
+                    visual.WalkPhase += Time.deltaTime * art.Fps;
+                }
+                else if (art.Air) visual.WalkPhase += Time.deltaTime * art.Fps; // rotors keep turning
+                int frame = Mathf.FloorToInt(visual.WalkPhase);
+                visual.Body.sprite = art.Frame(visual.View, frame);
+                visual.Body.flipX = visual.Flip;
+                visual.Body.transform.localRotation = Quaternion.identity;
+                visual.Root.transform.rotation = Quaternion.identity;
+                if (!art.Air)
+                {
+                    visual.Shadow.sprite = visual.Body.sprite;
+                    visual.Shadow.flipX = visual.Flip;
+                }
+                if (visual.Turret != null)
+                {
+                    var turretSprite = art.Turret[visual.TurretDirection];
+                    if (turretSprite != null) visual.Turret.sprite = turretSprite;
+                    int count = art.BodyY.Length;
+                    float bob = count > 0 ? art.BodyY[((frame % count) + count) % count] : 0f;
+                    visual.Turret.transform.localPosition = new Vector3(0f, bob, 0f);
+                }
+            }
+            else if (attacking && vehicleSide != null)
             {
                 if (velocity.sqrMagnitude > 0.000001f)
                 {

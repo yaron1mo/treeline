@@ -366,6 +366,106 @@ namespace Treeline.Render
             return frames;
         }
 
+        // Attack vehicles and aircraft at the 50° camera (2026-12-15): Art/Vehicles/<id>/meta.json,
+        // unit_<id>_<view>_move.png (square frames in a row), unit_<id>_turret_<dir>.png, unit_<id>_shadow.png.
+        // Same pixel size as the infantry walk. Source: docs/design/visual/attack-vehicles-50/STRUCTURE.md.
+        [Serializable] class VehiclePivots { public int[] straight; public int[] diagonal; public int[] side; }
+        [Serializable] class VehicleMeta
+        {
+            public int frame_size; public float fps; public int flight_height_px;
+            public VehiclePivots hull_pivot; public int[] turret_pivot; public int[] body_y;
+        }
+
+        public sealed class VehicleArt
+        {
+            public float Fps;
+            public bool Air;
+            public float FlightHeight;      // world units
+            public float[] BodyY;           // world units per frame, up is positive
+            public Sprite[][] Move;         // [UnitView][frame]
+            public Sprite[] Turret;         // order: s se e ne n nw w sw; null if no turret
+            public Sprite Shadow;           // aircraft only
+            public Sprite Frame(UnitView view, int frame)
+            {
+                var frames = Move[(int)view] ?? Move[(int)UnitView.Diagonal] ?? Move[(int)UnitView.Straight];
+                return frames[((frame % frames.Length) + frames.Length) % frames.Length];
+            }
+        }
+
+        public static float VehiclePixelsPerUnit => WalkPixelsPerUnit;
+        readonly Dictionary<string, VehicleArt> vehicleArt = new Dictionary<string, VehicleArt>(StringComparer.OrdinalIgnoreCase);
+        static readonly string[] TurretDirections = { "s", "se", "e", "ne", "n", "nw", "w", "sw" };
+
+        public VehicleArt Vehicle(string unitId)
+        {
+            if (vehicleArt.TryGetValue(unitId, out var cached)) return cached;
+            VehicleArt art = null;
+            var json = Resources.Load<TextAsset>("Art/Vehicles/" + unitId + "/meta");
+            if (json != null)
+            {
+                var meta = JsonUtility.FromJson<VehicleMeta>(json.text);
+                string folder = "Art/Vehicles/" + unitId + "/unit_" + unitId + "_";
+                int size = meta.frame_size;
+                art = new VehicleArt
+                {
+                    Fps = meta.fps > 0f ? meta.fps : 8f,
+                    Air = meta.flight_height_px > 0,
+                    FlightHeight = meta.flight_height_px / WalkPixelsPerUnit,
+                    Move = new Sprite[3][],
+                };
+                int[][] pivots = { meta.hull_pivot?.straight, meta.hull_pivot?.diagonal, meta.hull_pivot?.side };
+                for (int v = 0; v < 3; v++)
+                {
+                    var texture = LoadPixelTexture(folder + UnitFacing.Name((UnitView)v) + "_move");
+                    if (texture == null || pivots[v] == null || pivots[v].Length < 2) continue;
+                    int count = Mathf.Max(1, texture.width / size);
+                    var frames = new Sprite[count];
+                    for (int i = 0; i < count; i++)
+                        frames[i] = Sprite.Create(texture, new Rect(i * size, 0, size, size), PixelPivot(pivots[v], size),
+                            WalkPixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    art.Move[v] = frames;
+                }
+                int frameCount = art.Move[0]?.Length ?? 4;
+                art.BodyY = new float[frameCount];
+                for (int i = 0; i < frameCount && meta.body_y != null && i < meta.body_y.Length; i++)
+                    art.BodyY[i] = -meta.body_y[i] / WalkPixelsPerUnit;
+                if (meta.turret_pivot != null && meta.turret_pivot.Length == 2)
+                {
+                    art.Turret = new Sprite[8];
+                    for (int d = 0; d < 8; d++)
+                    {
+                        var texture = LoadPixelTexture(folder + "turret_" + TurretDirections[d]);
+                        if (texture != null)
+                            art.Turret[d] = Sprite.Create(texture, new Rect(0, 0, size, size), PixelPivot(meta.turret_pivot, size),
+                                WalkPixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    }
+                }
+                if (art.Air)
+                {
+                    var texture = LoadPixelTexture(folder + "shadow");
+                    // The shadow is drawn flight_height_px below the body: same pivot, placed on the ground point.
+                    if (texture != null && pivots[0] != null)
+                        art.Shadow = Sprite.Create(texture, new Rect(0, 0, size, size), PixelPivot(pivots[0], size),
+                            WalkPixelsPerUnit, 0, SpriteMeshType.FullRect);
+                }
+                if (art.Move[0] == null && art.Move[1] == null) art = null;
+            }
+            vehicleArt[unitId] = art;
+            return art;
+        }
+
+        static Texture2D LoadPixelTexture(string path)
+        {
+            var texture = Resources.Load<Texture2D>(path);
+            if (texture == null) return null;
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            return texture;
+        }
+
+        // meta.json points use the top-left pixel centre; Unity pivots are normalised from the bottom left.
+        static Vector2 PixelPivot(int[] p, int size) => new Vector2((p[0] + 0.5f) / size, (size - p[1] - 0.5f) / size);
+
         public Sprite TerraFrame(string unitId, string pose, int frame)
         {
             string key = unitId + "_" + pose;
@@ -581,6 +681,15 @@ namespace Treeline.Render
             foreach (var frames in walkViews.Values)
                 if (frames != null) foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
             walkViews.Clear();
+            foreach (var art in vehicleArt.Values)
+            {
+                if (art == null) continue;
+                foreach (var frames in art.Move)
+                    if (frames != null) foreach (var sprite in frames) UnityEngine.Object.Destroy(sprite);
+                if (art.Turret != null) foreach (var sprite in art.Turret) if (sprite != null) UnityEngine.Object.Destroy(sprite);
+                if (art.Shadow != null) UnityEngine.Object.Destroy(art.Shadow);
+            }
+            vehicleArt.Clear();
             foreach (var frames in infantryShootFrames.Values)
                 foreach (var frame in frames) UnityEngine.Object.Destroy(frame);
             infantryShootFrames.Clear();
