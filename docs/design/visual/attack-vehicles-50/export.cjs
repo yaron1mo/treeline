@@ -105,7 +105,12 @@ function build(id){
     save(out+name+'_move',full)
     const pose=blank(n)
     PNGcopy(full,pose,0)
-    meta.iou[name]=iou(pose,guide)
+    meta.iou[name]=iou(air?pic:pose,guide)
+    if(air)for(let f=0;f<4;f++){
+      const frame=blank(n)
+      PNGcopy(full,frame,f)
+      meta.iou[name+'_'+f]=iou(frame,require('./art.cjs').mask(id+'/guide/'+name+'_'+f+'_mask'))
+    }
     if(armed){
       const dir='turret_'+['s','sw','w'][i], dx=pivot[0]-center,dy=pivot[1]-center
       blit(pose,poses[dir],dx,dy)

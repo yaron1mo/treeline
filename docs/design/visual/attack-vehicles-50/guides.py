@@ -78,6 +78,24 @@ def build(unit):
 
     for yaw, name in YAWS.items():
         save(name, body, yaw, row)
+    if 'rotors' in spec:
+        info['rotors'] = spec['rotors']
+        for yaw, name in YAWS.items():
+            for frame in range(4):
+                blades = Model()
+                for key, plane, radius, width, count, phase in spec['rotors']:
+                    hub = np.array(body.points[key])
+                    for j in range(count):
+                        angle = np.deg2rad(phase + 360*(j+frame/4)/count)
+                        delta = np.zeros(3)
+                        delta[['xyz'.index(k) for k in plane]] = [np.cos(angle), np.sin(angle)]
+                        tip = hub + delta*radius
+                        blades.rod(hub, tip, width/2)
+                        blades.points[key+str(j)] = tip
+                layer, data = blades.project(yaw, size)
+                info['views'][name].setdefault('tips', []).append(data['points'])
+                full = Image.alpha_composite(guides[name], layer)
+                full.getchannel('A').save(out / f'{name}_{frame}_mask.png')
     if turret:
         for i, d in enumerate(DIRECTIONS):
             save('turret_'+d, turret, i*45)

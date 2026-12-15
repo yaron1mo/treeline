@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the 50° views and movement for `recon_uav`. The lowest IoU is 0.94844.
 2026-12-15 — [codex] art — Added the 50° views and movement for `van`. The lowest IoU is 0.97096.
 2026-12-15 — [codex] art — Added the 50° views and movement for `motorbike`. The lowest IoU is 0.89856.
 2026-12-15 — [codex] art — Added the 50° views and movement for `mrap`. The lowest IoU is 0.96667.

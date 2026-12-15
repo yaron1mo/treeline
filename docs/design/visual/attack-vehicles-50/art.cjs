@@ -34,6 +34,11 @@ function bounds(p){
   each(p,(x,y,c)=>{if(c&255){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}})
   return [l,t,r-l+1,b-t+1]
 }
+function mask(f){
+  const p=read(f)
+  each(p,(x,y,c)=>put(p,x,y,c>>>24?0xffffffff:0))
+  return p
+}
 function iou(p,g){
   let both=0,all=0
   each(p,(x,y,c)=>{
@@ -125,7 +130,7 @@ function draw(id){
   if(process.argv[3]==='fit')fs.writeFileSync(id+'/source/layout.json',JSON.stringify(settings,null,1).replace(/\[\s+([-\d.,\s]+)\s+\]/g,(m,s)=>"["+s.replace(/\s/g,"")+"]")+'\n')
   return poses
 }
-module.exports={read,save,json,blank,each,get,put,blit,copy,bounds,iou,pal,zoom,views,draw,components}
+module.exports={read,save,json,blank,each,get,put,blit,copy,bounds,iou,pal,zoom,views,draw,components,mask}
 if(require.main===module){
   const id=process.argv[2]
   if(process.argv[3]==='find')console.log(components(read(id+'/source/redraw')))

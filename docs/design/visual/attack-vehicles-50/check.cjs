@@ -34,12 +34,13 @@ function verify(id){
     for(const k of m.layers[v])blit(stack,check(read(folder+k),4*n))
     assert(stack.data.equals(p.data),v+' layers')
     const guide=read(g+v),pose=frame(p,0)
-    test(v,pose,guide)
+    test(v,m.flight_height_px?frame(read(folder+'body'),0):pose,guide)
     const frames=new Set()
     for(let f=0;f<4;f++){
       const img=frame(p,f),[l,t,w,h]=bounds(img)
       frames.add(require('node:crypto').createHash('sha256').update(img.data).digest('hex'))
-      if(!m.flight_height_px)assert.equal(t+h-1,m.ground_contact_row,v+' contact '+f)
+      if(m.flight_height_px)test(v+'_'+f,img,require('./art.cjs').mask(g+v+'_'+f+'_mask'))
+      else assert.equal(t+h-1,m.ground_contact_row,v+' contact '+f)
       assert(l>0&&t>0&&l+w<n&&t+h<n,v+' margin')
       for(const [d,part] of Object.entries(turrets)){
         const dx=m.hull_pivot[v][0]-m.turret_pivot[0],dy=m.hull_pivot[v][1]-m.turret_pivot[1]+m.body_y[f]
