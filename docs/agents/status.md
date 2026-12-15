@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 18:31 UTC by Astra.
+Updated on 2026-12-15 at 18:52 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 18:52 — codex
+
+- **Decisions** — Keep the rear views. Give the rifleman a short face with light skin and separate eyebrows.
+- **Tasks** — Yaroslav will select a face from the [4× sheet](../design/visual/defenders/rifle_squad/faces/compare-faces.png) or the [2× sheet](../design/visual/defenders/rifle_squad/faces/compare-faces-phone.png). Keep the commits local on `codex/defenders`.
+- **Facts** — All [9 drawings](../design/visual/defenders/rifle_squad/faces/README.md) passed the checks. Only the face pixels changed on copies of the body layers. The final files and Unity files have no changes.
+- **Dropped** — The second face had a long jaw, dark skin and no clear gap between the eyebrows.
+- **Open questions** — Which face do you want to use, V1, V2 or V3?
 
 ## TREELINE SAVE — 2026-12-15 18:31 — codex
 
