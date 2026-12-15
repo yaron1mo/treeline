@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Recorded the change to the armoured recruit and linked the 2 walks for review.
 2026-12-15 — [codex] art — Added the head check and the M4 source record. All 16 heads match the recruit in the walk frames.
 2026-12-15 — [codex] art — Drew 8 frames for each view of `armoured_recruit`. Kept the slow steps and the 1200 ms cycle.
 2026-12-15 — [codex] art — Matched both heads and the loose olive helmet to `recruit`. Added the 4× comparison for the new padded vest.
