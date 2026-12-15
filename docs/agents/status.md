@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 01:30 UTC by Astra.
+Updated on 2026-12-15 at 04:41 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 04:41 — codex
+
+- **Decisions** — Yaroslav selected 50° above the ground for all vehicle views. Keep the approved infantry for the demo.
+- **Tasks** — Yaroslav will connect the [11 units](../design/visual/attack-vehicles-50/STRUCTURE.md) to Unity. Keep the commits local on `codex/attack-infantry-b`.
+- **Facts** — All [204 outlines](../design/visual/attack-vehicles-50/results.csv) pass. The lowest IoU is 0.87862. All 132 movement frames match their layers. All 288 turret placements fit. See the [2× lineup](../design/visual/attack-vehicles-50/lineup-phone.png). The extra cost was $0. Unity and infantry files have no changes.
+- **Dropped** — The 40° and 60° views remain in the camera test only.
+- **Open questions** — None for this export.
 
 ## TREELINE SAVE — 2026-12-15 01:30 — codex
 

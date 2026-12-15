@@ -1,5 +1,7 @@
 # How to make an attacker vehicle
 
+Use the [50° procedure](../attack-vehicles-50/STRUCTURE.md) for new vehicles. This page describes the earlier 2-unit test.
+
 ![Tank and buggy with the M4 recruit at 2×](lineup-phone.png)
 
 [Full size at 4×](lineup.png) · [Movement at 4×](move.gif) · [Turret at 4×](turret.gif)

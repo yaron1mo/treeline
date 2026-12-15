@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Saved the camera decision and linked the 50° procedure from the first vehicle test.
 2026-12-15 — [codex] art — Recorded the 50° camera, game files, art sources and steps to add a vehicle.
 2026-12-15 — [codex] art — Added the 3 lineups and 2 GIFs. All 32 GIF frames match the game files.
 2026-12-15 — [codex] art — Corrected the loose parts, seats, faces and turret edges. All 204 outlines pass. The lowest IoU is 0.87862.

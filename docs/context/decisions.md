@@ -4,8 +4,9 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-15 **Vehicle camera** — Use 1 camera at 50° above the ground for all views. Make a 3D guide for each view. Draw each sprite in the M4 style. The minimum IoU is 0.85. Keep the approved infantry for the demo. (source: chat)
 - 2026-12-15 **Camera test** — Use a 3D guide to set the camera for each view. Compare the M4 drawings at 40°, 50° and 60°. Check each outline against its guide. The minimum IoU is 0.85. (source: chat)
-- 2026-12-15 **Vehicle style** — Use the M4 infantry style, palette and pixel size. Draw the vehicles from about 40° above the ground. (source: chat)
+- 2026-12-15 **Vehicle style** — Use the M4 infantry style, palette and pixel size. ~~Draw the vehicles from about 40° above the ground.~~ → replaced 2026-12-15 (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav rejected sprite stacking, voxel art and 3D renders for the final vehicle art. The vehicles looked soft. (source: chat)
 - 2026-12-15 **Infantry attackers** — Yaroslav approved both views of all 5 units. Keep the approved poses, palette and 3 layers as the base for the walks. (source: chat)
 - 2026-12-14 **Infantry style** — Yaroslav approved the normal M4 recruit for all 5 attackers. M4 had the label B in the blind test. Use 1 shared palette. (source: chat)
