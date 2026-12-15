@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 01:03 UTC by Astra.
+Updated on 2026-12-15 at 01:30 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 01:30 — codex
+
+- **Decisions** — Yaroslav asked for 3D guides and measured outlines. Keep the M4 drawings as the final art.
+- **Tasks** — Review the [2× field comparison](../design/visual/camera-test/compare-field.png) and the [4× comparison](../design/visual/camera-test/compare.png). Keep the work local on `codex/attack-infantry-b`.
+- **Facts** — All 15 views pass. The lowest IoU is 0.87874. See the [measurements](../design/visual/camera-test/README.md) and [guide tools](../../tools/art/guide/README.md). The extra cost was $0. Unity files have no changes.
+- **Dropped** — The previous vehicle test used a visual estimate for the camera angle. Its views have different scales.
+- **Open questions** — Which elevation should the next field test use?
 
 ## TREELINE SAVE — 2026-12-15 01:03 — codex
 
