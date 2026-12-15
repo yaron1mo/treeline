@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Redrew both armoured recruit poses at 1×. Made the shoulders and belly wider. Added the 112 × 112 px layers, loose helmet, contact row, 4× comparison and 2 lineups.
 2026-12-15 — [codex] art — Saved the approved 80 × 80 px armoured recruit in source/normal-size/ for the size comparison.
 2026-12-15 — [codex] art — Recorded the decision to keep the original pig and saved the comparison and walk links for review.
 2026-12-15 — [codex] art — Replaced the head copy test with checks for helmet depth, face position and shared detail. Updated the drawing procedure and source record.

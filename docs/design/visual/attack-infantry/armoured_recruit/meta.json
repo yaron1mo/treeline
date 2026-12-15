@@ -1,0 +1,7 @@
+{
+  "id": "armoured_recruit",
+  "frame_size": 112,
+  "frames": 8,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 104
+}
