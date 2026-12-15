@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the 50° views and movement for `modern_tank`. The lowest IoU is 0.89077.
 2026-12-15 — [codex] art — Added the 50° views and movement for `buggy`. The lowest IoU is 0.92468.
 2026-12-15 — [codex] art — Added the 50° views and movement for `old_tank`. The lowest IoU is 0.90413.
 2026-12-15 — [codex] art — Recorded the camera method, measurements, cost and time estimates. The angle awaits review.

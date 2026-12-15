@@ -1,0 +1,66 @@
+{
+  "id": "modern_tank",
+  "frame_size": 240,
+  "frames": 4,
+  "fps": 8,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 173,
+  "hull_pivot": {
+    "straight": [
+      120,
+      115
+    ],
+    "diagonal": [
+      118,
+      111
+    ],
+    "side": [
+      117,
+      133
+    ]
+  },
+  "turret_pivot": [
+    120,
+    120
+  ],
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "pack",
+      "track_shoe"
+    ],
+    "diagonal": [
+      "hull",
+      "pack",
+      "road_wheel"
+    ],
+    "side": [
+      "hull",
+      "pack",
+      "road_wheel"
+    ]
+  },
+  "iou": {
+    "straight": 0.98372,
+    "straight_full": 0.98298,
+    "diagonal": 0.9671,
+    "diagonal_full": 0.96721,
+    "side": 0.96446,
+    "side_full": 0.96669,
+    "turret_s": 0.9215,
+    "turret_sw": 0.92217,
+    "turret_w": 0.9113,
+    "turret_nw": 0.91501,
+    "turret_n": 0.93969,
+    "turret_ne": 0.89077,
+    "turret_e": 0.90977,
+    "turret_se": 0.9207
+  }
+}
