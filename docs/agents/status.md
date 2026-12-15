@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 00:15 UTC by Astra.
+Updated on 2026-12-15 at 01:03 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 01:03 — codex
+
+- **Decisions** — Yaroslav selected the M4 infantry style for vehicles. Use the same pixels, palette and camera angle.
+- **Tasks** — Review the [2× lineup](../design/visual/attack-vehicles/lineup-phone.png), [movement](../design/visual/attack-vehicles/move.gif) and [turret](../design/visual/attack-vehicles/turret.gif). Keep the test local on `codex/attack-infantry-b`.
+- **Facts** — The [test](../design/visual/attack-vehicles/STRUCTURE.md) covers `old_tank` and `buggy`. All 24 movement frames match their layers. All 96 turret placements fit. The extra cost was $0. Unity files have no changes.
+- **Dropped** — Yaroslav rejected sprite stacking and the soft 3D look for vehicles.
+- **Open questions** — The 2 vehicle drawings await review.
 
 ## TREELINE SAVE — 2026-12-15 00:15 — codex
 
