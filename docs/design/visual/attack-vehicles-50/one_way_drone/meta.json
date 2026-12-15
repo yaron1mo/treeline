@@ -1,0 +1,61 @@
+{
+  "id": "one_way_drone",
+  "frame_size": 112,
+  "frames": 4,
+  "fps": 16,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "flight_height_px": 26,
+  "hull_pivot": {
+    "straight": [
+      56,
+      56
+    ],
+    "diagonal": [
+      56,
+      56
+    ],
+    "side": [
+      56,
+      56
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "layers": {
+    "straight": [
+      "rotor",
+      "body"
+    ],
+    "diagonal": [
+      "rotor",
+      "body"
+    ],
+    "side": [
+      "rotor",
+      "body"
+    ]
+  },
+  "iou": {
+    "straight": 0.99095,
+    "straight_0": 0.99169,
+    "straight_1": 0.99103,
+    "straight_2": 0.98991,
+    "straight_3": 0.99107,
+    "diagonal": 0.98182,
+    "diagonal_0": 0.98,
+    "diagonal_1": 0.98084,
+    "diagonal_2": 0.98255,
+    "diagonal_3": 0.98276,
+    "side": 0.98904,
+    "side_0": 0.98663,
+    "side_1": 0.98855,
+    "side_2": 0.98987,
+    "side_3": 0.9868
+  }
+}

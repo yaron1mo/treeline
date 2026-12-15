@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the 50° views and movement for `one_way_drone`. The lowest IoU is 0.98000.
 2026-12-15 — [codex] art — Added the 50° views and movement for `fpv`. The lowest IoU is 0.91724.
 2026-12-15 — [codex] art — Added the 50° views and movement for `recon_uav`. The lowest IoU is 0.94844.
 2026-12-15 — [codex] art — Added the 50° views and movement for `van`. The lowest IoU is 0.97096.
