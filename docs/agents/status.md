@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 15:29 UTC by Astra.
+Updated on 2026-12-15 at 18:06 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 18:06 — codex
+
+- **Decisions** — Draw the armoured recruit at 1.35 to 1.50 times the height of the recruit. Keep the same pixel size, face, grey helmet, vest and view directions.
+- **Tasks** — Review column 4 of the [4× comparison](../design/visual/attack-infantry/armoured_recruit/compare.png), the [south walk](../design/visual/attack-infantry/armoured_recruit/walk/straight.gif) and the [southwest walk](../design/visual/attack-infantry/armoured_recruit/walk/diagonal.gif). Keep the commits local on `codex/attack-infantry-b`.
+- **Facts** — The new poses measure 84 × 79 px and 82 × 78 px. The [canvas](../design/visual/attack-infantry/armoured_recruit/meta.json) measures 112 × 112 px. The soles touch row 104. Each walk takes 1800 ms. All 80 frames and 12 GIFs passed the checks. Unity files have no changes.
+- **Dropped** — The previous size made the pig as tall as the recruit. The [archive](../design/visual/attack-infantry/armoured_recruit/source/normal-size/) keeps those drawings and walks.
+- **Open questions** — None for this export.
 
 ## TREELINE SAVE — 2026-12-15 15:29 — codex
 

@@ -4,7 +4,8 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
-- 2026-12-15 **Armoured recruit** — Start with the old drawings and walk. Keep the pig's own face, grey helmet, vest and proportions. Use the other units only to check the camera tilt and the southwest turn of the head, snout and ears. (source: chat)
+- 2026-12-15 **Armoured recruit size** — Draw the pig at 1.35 to 1.50 times the height of the recruit. Make the belly and shoulders wider. Keep the pixel size, face, grey helmet, vest, camera tilt and southwest head turn. Keep the previous size in `source/normal-size/`. (source: chat)
+- 2026-12-15 **Armoured recruit** — Start with the old drawings and walk. Keep the pig's own face, grey helmet, vest and ~~proportions~~ → replaced 2026-12-15. Use the other units only to check the camera tilt and the southwest turn of the head, snout and ears. (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav rejected the copied recruit head and olive helmet. They removed the features of the old pig. (source: chat)
 - 2026-12-15 **Armoured recruit** — ~~Match the head size and camera tilt of the M4 recruit.~~ → replaced 2026-12-15. Turn the head, snout and ears southwest with the body. Keep the wide vest and slow walk. (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav rejected the old `armoured_recruit` tilt and the forward snout in the diagonal view. (source: chat)
