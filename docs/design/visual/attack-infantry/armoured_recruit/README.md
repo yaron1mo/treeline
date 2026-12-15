@@ -1,42 +1,56 @@
 # Armoured recruit
 
-[South walk](walk/straight.gif) · [Southwest walk](walk/diagonal.gif) · [Loose helmet](headgear-loose.png)
+[South walk](walk/straight.gif) · [Southwest walk](walk/diagonal.gif) · [Loose helmet](headgear-loose.png) · [All 5 units](../lineup.png)
 
-![Old drawing, rejected copy, new drawing and recruit at 4×](compare.png)
+![Recruit, regular, previous armoured recruit and large armoured recruit at 4×](compare.png)
 
-The top row shows the south view. The bottom row shows the southwest view. Column 3 shows the new drawings.
+The top row shows the south view. The bottom row shows the southwest view.
+Column 3 shows the [previous size](source/normal-size/). Column 4 shows the new size.
+The soles touch the same ground line in each row.
 
-## Drawing
+## Size and position
 
-Use the [old south view](source/old/straight.png) and the [old southwest view](source/old/diagonal.png) as the base.
-Keep the wide cheeks, small eyes, double chin, grey helmet and padded vest.
-Use the other units only to check the camera tilt and the turn of the head.
+Use the [112 × 112 px canvas](meta.json) for each pose, layer and walk frame.
+Count from row 0 at the top. The lowest sole touches **row 104**.
+For the other 4 units, the canvas is 80 × 80 px. The sole touches row 74.
+To align the units, put the top of each smaller canvas 30 px below the top of the large canvas.
+Keep the same pixel size for all units.
 
-| View | Body width | Old helmet | New helmet | Recruit helmet | New nostrils (x, y) |
+| View | Recruit height | Previous width × height | New width × height | Height ratio to recruit | Helmet depth |
 | --- | --- | --- | --- | --- | --- |
-| South | 50 px | 19 px | 24 px | 24 px | (38, 48) and (42, 48) |
-| Southwest | 48 px | 20 px | 25 px | 25 px | (29, 50) and (31, 51) |
+| South | 54 px | 50 × 54 px | 84 × 79 px | 1.46 | 35 px |
+| Southwest | 52 px | 48 × 53 px | 82 × 78 px | 1.50 | 37 px |
 
-The helmet measurement includes all rows from the crown to the bottom of the rim. It gives a visual check of the camera tilt. It cannot give an exact camera angle.
+The dimensions include the outline. They exclude the transparent margin.
+The helmet depth includes the crown and rim. Use its proportion of the total height to check the camera tilt.
 
-In the southwest view, the snout points down and to the left. The near cheek is wider than the far cheek. Only the tip of the far ear shows.
+## Walk
+
+Each transparent strip has 8 frames in 1 row of 896 × 112 px.
+Frame 0 is the ready pose. The cycle takes 1800 ms.
+The boot on the right of the image supports the body in frames 0 to 3.
+The other boot supports it in frames 4 to 7.
+Frames 0 and 4 each last 300 ms. The head moves 4 px to each side.
+
+1. Read the [frame times and offsets](walk/offsets.json).
+2. Select the square at x = 112 × the frame number on the [body strip](walk/layers/).
+3. Add the handheld layer and the helmet in that order. Use the offsets for the selected view and frame.
+
+See the [layer procedure](../STRUCTURE.md#walk-cycles) for the other units.
 
 ## Source record
 
-1. I gave the built-in OpenAI image tool the 2 old views in the order above. See the [prompt](source/turn-study.txt) and the [study](source/turn-study.png).
-2. I used the study to check the side of the snout. I drew the bare heads and helmets by hand at 1× with the [48 colours](../palette.png). I used no pixels from the study or from other units.
-3. I put each head on its old body. I kept the old vest, hands and boots. I hid the top 2 rows of the front handheld layer where it crossed the cheek.
-4. I drew the open underside of the loose helmet below the new crown.
-5. I used the [old body strips](source/old/walk/layers) and [offsets](walk/offsets.json) for the walk. I checked the head and shoulders with the helmet off.
+1. I gave the built-in OpenAI image tool the previous [south](source/normal-size/straight.png) and [southwest](source/normal-size/diagonal.png) views in that order.
+2. I used the [prompt](source/size-study.txt) and [study](source/size-study.png) to check the width of the shoulders and the curve of the belly.
+3. I drew both poses at 1× with the [48 colours](../palette.png). I kept the small eyes, wide cheeks, double chin, grey helmet and padded vest. I drew the snout and ears in the direction of the turn.
+4. I drew the bare heads under the helmets. I added the open underside to the loose helmet.
+5. I drew the boots for each step. I moved the vest, arms and head separately. I checked the face with the helmet on and off.
 
-The study ID is `exec-973edfa5-8b37-41fb-8c68-79dd4cd76f0f`. The tool gives no seed or model version.
-I used Node.js, `pngjs` and `gifenc` for the pixel drawings and exports. The PNG layers contain the final pixels. The art and export took approximately 11 min. The extra cost was $0.
+The study ID is `exec-4db8191c-b416-40c6-a724-0804b130309c`. The tool gives no seed or model version.
+The game layers contain no pixels from the study. I used Node.js, `pngjs` and `omggif` for the drawings and exports.
+The art and export took approximately 13 min. The extra cost was $0.
 
-The [rejected version](source/rejected-copy/compare.png) stays in [source/rejected-copy](source/rejected-copy/). Its notes and test apply only to that version.
-
-## Walk and checks
-
-Each strip has 8 frames of 80 × 80 px. The cycle takes 1200 ms. Each boot stays down for 210 ms at the start of its step. The head moves 3 px to each side. See the [layer procedure](../STRUCTURE.md#walk-cycles).
+## Checks
 
 Run these commands from the `attack-infantry` folder.
 
@@ -46,6 +60,6 @@ python -B check_walk.py
 python -B armoured_recruit/check_head.py
 ```
 
-The [head check](check_head.py) measures each helmet. It checks the eyes, nostrils, ears, cheek and chin. It checks the skin on the body layer in all 16 frames. Rows 56 to 79 must match the old body strips.
-
-The check also looks for identical 4 × 4 blocks in the poses, bodies and helmets of the 4 units. Each block must have at least 4 colours and 8 visible pixels outside the dark outline colour. The check found 0 matches between this unit and the other 3. Use the [4× comparison](compare.png) for the visual check.
+The [unit check](check_head.py) measures the body and helmet. It checks the eyes, nostrils, ears, cheeks, chin and support foot in all 16 frames.
+It also checks the 4× comparison. It found 0 identical detailed 4 × 4 blocks with the recruit, regular or special forces.
+The [archive](source/normal-size/) contains the previous files. Its commands and relative paths apply to the old folder layout.

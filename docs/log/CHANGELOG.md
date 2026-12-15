@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Recorded the canvas size and foot row in the infantry instructions. Added the source and check results for the large armoured recruit.
 2026-12-15 — [codex] art — Checked both canvas sizes, the foot positions and the 4× comparison. All 80 frames and 12 GIFs match the layers and times.
 2026-12-15 — [codex] art — Drew 2 eight-frame walks. Each step moves the weight over the support foot. Both walks hold each landing for 300 ms. Updated the 2 walk lineups.
 2026-12-15 — [codex] art — Redrew both armoured recruit poses at 1×. Made the shoulders and belly wider. Added the 112 × 112 px layers, loose helmet, contact row, 4× comparison and 2 lineups.

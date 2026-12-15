@@ -2,7 +2,7 @@
 
 Use the normal [M4 pair](recruit/source/reference.png) as the base. The letter B in the blind test means M4. Do not use the alternate face in the M4 subfolder `B`.
 
-For the [armoured recruit](armoured_recruit/README.md), start with its own [old drawings](armoured_recruit/source/old/README.md). Use M4 only to check the camera tilt and the turn of the head.
+For the [armoured recruit](armoured_recruit/README.md), use its [previous drawings](armoured_recruit/source/normal-size/) to check the face, camera tilt and head direction. Draw the larger body at 1×.
 
 ## Files for 1 unit
 
@@ -17,7 +17,12 @@ For the [armoured recruit](armoured_recruit/README.md), start with its own [old 
 | `source/` | Inputs, original outputs and prompts |
 | `README.md` | Input order, output IDs, cost and time |
 
-Each sprite and layer measures 80 × 80 px. The origin is the upper left corner. Row 0 is the first row. The lowest sole touches row 74. The commander has an aerial above the cap. The aerial stays on the body.
+The origin is the upper left corner. Row 0 is the first row. Use the same canvas for each layer and the full sprite. Keep the aerial of the commander on the body.
+
+| Unit | Canvas | Lowest sole | Walk strip | GIF at 4× |
+| --- | --- | --- | --- | --- |
+| [Armoured recruit](armoured_recruit/meta.json) | 112 × 112 px | Row 104 | 896 × 112 px | 448 × 448 px |
+| Other 4 units | 80 × 80 px | Row 74 | 640 × 80 px | 320 × 320 px |
 
 ## Procedure
 
@@ -30,7 +35,7 @@ Each sprite and layer measures 80 × 80 px. The origin is the upper left corner.
 7. **Image tool.** Make the [bare pair](regular/source/bare.txt) from the selected sheet.
 8. **Manual.** Mark the limits of each figure on both sheets.
 9. **Pixel editor.** Sample the centre of each pixel group at the final size.
-10. **Manual.** Align the feet on row 74.
+10. **Manual.** Align the lowest sole with the row in the table.
 11. **Manual.** Apply the shared palette to both views.
 12. **Manual.** Correct the eyes, snout, tusk, gloves and small highlights at 1 px intervals.
 13. **Manual.** Copy the visible kit to the 2 upper layers.
@@ -54,7 +59,8 @@ Coordinates start at the upper left corner of the source sheet. Each entry gives
 | `regular/source/redraw.png` | 181, 271, 441, 652 | 36 × 54 | 949, 272, 427, 651 | 36 × 53 |
 | `special_forces/source/redraw.png` | 173, 266, 447, 667 | 36 × 54 | 952, 275, 438, 658 | 36 × 53 |
 | [Old armoured recruit](armoured_recruit/source/old/README.md) | 86, 45, 748, 830 | 50 × 54 | 994, 54, 720, 829 | 48 × 54 |
-| [New armoured recruit](armoured_recruit/README.md) | Draw at 1× | 50 × 54 | Draw at 1× | 48 × 53 |
+| [Previous armoured recruit](armoured_recruit/source/normal-size/) | Draw at 1× | 50 × 54 | Draw at 1× | 48 × 53 |
+| [Large armoured recruit](armoured_recruit/README.md) | Draw at 1× | 84 × 79 | Draw at 1× | 82 × 78 |
 | `commander/source/redraw.png` | 165, 211, 425, 724 | 35 × 59 | 964, 248, 405, 690 | 34 × 57 |
 
 The commander sizes in this table apply before the manual extension of the aerial. The recruit uses the original layers at 1×. The armoured recruit has its own face and grey helmet.
@@ -90,7 +96,7 @@ The original recruit already uses many of the same colours in both views. The di
 2. Run `python check.py` from this folder.
 3. Inspect the [phone preview](lineup-phone.png) at its original size.
 
-The script reads the files without changing them. For each view, it puts the body, weapon and headgear at (0, 0), in that order. It compares all 6400 pixels with the full sprite. It also checks the palette, canvas, transparency and sole position.
+The script reads the files without changing them. For each view, it puts the body, weapon and headgear at (0, 0), in that order. It compares each pixel with the full sprite. It also checks the palette, canvas, transparency and sole position.
 
 The previews use a ground colour of `#938E7A`. This colour occurs only in the previews. The script checks each preview pixel against the correct sprite at 2× or 4×. The result for each comparison is 0 different pixels.
 
@@ -114,10 +120,10 @@ Each unit has a `walk/` folder. Use `straight` for the south view. Use `diagonal
 
 | File in `walk/` | Contents |
 | --- | --- |
-| `unit_<id>_<view>_walk.png` | 8 full frames in 1 row on a transparent 640 × 80 px strip |
+| `unit_<id>_<view>_walk.png` | 8 full frames in 1 row on a transparent strip |
 | `layers/<view>/body.png` | 8 body frames on a strip of the same size |
 | `offsets.json` | Frame times for both views and 2 offsets for each frame in each view |
-| `<view>.gif` | 320 × 320 px preview at 4× on ground colour `#938E7A` |
+| `<view>.gif` | Preview at 4× on ground colour `#938E7A` |
 
 ### How to assemble a frame
 
@@ -125,7 +131,7 @@ The origin of each frame is the upper left corner. Offsets give [x, y] in whole 
 
 1. Select the view in [`offsets.json`](recruit/walk/offsets.json).
 2. Select a frame number from 0 to 7.
-3. Read 80 × 80 px from the body strip at x = 80 × `frame`, y = 0.
+3. Read 1 square from the body strip at x = frame width × frame number, y = 0. The frame width is the strip height.
 4. Put the body at (0, 0).
 5. Put the original `<id>/layers/<view>/weapon.png` at the `weapon` offset.
 6. Put the original `<id>/layers/<view>/headgear.png` at the `headgear` offset.
@@ -134,7 +140,7 @@ The origin of each frame is the upper left corner. Offsets give [x, y] in whole 
 
 For example, frame 3 of the straight `regular` walk starts at x = 240 px. Its weapon offset is [0, −1]. Its headgear offset is [1, −2]. The frame lasts 90 ms.
 
-Use the same 80 × 80 px canvas for replacement gear. Align the new item with the hands or head in frame 0. Check the fit in all 8 frames.
+Use the canvas size of the unit for replacement gear. Align the new item with the hands or head in frame 0. Check the fit in all 8 frames.
 
 ### Source and method
 
@@ -148,7 +154,7 @@ The study changed small details of the kit. I used it only to check the knee and
 4. Draw the intermediate leg positions with the shared palette.
 5. Move the head and the upper body in whole pixels.
 6. Move the hands with the weapon.
-7. Keep the lowest sole on row 74.
+7. Keep the lowest sole on row 104 for the armoured recruit and row 74 for the other units.
 8. Check the outline where the arms and legs meet the body.
 9. Check the step from frame 7 to frame 0.
 10. Save the body strip and the offsets for each view.
@@ -164,10 +170,10 @@ I estimate 12 min for the art and export. The estimates include a share of the c
 | [`recruit`](recruit/walk/offsets.json) | Set unequal times for the steps. Move the helmet after the shoulders. Correct the ear outline. | 3 min | $0 |
 | [`regular`](regular/walk/offsets.json) | Set equal times. Keep the steps equal on both sides. Check the pouches above each knee. | 2 min | $0 |
 | [`special_forces`](special_forces/walk/offsets.json) | Lower the head between steps. Keep the hands high. Extend the diagonal step. | 2 min | $0 |
-| [`armoured_recruit`](armoured_recruit/walk/offsets.json) | Move the weight over each boot. Hold each contact for 210 ms. Check the soles below the vest. | 3 min | $0 |
+| [Previous `armoured_recruit`](armoured_recruit/source/normal-size/walk/offsets.json) | Move the weight over each boot. Hold each contact for 210 ms. Check the soles below the vest. | 3 min | $0 |
 | [`commander`](commander/walk/offsets.json) | Move each arm opposite its leg. Close the sleeve gaps. Keep the aerial upright. | 2 min | $0 |
 
-The time estimates above apply to the first set. On 2026-12-15, Yaroslav asked for a new armoured recruit. The [new record](armoured_recruit/README.md) gives the helmet measurements and the time for this change.
+The time estimates above apply to the first set. The large armoured recruit holds each landing for 300 ms. See the [new record](armoured_recruit/README.md) and [frame times](armoured_recruit/walk/offsets.json).
 
 ### Walk checks
 
