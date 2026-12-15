@@ -1,19 +1,25 @@
 # Infantry attackers
 
-![Phone preview at 2×](lineup-phone.png)
+![Walk cycles at 2×](walk-lineup-phone.gif)
 
 The top row faces south. The lower row faces southwest. The camera looks down at approximately 40°. The preview shows each art pixel at 2×. The physical size depends on the display.
 
-| Column | Unit and source record | Main feature |
-| --- | --- | --- |
-| 1 | [`recruit`](recruit/README.md) | Dented olive helmet |
-| 2 | [`regular`](regular/README.md) | Tan band and olive uniform |
-| 3 | [`special_forces`](special_forces/README.md) | 2 green lenses and a headset |
-| 4 | [`armoured_recruit`](armoured_recruit/README.md) | Wide vest and grey helmet |
-| 5 | [`commander`](commander/README.md) | Peaked cap, gold band and radio aerial |
+Open the [4× walk preview](walk-lineup.gif) to check the steps. All 5 units return to frame 0 after 3.6 s.
 
-Open the [4× preview](lineup.png) to inspect the edges. See the [procedure](STRUCTURE.md) for the palette, layers, time estimates and checks.
+| Column | Unit and source record | Walk | Cycle | 4× previews |
+| --- | --- | --- | --- | --- |
+| 1 | [`recruit`](recruit/README.md) | Unequal steps and a pause on the second foot | 900 ms | [Straight](recruit/walk/straight.gif) · [Diagonal](recruit/walk/diagonal.gif) |
+| 2 | [`regular`](regular/README.md) | Equal steps at a constant rate | 720 ms | [Straight](regular/walk/straight.gif) · [Diagonal](regular/walk/diagonal.gif) |
+| 3 | [`special_forces`](special_forces/README.md) | Fast steps with the head low and the weapon high | 600 ms | [Straight](special_forces/walk/straight.gif) · [Diagonal](special_forces/walk/diagonal.gif) |
+| 4 | [`armoured_recruit`](armoured_recruit/README.md) | Slow steps with a large shift from side to side | 1200 ms | [Straight](armoured_recruit/walk/straight.gif) · [Diagonal](armoured_recruit/walk/diagonal.gif) |
+| 5 | [`commander`](commander/README.md) | Upright posture and a full arm swing | 900 ms | [Straight](commander/walk/straight.gif) · [Diagonal](commander/walk/diagonal.gif) |
 
-The set contains 10 ready poses and 5 loose items. It contains no animation. Each pose has 3 layers. All 10 stacks match their full sprites at (0, 0). Both recruit views keep the original M4 outline.
+Each `walk/` folder contains 2 transparent game strips. Each strip has 8 frames of 80 × 80 px. Frame 0 matches the approved pose exactly. Use [the layer procedure](STRUCTURE.md#walk-cycles) to change the kit. The procedure includes the prompt, manual steps, cost, time and checks.
+
+## Ready poses
+
+![Ready poses at 2×](lineup-phone.png)
+
+The [4× preview](lineup.png) shows all 10 ready poses. Each pose has 3 layers at (0, 0). The set also contains 5 loose items. Both recruit views keep the original M4 outline.
 
 The [licence record](../../../licenses/attack-infantry.md) lists the sources.

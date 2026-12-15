@@ -104,3 +104,74 @@ These estimates divide about 15 min of art work between the 5 units. The image j
 | `commander` | 3 min | 2 | $0 |
 
 The 10th sheet contains all 5 loose items. The [recruit record](recruit/README.md) includes its prompt and output ID. The built-in OpenAI image tool gives no seed or model version. I used no PixelLab, fal or Meshy jobs for this set.
+
+## Walk cycles
+
+Each unit has a `walk/` folder. Use `straight` for the south view. Use `diagonal` for the southwest view.
+
+| File in `walk/` | Contents |
+| --- | --- |
+| `unit_<id>_<view>_walk.png` | 8 full frames in 1 row on a transparent 640 × 80 px strip |
+| `layers/<view>/body.png` | 8 body frames on a strip of the same size |
+| `offsets.json` | Frame times for both views and 2 offsets for each frame in each view |
+| `<view>.gif` | 320 × 320 px preview at 4× on ground colour `#938E7A` |
+
+### How to assemble a frame
+
+The origin of each frame is the upper left corner. Offsets give [x, y] in whole pixels from the original layer position. Positive x moves right. Positive y moves down. Each frame has its own offsets.
+
+1. Select the view in [`offsets.json`](recruit/walk/offsets.json).
+2. Select a frame number from 0 to 7.
+3. Read 80 × 80 px from the body strip at x = 80 × `frame`, y = 0.
+4. Put the body at (0, 0).
+5. Put the original `<id>/layers/<view>/weapon.png` at the `weapon` offset.
+6. Put the original `<id>/layers/<view>/headgear.png` at the `headgear` offset.
+7. Show the frame for `duration_ms[frame]` milliseconds.
+8. Go to frame 0 after frame 7.
+
+For example, frame 3 of the straight `regular` walk starts at x = 240 px. Its weapon offset is [0, −1]. Its headgear offset is [1, −2]. The frame lasts 90 ms.
+
+Use the same 80 × 80 px canvas for replacement gear. Align the new item with the hands or head in frame 0. Check the fit in all 8 frames.
+
+### Source and method
+
+I used the old Treeline strip `unit_recruit_straight_walk.png` to check the format and the steps. I gave the built-in OpenAI image tool the [M4 pair](recruit/source/reference.png) and [1 prompt](recruit/source/walk-study.txt). The [study](recruit/source/walk-study.png) has output ID `exec-00c6e63e-829d-4c68-9fb3-ead149c3a665`.
+
+The study changed small details of the kit. I used it only to check the knee and boot positions. I used the approved layers for all 5 units. I gave no other prompts for the walks.
+
+1. Copy the approved body to frame 0.
+2. Mark the edges of the head, arms and clothing on the body layer.
+3. Trace the boots and knees from the approved drawings.
+4. Draw the intermediate leg positions with the shared palette.
+5. Move the head and the upper body in whole pixels.
+6. Move the hands with the weapon.
+7. Keep the lowest sole on row 74.
+8. Check the outline where the arms and legs meet the body.
+9. Check the step from frame 7 to frame 0.
+10. Save the body strip and the offsets for each view.
+
+I used Node.js with `pngjs` to place the pixel drawings and export the strips. I used `gifenc` for the previews. The body strips contain the manual changes. The offsets and the original gear complete the frames.
+
+### Manual work, time and cost
+
+I estimate 12 min for the art and export. The estimates include a share of the common work. They exclude the final checks, documentation and commits. I used 0 PixelLab generations, 0 fal jobs and 0 Meshy jobs.
+
+| Unit | Manual steps for both views | Time | Extra cost |
+| --- | --- | --- | --- |
+| [`recruit`](recruit/walk/offsets.json) | Set unequal times for the steps. Move the helmet after the shoulders. Correct the ear outline. | 3 min | $0 |
+| [`regular`](regular/walk/offsets.json) | Set equal times. Keep the steps equal on both sides. Check the pouches above each knee. | 2 min | $0 |
+| [`special_forces`](special_forces/walk/offsets.json) | Lower the head between steps. Keep the hands high. Extend the diagonal step. | 2 min | $0 |
+| [`armoured_recruit`](armoured_recruit/walk/offsets.json) | Move the weight over each boot. Hold each contact for 210 ms. Check the soles below the vest. | 3 min | $0 |
+| [`commander`](commander/walk/offsets.json) | Move each arm opposite its leg. Close the sleeve gaps. Keep the aerial upright. | 2 min | $0 |
+
+I compared the 2 recruit types in both views. The grey helmet has a wider rim. The wide vest hides more of the legs. I saw no clear difference in camera angle. I kept both approved views.
+
+### Walk checks
+
+1. Run `python -B check.py` from this folder to check the ready poses.
+2. Run `python -B check_walk.py` to check the walks.
+3. Compare the [2× preview](walk-lineup-phone.gif) with the [4× preview](walk-lineup.gif).
+
+The walk check compares frame 0 with each approved pose. It checks the palette, transparency, face colours, sole position and 8 different frames per strip. It assembles all 80 frames from the body strips and the original gear. It compares all 12 GIFs with the full frames and their times.
+
+All 80 stacks and 12 previews have 0 different pixels. The 2 lineups repeat after 3600 ms. Each unit keeps its own frame times.
