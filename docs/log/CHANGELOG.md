@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Made new 3D guides for north and northwest. Drew the 8 rear views again. Added checks for the tip and the edge of the body.
 2026-12-15 — [codex] art — Gave the rifleman a firm jaw, a closed mouth and a steady look. Kept the outline and the helmet in all 3 face views.
 2026-12-15 — [codex] art — Used marksman B with the printed mask and gloves. Kept A and C in the source folder for reference.
 2026-12-15 — [codex] art — Saved the defender measurements and the open choice of marksman for the next review.

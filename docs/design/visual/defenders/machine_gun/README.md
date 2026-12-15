@@ -11,10 +11,14 @@ The machine gunner has wide shoulder plates, a dark helmet and raised night visi
 | [s](s.png) | [Body and kit](layers/s/) | [Image](guide/s.png) and [points](guide/s.json) | 40 × 55 | 0.92371 |
 | [sw](sw.png) | [Body and kit](layers/sw/) | [Image](guide/sw.png) and [points](guide/sw.json) | 42 × 58 | 0.89891 |
 | [w](w.png) | [Body and kit](layers/w/) | [Image](guide/w.png) and [points](guide/w.json) | 48 × 57 | 0.88559 |
-| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 43 × 57 | 0.90491 |
-| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 42 × 56 | 0.89394 |
+| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 39 × 58 | 0.88773 |
+| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 41 × 60 | 0.92076 |
 
-## Source record
+## Rear views
+
+See the [comparison](../compare-back.png) and the [new guides and drawings](../README.md#rear-views). The body hides the hands. Only the muzzle shows above the helmet.
+
+## First drawings
 
 The first input was the [approved recruit pair](../../attack-infantry/recruit/source/reference.png). The second input was the [guide layout](source/layout.png).
 

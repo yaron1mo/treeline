@@ -54,6 +54,14 @@ def measure(unit, index, view):
     guide = folder / "guide" / view
     spec = json.loads(guide.with_suffix(".json").read_text())
     assert (spec["elevation"], spec["yaw"], spec["scale"]) == (40, 45*index, 1)
+    if view in ("nw", "n"):
+        # A large helmet can hide a misplaced tip in the overall IoU score.
+        tip_x, tip_y = spec["points"]["tip"]
+        visible = pixels(item)
+        assert any(abs(x-tip_x) <= 1 and abs(y-tip_y) <= 1
+                   for x, y in visible), (unit, view, "tip")
+        assert not visible & pixels(body), (unit, view, "body overlap")
+        assert item.getbbox()[3] <= spec["points"]["head"][1], (unit, view, "side")
     target = pixels(load(guide.with_suffix(".png")))
     actual = pixels(full)
     common, total = len(target & actual), len(target | actual)

@@ -13,10 +13,14 @@ Yaroslav selected B. Keep [A](source/rejected/A/README.md) and [C](source/reject
 | [s](s.png) | [Body and kit](layers/s/) | [Image](guide/s.png) and [points](guide/s.json) | 34 × 55 | 0.92123 |
 | [sw](sw.png) | [Body and kit](layers/sw/) | [Image](guide/sw.png) and [points](guide/sw.json) | 34 × 57 | 0.89863 |
 | [w](w.png) | [Body and kit](layers/w/) | [Image](guide/w.png) and [points](guide/w.json) | 44 × 55 | 0.91560 |
-| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 38 × 54 | 0.93036 |
-| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 37 × 53 | 0.90336 |
+| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 36 × 56 | 0.92877 |
+| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 33 × 58 | 0.93023 |
 
-## Source record
+## Rear views
+
+See the [comparison](../compare-back.png) and the [new guides and drawings](../README.md#rear-views). The body hides the hands. Only the muzzle shows above the helmet.
+
+## First drawings
 
 The first input was the [approved recruit pair](../../attack-infantry/recruit/source/reference.png). The second input was the [guide layout](source/layout.png).
 

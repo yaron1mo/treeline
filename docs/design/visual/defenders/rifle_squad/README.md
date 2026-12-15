@@ -13,14 +13,18 @@ The depth from the crown to the rim is 24 px in the south view. It is 25 px in t
 | [s](s.png) | [Body and kit](layers/s/) | [Image](guide/s.png) and [points](guide/s.json) | 32 × 55 | 0.94444 |
 | [sw](sw.png) | [Body and kit](layers/sw/) | [Image](guide/sw.png) and [points](guide/sw.json) | 35 × 57 | 0.89392 |
 | [w](w.png) | [Body and kit](layers/w/) | [Image](guide/w.png) and [points](guide/w.json) | 38 × 55 | 0.87666 |
-| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 36 × 54 | 0.93492 |
-| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 34 × 53 | 0.89296 |
+| [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 34 × 55 | 0.93301 |
+| [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 32 × 56 | 0.91201 |
 
 ## Face
 
 Compare the [5 views](../compare-rifleman.png). The [input](source/face/input.png) shows the first 3 views before the change. I used the [new study](source/face/m4.png) to draw the eyes, nose, jaw and mouth on the body layer. I changed the colour of the ears and hands to match the skin. The helmet and the outline did not change.
 
 The [prompt](source/face/prompt.txt) gave output `exec-fa6f241f-913f-4ed6-aeb9-15b5f3cb4b0f`.
+
+## Rear views
+
+See the [comparison](../compare-back.png) and the [new guides and drawings](../README.md#rear-views). The body hides the hands. Only the muzzle shows above the helmet.
 
 ## First drawings
 

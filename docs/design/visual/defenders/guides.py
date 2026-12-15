@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT.parents[3] / "tools/art/guide"))
 import render
 
 
-def model(role):
+def model(role, rear=False):
     heavy = role == "machine_gun"
     scout = role == "sniper"
     marks = role == "marksman"
@@ -55,16 +55,22 @@ def model(role):
         for i in range(16):
             t = np.pi*i/8
             shape((15*np.sin(t), 14*np.cos(t), 40+i%3), (3, 3, 5))
-    reach = 39 if scout else 33 if heavy else 29 if marks else 24
-    # A single silhouette for the carried item. Units are art pixels.
-    shape((4, 10, 26), (3+heavy, 12, 3.2+heavy), True, 12)
-    shape((3, 16, 26), (2.5+heavy, 7, 3), True, 12)
-    end = (2-0.15*(reach-20), reach, 26+3*scout)
+    # Keep one forward axis for both rear projections. Units are art pixels.
+    if rear:
+        reach = 42 if scout else 39 if heavy else 37 if marks else 34
+        start, end = (-9, 15, 36.5), (-9, reach, 36.5)
+        shape((-9, 12, 36.5), (3+heavy, 10, 3), True)
+    else:
+        reach = 39 if scout else 33 if heavy else 29 if marks else 24
+        shape((4, 10, 26), (3+heavy, 12, 3.2+heavy), True, 12)
+        shape((3, 16, 26), (2.5+heavy, 7, 3), True, 12)
+        start = (3, 15, 26)
+        end = (2-0.15*(reach-20), reach, 26+3*scout)
+        if marks or scout:
+            shape((4, 13, 30), (2, 6, 2), True, 12)
     bar = trimesh.creation.cylinder(radius=1.65+0.65*heavy,
-                                    segment=[(3, 15, 26), end])
+                                    segment=[start, end])
     parts.append(bar)
-    if marks or scout:
-        shape((4, 13, 30), (2, 6, 2), True, 12)
     mesh = trimesh.util.concatenate(parts)
     mesh.vertices[:, 2] *= 1.045
     return mesh, dict(
@@ -73,12 +79,13 @@ def model(role):
 
 
 def export(role, temp):
-    mesh, points = model(role)
-    spec = dict(name="kit", size=80, scale=1, row=74.85, points=points)
+    poses = (model(role), model(role, rear=True))
     out = ROOT / role / "guide"
     out.mkdir(parents=True, exist_ok=True)
     for yaw, name in enumerate(("s", "sw", "w", "nw", "n")):
         angle = yaw * 45
+        mesh, points = poses[name in ("nw", "n")]
+        spec = dict(name="kit", size=80, scale=1, row=74.85, points=points)
         render.render(mesh, spec, 40, angle, temp)
         stem = "kit_" + render.YAWS.get(angle, f"yaw{angle}")
         src = temp / "40/guides" / stem
