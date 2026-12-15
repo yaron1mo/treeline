@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Replaced the head copy test with checks for helmet depth, face position and shared detail. Updated the drawing procedure and source record.
 2026-12-15 — [codex] art — Applied the new head to all 16 frames of the old heavy walk. Kept the 210 ms foot contacts and the 1200 ms cycle. Checked the strips and GIFs.
 2026-12-15 — [codex] art — Redrew the wide cheeks, snout, ears and worn grey helmet from the old armoured recruit. Matched the camera tilt and turned the head southwest. Added the loose helmet and the 4× comparison.
 2026-12-15 — [codex] art — Saved the rejected olive helmet, drawings, layers, walks and checks in armoured_recruit/source/rejected-copy/.

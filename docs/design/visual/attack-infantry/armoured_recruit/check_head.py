@@ -1,4 +1,4 @@
-"""Compare the head in each walk frame with the M4 recruit."""
+"""Check the armoured recruit without using another unit as a drawing template."""
 
 import json
 from pathlib import Path
@@ -6,13 +6,14 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-RECRUIT = ROOT.parent / "recruit"
-
-# The head fills the top of the sprite through row 45.
-# These spans follow the face and ears on rows 46 to 52. Include both ends.
-SPANS = {
-    "straight": [(32, 49), (32, 49), (33, 48), (34, 47), (35, 45), (35, 44), (36, 44)],
-    "diagonal": [(30, 54), (30, 54), (31, 55), (30, 54), (31, 53), (31, 53), (32, 40)],
+OLD = ROOT / "source/old"
+VIEWS = ("straight", "diagonal")
+# Eye edges, nostrils, ears, cheek and lower chin. Values index the shared palette.
+MARKS = {
+    "straight": {(34, 45): 23, (45, 45): 23, (38, 48): 0, (42, 48): 0,
+                 (24, 43): 19, (55, 43): 19, (45, 50): 20, (39, 53): 20},
+    "diagonal": {(30, 46): 23, (38, 47): 23, (29, 50): 0, (31, 51): 0,
+                 (23, 42): 19, (48, 48): 19, (42, 50): 20, (35, 54): 20},
 }
 
 
@@ -21,31 +22,61 @@ def read(path):
         return image.convert("RGBA")
 
 
-def head_pixels(view):
-    ref = read(RECRUIT / f"{view}.png")
-    for y in range(53):
-        left, right = (0, 79) if y < 46 else SPANS[view][y - 46]
-        for x in range(80):
-            ear = view == "straight" and y == 46 and x in (24, 25, 54, 55)
-            colour = ref.getpixel((x, y))
-            if colour[3] and (ear or left <= x <= right):
-                yield x, y, colour
+def details(image, ink):
+    """Ignore flat fills, simple edges and mostly empty blocks."""
+    pixels = image.load()
+    for y in range(image.height - 3):
+        for x in range(image.width - 3):
+            patch = tuple(pixels[x + i, y + j] for j in range(4) for i in range(4))
+            if len(set(patch)) >= 4 and sum(p[3] and p != ink for p in patch) >= 8:
+                yield patch
+
+
+def check_view(view, palette):
+    helmet = Path("layers", view, "headgear.png")
+    head = read(ROOT / helmet)
+    ref = read(ROOT.parent / "recruit" / helmet)
+    _, top, _, end = head.getbbox()
+    _, ref_top, _, ref_end = ref.getbbox()
+    if end - top != ref_end - ref_top or abs(top - ref_top) > 1:
+        raise ValueError(f"Check the helmet depth and position in {view}.")
+    full = read(ROOT / f"{view}.png")
+    for xy, index in MARKS[view].items():
+        if full.getpixel(xy) != palette[index]:
+            raise ValueError(f"Check the face in {view} at {xy}.")
+
+    body = Path("layers", view, "body.png")
+    strip = read(ROOT / "walk" / body)
+    lower = (0, 56, 640, 80)
+    if strip.crop(lower) != read(OLD / "walk" / body).crop(lower):
+        raise ValueError(f"Check the vest and feet against the old {view} walk.")
+    offsets = json.loads((ROOT / "walk/offsets.json").read_text())[view]
+    base = read(ROOT / body)
+    skin = set(palette[16:24])
+    face = {(x, y): base.getpixel((x, y)) for y in range(55) for x in range(80)
+            if base.getpixel((x, y)) in skin}
+    for n, offset in enumerate(offsets):
+        dx, dy = offset["headgear"]
+        for (x, y), colour in face.items():
+            if strip.getpixel((80 * n + x + dx, y + dy)) != colour:
+                raise ValueError(f"Check the {view} face in frame {n} at {(x, y)}.")
+    print(f"{view}   helmet {end - top} px   {len(face)} skin pixels   8 frames")
 
 
 def main():
-    offsets = json.loads((ROOT / "walk/offsets.json").read_text())
-    for item in ["headgear-loose.png", *(f"layers/{v}/headgear.png" for v in SPANS)]:
-        if read(ROOT / item).tobytes() != read(RECRUIT / item).tobytes():
-            raise ValueError(f"Check {item} against the recruit.")
-    for view in SPANS:
-        pixels = list(head_pixels(view))
-        strip = read(ROOT / "walk" / f"unit_armoured_recruit_{view}_walk.png")
-        for frame in range(8):
-            dx, dy = offsets[view][frame]["headgear"]
-            for x, y, colour in pixels:
-                if strip.getpixel((80 * frame + x + dx, y + dy)) != colour:
-                    raise ValueError(f"Check {view} frame {frame} at head pixel ({x}, {y}).")
-        print(f"{view}   {len(pixels)} head pixels per frame   8 frames   0 different pixels")
+    swatches = read(ROOT.parent / "palette.png")
+    palette = [swatches.getpixel((x, y)) for y in range(8, 96, 16) for x in range(8, 128, 16)]
+    files = [Path("headgear-loose.png")]
+    for view in VIEWS:
+        check_view(view, palette)
+        files.extend([Path(f"{view}.png"), Path("layers", view, "body.png"),
+                      Path("layers", view, "headgear.png")])
+    own = {patch for file in files for patch in details(read(ROOT / file), palette[0])}
+    for unit in ("recruit", "regular", "special_forces"):
+        for file in files:
+            if not own.isdisjoint(details(read(ROOT.parent / unit / file), palette[0])):
+                raise ValueError(f"Inspect the shared 4 x 4 detail in {unit}/{file}.")
+    print("0 shared detailed 4 x 4 blocks in the ready poses, bodies and helmets")
 
 
 if __name__ == "__main__":

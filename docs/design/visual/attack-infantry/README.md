@@ -18,7 +18,7 @@ Each `walk/` folder contains 2 transparent game strips. Each strip has 8 frames 
 
 ## Ready poses
 
-[Compare the old and new armoured recruit with the recruit and regular at 4×](armoured_recruit/compare.png).
+[Compare the old drawing, rejected copy, new drawing and recruit at 4×](armoured_recruit/compare.png).
 
 ![Ready poses at 2×](lineup-phone.png)
 

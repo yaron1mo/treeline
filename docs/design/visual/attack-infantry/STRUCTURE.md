@@ -2,6 +2,8 @@
 
 Use the normal [M4 pair](recruit/source/reference.png) as the base. The letter B in the blind test means M4. Do not use the alternate face in the M4 subfolder `B`.
 
+For the [armoured recruit](armoured_recruit/README.md), start with its own [old drawings](armoured_recruit/source/old/README.md). Use M4 only to check the camera tilt and the turn of the head.
+
 ## Files for 1 unit
 
 | File | Contents |
@@ -52,10 +54,10 @@ Coordinates start at the upper left corner of the source sheet. Each entry gives
 | `regular/source/redraw.png` | 181, 271, 441, 652 | 36 × 54 | 949, 272, 427, 651 | 36 × 53 |
 | `special_forces/source/redraw.png` | 173, 266, 447, 667 | 36 × 54 | 952, 275, 438, 658 | 36 × 53 |
 | [Old armoured recruit](armoured_recruit/source/old/README.md) | 86, 45, 748, 830 | 50 × 54 | 994, 54, 720, 829 | 48 × 54 |
-| [New armoured recruit](armoured_recruit/README.md) | 82, 47, 755, 823 | 50 × 54 | 993, 56, 705, 820 | 51 × 52 |
+| [New armoured recruit](armoured_recruit/README.md) | Draw at 1× | 50 × 54 | Draw at 1× | 48 × 53 |
 | `commander/source/redraw.png` | 165, 211, 425, 724 | 35 × 59 | 964, 248, 405, 690 | 34 × 57 |
 
-The commander sizes in this table apply before the manual extension of the aerial. The recruit uses the original layers at 1×. The areas for the new armoured recruit give the limits of each figure in `olive.png`. Use the original recruit head at 1×.
+The commander sizes in this table apply before the manual extension of the aerial. The recruit uses the original layers at 1×. The armoured recruit has its own face and grey helmet.
 
 ## Shared palette
 
@@ -171,7 +173,7 @@ The time estimates above apply to the first set. On 2026-12-15, Yaroslav asked f
 
 1. Run `python -B check.py` from this folder to check the ready poses.
 2. Run `python -B check_walk.py` to check the walks.
-3. Run `python -B armoured_recruit/check_head.py` to compare each head with the recruit.
+3. Run `python -B armoured_recruit/check_head.py` to check the helmet depth, face, walk and shared pixels.
 4. Compare the [2× preview](walk-lineup-phone.gif) with the [4× preview](walk-lineup.gif).
 
 The walk check compares frame 0 with each approved pose. It checks the palette, transparency, face colours, sole position and 8 different frames per strip. It assembles all 80 frames from the body strips and the original gear. It compares all 12 GIFs with the full frames and their times.

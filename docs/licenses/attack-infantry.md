@@ -14,4 +14,6 @@ The built-in OpenAI image tool made [1 pose study](../design/visual/attack-infan
 
 ## Armoured recruit, 2026-12-15
 
-Codex made [2 more sheets](../design/visual/attack-infantry/armoured_recruit/README.md) with the built-in OpenAI image tool. The inputs come from the M4 recruit and the first armoured recruit. The new sprites use the original recruit head and loose helmet. Codex drew the labels in the comparison. This change adds no external assets.
+The [rejected version](../design/visual/attack-infantry/armoured_recruit/source/rejected-copy/README.md) used the recruit head and olive helmet.
+
+Codex used only the 2 old armoured recruit drawings for the [new study](../design/visual/attack-infantry/armoured_recruit/source/turn-study.png). The built-in OpenAI image tool made the study. Codex drew the new heads, grey helmets and comparison labels by hand. The [source record](../design/visual/attack-infantry/armoured_recruit/README.md) gives the steps. This change adds no external art.
