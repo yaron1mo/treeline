@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Matched both heads and the loose olive helmet to `recruit`. Added the 4× comparison for the new padded vest.
 2026-12-15 — [codex] art — Saved the first 2 poses, layers, loose helmet and walks for `armoured_recruit` in `source/old/`.
 2026-12-15 — [codex] art — Gave `modern_tank` an angular turret, a mesh screen, side skirts and dark camouflage. All 204 outlines pass.
 2026-12-15 — [codex] art — Changed the west view of `buggy` to show both pigs and 2 wheels in 1 row. The lowest west IoU is 0.93905.
