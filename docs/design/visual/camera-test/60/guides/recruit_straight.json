@@ -1,0 +1,24 @@
+{
+  "elevation": 60,
+  "yaw": 0,
+  "size": 80,
+  "scale": 1,
+  "offset": [
+    39.312,
+    67.758
+  ],
+  "points": {
+    "ground_contact": [
+      43.508,
+      68.663
+    ],
+    "head_top": [
+      38.908,
+      37.52
+    ],
+    "helmet_top": [
+      39.912,
+      36.329
+    ]
+  }
+}

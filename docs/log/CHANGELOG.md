@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added an orthographic guide for GLB and OBJ files in tools/art/guide. The guide sets the camera for 15 test views.
 2026-12-15 — [codex] art — Recorded the M4 vehicle style and the review status for the 2 test vehicles.
 2026-12-15 — [codex] art — Added the vehicle previews and the layer check. All 24 movement frames match. See docs/design/visual/attack-vehicles/STRUCTURE.md.
 2026-12-15 — [codex] art — Added 3 views of buggy with 2 pig recruits. The crew, roll and visible tyres have separate layers.
