@@ -279,7 +279,8 @@ namespace Treeline.Render
 
         static float DisplayScale(string id)
         {
-            if (id == "recruit" || id == "regular" || id == "special_forces") return 1.3417f;
+            if (id == "recruit" || id == "regular" || id == "special_forces"
+                || id == "armoured_recruit" || id == "commander") return 1.3417f;
             if (id == "old_tank" || id == "modern_tank") return 0.86f;
             if (id == "helicopter" || id == "one_way_drone") return 1.0f;
             if (id == "ifv" || id == "mrap" || id == "van") return 0.72f;
@@ -881,7 +882,8 @@ namespace Treeline.Render
                 visual.Body.sprite = sprites.DemoSprite(type + pose) ?? sprites.DemoSprite(type + "_idle");
                 if (velocity.sqrMagnitude > 0.000001f) visual.Body.flipX = velocity.x > 0f;
             }
-            bool infantry = attacking && (type == "recruit" || type == "regular" || type == "special_forces");
+            bool infantry = attacking && (type == "recruit" || type == "regular" || type == "special_forces"
+                || type == "armoured_recruit" || type == "commander");
             if (infantry)
             {
                 if (velocity.sqrMagnitude > 0.000001f) visual.MotionAge = 0f;
@@ -894,7 +896,12 @@ namespace Treeline.Render
                 {
                     if (visual.MotionAge < 0.15f)
                     {
-                        float fps = type == "recruit" ? 9f * (0.85f + visual.WalkVariant * 0.075f) : type == "regular" ? 8f : 10f;
+                        // 8-frame cycles, timing from docs/design/visual/attack-infantry/README.md (2026-12-15).
+                        float fps = type == "recruit" ? 8.9f * (0.85f + visual.WalkVariant * 0.075f)
+                            : type == "regular" ? 11.1f
+                            : type == "special_forces" ? 13.3f
+                            : type == "armoured_recruit" ? 6.7f
+                            : 8.9f;
                         visual.WalkPhase += Time.deltaTime * fps;
                     }
                     visual.Body.sprite = sprites.WalkView(type, visual.View, Mathf.FloorToInt(visual.WalkPhase));
