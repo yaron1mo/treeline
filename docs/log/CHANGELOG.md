@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the 3 lineups and 2 GIFs. All 32 GIF frames match the game files.
 2026-12-15 — [codex] art — Corrected the loose parts, seats, faces and turret edges. All 204 outlines pass. The lowest IoU is 0.87862.
 2026-12-15 — [codex] art — Added the 50° views and movement for `helicopter`. The lowest IoU is 0.91834.
 2026-12-15 — [codex] art — Added the 50° views and movement for `one_way_drone`. The lowest IoU is 0.98000.
