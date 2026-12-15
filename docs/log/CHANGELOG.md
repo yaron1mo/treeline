@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Drew the human rifleman in 5 directions. Matched the recruit helmet depth and added 8 colours for the defender set.
 2026-12-15 — [codex] art — Made 6 M4 sheets and a sheet of bare heads. Kept the prompts and the layouts to show how the art was made.
 2026-12-15 — [codex] art — Made 5 views of each defender kit with the 3D guide tool. Used the 40° infantry camera and one model for the 3 marksmen.
 2026-12-15 — [codex] art — Recorded the decision to keep the original pig and saved the comparison and walk links for review.
