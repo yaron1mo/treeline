@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Drew 2 eight-frame walks. Each step moves the weight over the support foot. Both walks hold each landing for 300 ms. Updated the 2 walk lineups.
 2026-12-15 — [codex] art — Redrew both armoured recruit poses at 1×. Made the shoulders and belly wider. Added the 112 × 112 px layers, loose helmet, contact row, 4× comparison and 2 lineups.
 2026-12-15 — [codex] art — Saved the approved 80 × 80 px armoured recruit in source/normal-size/ for the size comparison.
 2026-12-15 — [codex] art — Recorded the decision to keep the original pig and saved the comparison and walk links for review.

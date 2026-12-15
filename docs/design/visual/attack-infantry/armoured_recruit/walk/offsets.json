@@ -1,23 +1,23 @@
 {
-  "duration_ms": [210, 150, 90, 150, 210, 150, 90, 150],
+  "duration_ms": [300, 210, 180, 210, 300, 210, 180, 210],
   "straight": [
     {"frame": 0, "weapon": [0, 0], "headgear": [0, 0]},
-    {"frame": 1, "weapon": [2, -1], "headgear": [1, 0]},
-    {"frame": 2, "weapon": [3, -3], "headgear": [3, -2]},
-    {"frame": 3, "weapon": [2, -2], "headgear": [2, -2]},
-    {"frame": 4, "weapon": [0, 0], "headgear": [0, 0]},
-    {"frame": 5, "weapon": [-2, -1], "headgear": [-1, 0]},
-    {"frame": 6, "weapon": [-3, -3], "headgear": [-3, -2]},
-    {"frame": 7, "weapon": [-2, -2], "headgear": [-2, -2]}
+    {"frame": 1, "weapon": [3, -1], "headgear": [2, 0]},
+    {"frame": 2, "weapon": [5, -3], "headgear": [4, -2]},
+    {"frame": 3, "weapon": [3, -3], "headgear": [3, -2]},
+    {"frame": 4, "weapon": [1, 0], "headgear": [0, 0]},
+    {"frame": 5, "weapon": [-2, -1], "headgear": [-2, 0]},
+    {"frame": 6, "weapon": [-4, -3], "headgear": [-4, -2]},
+    {"frame": 7, "weapon": [-3, -3], "headgear": [-3, -2]}
   ],
   "diagonal": [
     {"frame": 0, "weapon": [0, 0], "headgear": [0, 0]},
-    {"frame": 1, "weapon": [2, -1], "headgear": [1, 0]},
-    {"frame": 2, "weapon": [3, -3], "headgear": [3, -2]},
-    {"frame": 3, "weapon": [2, -2], "headgear": [2, -2]},
-    {"frame": 4, "weapon": [0, 0], "headgear": [0, 0]},
-    {"frame": 5, "weapon": [-2, -1], "headgear": [-1, 0]},
-    {"frame": 6, "weapon": [-3, -3], "headgear": [-3, -2]},
-    {"frame": 7, "weapon": [-2, -2], "headgear": [-2, -2]}
+    {"frame": 1, "weapon": [3, -1], "headgear": [2, 0]},
+    {"frame": 2, "weapon": [5, -2], "headgear": [4, -1]},
+    {"frame": 3, "weapon": [3, -2], "headgear": [3, -1]},
+    {"frame": 4, "weapon": [1, 0], "headgear": [0, 0]},
+    {"frame": 5, "weapon": [-2, -2], "headgear": [-2, -1]},
+    {"frame": 6, "weapon": [-4, -4], "headgear": [-4, -3]},
+    {"frame": 7, "weapon": [-3, -3], "headgear": [-3, -2]}
   ]
 }
