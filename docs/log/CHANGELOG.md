@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Reduced the 3 new studies to 9 sprites. Drew the eyes, cheeks and kit with the M4 palette. All 9 outlines pass the guide check.
 2026-12-15 — [codex] art — Made 3 new rifleman studies. Used the 3D guides for the camera angle and 4 approved units for the style.
 2026-12-15 — [codex] art — Recorded the approval of the rear views and the open choice of rifleman face.
 2026-12-15 — [codex] art — Added the 4× and 2× comparison sheets. Checked all 9 rifleman faces against the original layers, outlines and guides.
