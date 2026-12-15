@@ -50,6 +50,10 @@ class Model:
         normals = mesh.face_normals @ basis.T
         tones = (95 + 116*np.maximum(0, normals @ [-.46, -.65, .60]) + 32*normals[:, 2]).astype('uint8')
         gray = raster(v[mesh.faces], tones, size)
+        if row is not None:
+            dy = row - int(np.nonzero(gray)[0].max())
+            offset[1] += dy
+            gray = np.roll(gray, dy, axis=0)
         points = {k: (basis @ p + offset)[:2].round(3).tolist() for k, p in self.points.items()}
         return Image.fromarray(np.dstack((gray, gray, gray, (gray > 0)*np.uint8(255)))), dict(
             yaw=yaw, offset=offset[:2].round(3).tolist(), points=points)

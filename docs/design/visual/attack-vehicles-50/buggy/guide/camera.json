@@ -1,0 +1,31 @@
+{
+  "elevation": 50,
+  "size": 120,
+  "row": 94,
+  "views": {
+    "straight": {
+      "yaw": 0,
+      "offset": [
+        60.0,
+        75.363
+      ],
+      "points": {}
+    },
+    "diagonal": {
+      "yaw": 45,
+      "offset": [
+        60.0,
+        67.533
+      ],
+      "points": {}
+    },
+    "side": {
+      "yaw": 90,
+      "offset": [
+        60.0,
+        75.299
+      ],
+      "points": {}
+    }
+  }
+}

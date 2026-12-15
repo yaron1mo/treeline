@@ -80,12 +80,16 @@ function draw(id){
   const poses={}
   Object.keys(spec.views).forEach((name,i)=>{
     const guide=read(id+'/guide/'+name), p=blank(n), dest=bounds(guide)
+    const input=settings.alt?.[name]?read(id+'/source/'+settings.alt[name]):src
     const rect=settings.crops[i]
     if(process.argv[3]==='fit'){
       settings.grid??=[]
-      settings.grid[i]=require('./fit.cjs').fit(src,rect,guide,dest,i<3?5:6)
+      settings.grid[i]=require('./fit.cjs').fit(input,rect,guide,dest,i<3?5:6)
     }
-    sample(src,rect,p,dest,settings.grid?.[i])
+    sample(input,rect,p,dest,settings.grid?.[i])
+    for(const [crop,place] of settings.inserts?.[name]||[]){
+      sample(src,crop,p,[place[0]+dest[0],place[1]+dest[1],...place.slice(2)])
+    }
     if(i>2 && settings.tube){
       const [length,dy,r,width,height]=settings.tube
       const angle=spec.views[name].yaw*Math.PI/180
@@ -118,10 +122,9 @@ function draw(id){
   if(process.argv[3]==='fit')fs.writeFileSync(id+'/source/layout.json',JSON.stringify(settings,null,1).replace(/\[\s+([-\d.,\s]+)\s+\]/g,(m,s)=>"["+s.replace(/\s/g,"")+"]")+'\n')
   return poses
 }
-module.exports={read,save,json,blank,each,get,put,blit,copy,bounds,iou,pal,zoom,views,draw}
+module.exports={read,save,json,blank,each,get,put,blit,copy,bounds,iou,pal,zoom,views,draw,components}
 if(require.main===module){
   const id=process.argv[2]
   if(process.argv[3]==='find')console.log(components(read(id+'/source/redraw')))
   else draw(id)
 }
-module.exports={read,save,json,blank,each,get,put,blit,copy,bounds,iou,pal,zoom,views,draw}
