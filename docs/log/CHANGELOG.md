@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the 4× and 2× comparison sheets. Checked all 9 rifleman faces against the original layers, outlines and guides.
 2026-12-15 — [codex] art — Drew 3 light faces for the rifleman in the south, southwest and west views. Kept all 9 drawings separate for review. The final files have no changes.
 2026-12-15 — [codex] art — Saved the choice of marksman B and the results of the checks for the next review.
 2026-12-15 — [codex] art — Made the sheets for 4 units and the upgrade path with B. Added the old and new rear views and all 5 views of the rifleman for comparison.
