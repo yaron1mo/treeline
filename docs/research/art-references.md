@@ -44,6 +44,7 @@ Tags: #vfx #explosions #open-source #pipeline
 - Unity path: `node tools/render.mjs <id> --sheet` gives a transparent PNG sprite sheet plus Aseprite-style JSON.
 - Extra: the repo has a Claude Code skill (`skills/pixelfx`) that makes new effects in the same style.
 - Cost: free.
+- Duplicate source (2026-12-15): https://www.instagram.com/reel/DfPWqLBR03K/ (author: sarim_dev1r, "AI content"). Same 244 effects, PNG sheets + JSON, free, no AI API key. Its note: character effects (slashes, buffs) must be adapted to your own sprite. No new idea; this confirms R-002.
 
 #### R-002 decision (R&D + CTO + CDO standard, 2026-12-08)
 

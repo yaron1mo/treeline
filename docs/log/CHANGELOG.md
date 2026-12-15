@@ -1,3 +1,5 @@
+2026-12-15 — [claude] research — R-002: add a duplicate pixelfx reel as a second source (no new entry).
+
 2026-12-15 — [claude] research — New folder docs/research/ (R&D): README.md (index, tags, how to search) and art-references.md (research log R-001…R-016 and founder wishlist W-1: spreading tree fire), moved from the claude.ai project doc (Yaroslav).
 
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).
