@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Gave `modern_tank` an angular turret, a mesh screen, side skirts and dark camouflage. All 204 outlines pass.
 2026-12-15 — [codex] art — Changed the west view of `buggy` to show both pigs and 2 wheels in 1 row. The lowest west IoU is 0.93905.
 2026-12-15 — [codex] art — Gave `recon_uav` a red nose to show its heading. All 4 aircraft use the correct yaw angles.
 2026-12-15 — [codex] art — Saved the camera decision and linked the 50° procedure from the first vehicle test.

@@ -48,19 +48,19 @@
     ]
   },
   "iou": {
-    "straight": 0.98372,
-    "straight_full": 0.98298,
-    "diagonal": 0.9671,
-    "diagonal_full": 0.96721,
-    "side": 0.96446,
-    "side_full": 0.96669,
-    "turret_s": 0.94087,
-    "turret_sw": 0.92076,
-    "turret_w": 0.91366,
-    "turret_nw": 0.91624,
-    "turret_n": 0.94197,
-    "turret_ne": 0.88723,
-    "turret_e": 0.91175,
-    "turret_se": 0.92165
+    "straight": 0.98785,
+    "straight_full": 0.98708,
+    "diagonal": 0.95323,
+    "diagonal_full": 0.95451,
+    "side": 0.99261,
+    "side_full": 0.9899,
+    "turret_s": 0.94897,
+    "turret_sw": 0.92676,
+    "turret_w": 0.95288,
+    "turret_nw": 0.9508,
+    "turret_n": 0.9553,
+    "turret_ne": 0.93546,
+    "turret_e": 0.95827,
+    "turret_se": 0.94772
   }
 }
