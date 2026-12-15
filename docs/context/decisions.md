@@ -4,6 +4,7 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-15 **Infantry defenders** — Use the M4 recruit as the reference for size, colour and camera tilt. Draw 5 views from south to north. Mirror the east views. The rifleman is human. The marksman starts the change. The sniper and machine gunner have ivory skulls and bone hands in modern kit. Show the skull and spine from the rear. Compare A, B and C before a decision. (source: chat)
 - 2026-12-15 **Armoured recruit** — Start with the old drawings and walk. Keep the pig's own face, grey helmet, vest and proportions. Use the other units only to check the camera tilt and the southwest turn of the head, snout and ears. (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav rejected the copied recruit head and olive helmet. They removed the features of the old pig. (source: chat)
 - 2026-12-15 **Armoured recruit** — ~~Match the head size and camera tilt of the M4 recruit.~~ → replaced 2026-12-15. Turn the head, snout and ears southwest with the body. Keep the wide vest and slow walk. (source: chat)

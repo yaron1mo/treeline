@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 15:29 UTC by Astra.
+Updated on 2026-12-15 at 18:15 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-15 18:15 — codex
+
+- **Decisions** — Use the approved recruit as the reference for the [infantry defenders](../design/visual/defenders/README.md). Show the change from human to skeleton in the face and hands.
+- **Tasks** — Review the [2× sheet](../design/visual/defenders/lineup-phone.png), [5 views](../design/visual/defenders/lineup-views.png) and [upgrade path](../design/visual/defenders/progression.png). Keep the commits local on `codex/defenders`.
+- **Facts** — All 30 outlines and 90 layers pass. The lowest [IoU](../design/visual/defenders/results.csv) is 0.87524. The 40° guides use the infantry estimate. The rifleman and recruit have the same helmet depths of 24 and 25 px. The extra cost was $0. Unity files have no changes.
+- **Dropped** — No variant was removed. The diagram shows C for review.
+- **Open questions** — Which marksman should we keep? A has grey skin and a dry tear in the cheek. B has a printed mask and gloves. C has the same mask and bone fingers.
 
 ## TREELINE SAVE — 2026-12-15 15:29 — codex
 
