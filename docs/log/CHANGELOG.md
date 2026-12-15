@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Redrew the wide cheeks, snout, ears and worn grey helmet from the old armoured recruit. Matched the camera tilt and turned the head southwest. Added the loose helmet and the 4× comparison.
 2026-12-15 — [codex] art — Saved the rejected olive helmet, drawings, layers, walks and checks in armoured_recruit/source/rejected-copy/.
 2026-12-15 — [codex] art — Recorded the change to the armoured recruit and linked the 2 walks for review.
 2026-12-15 — [codex] art — Added the head check and the M4 source record. All 16 heads match the recruit in the walk frames.
