@@ -1,0 +1,61 @@
+{
+  "id": "helicopter",
+  "frame_size": 336,
+  "frames": 4,
+  "fps": 16,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "flight_height_px": 46,
+  "hull_pivot": {
+    "straight": [
+      168,
+      168
+    ],
+    "diagonal": [
+      168,
+      168
+    ],
+    "side": [
+      168,
+      168
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "layers": {
+    "straight": [
+      "body",
+      "rotor"
+    ],
+    "diagonal": [
+      "body",
+      "rotor"
+    ],
+    "side": [
+      "body",
+      "rotor"
+    ]
+  },
+  "iou": {
+    "straight": 0.95614,
+    "straight_0": 0.96555,
+    "straight_1": 0.96198,
+    "straight_2": 0.96517,
+    "straight_3": 0.96304,
+    "diagonal": 0.91834,
+    "diagonal_0": 0.93335,
+    "diagonal_1": 0.93254,
+    "diagonal_2": 0.93269,
+    "diagonal_3": 0.93355,
+    "side": 0.93716,
+    "side_0": 0.94695,
+    "side_1": 0.94782,
+    "side_2": 0.94499,
+    "side_3": 0.95001
+  }
+}
