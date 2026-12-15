@@ -1,0 +1,80 @@
+{
+  "size": 176,
+  "contact_y": 136,
+  "duration_ms": [
+    140,
+    140,
+    140,
+    140
+  ],
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "views": {
+    "straight": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre",
+        "turret"
+      ],
+      "animated": [
+        "hull"
+      ],
+      "pivot": [
+        88,
+        78
+      ],
+      "direction": "s"
+    },
+    "diagonal": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre",
+        "turret"
+      ],
+      "animated": [
+        "hull"
+      ],
+      "pivot": [
+        91,
+        81
+      ],
+      "direction": "sw"
+    },
+    "side": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre",
+        "turret"
+      ],
+      "animated": [
+        "hull"
+      ],
+      "pivot": [
+        90,
+        89
+      ],
+      "direction": "w"
+    }
+  },
+  "turret_pivot": [
+    88,
+    88
+  ],
+  "directions": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ]
+}
