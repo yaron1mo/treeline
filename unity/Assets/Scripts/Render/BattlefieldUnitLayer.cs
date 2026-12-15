@@ -309,7 +309,10 @@ namespace Treeline.Render
             };
         }
 
-        const float InfantryScale = 1.3417f;
+        // Art pixels per field metre for all 50 px-family art (infantry, vehicles). 3.975 = the old 1.3417 scale.
+        // The pixel-perfect scale test (2026-12-15) sets 4, 3 or 2.7 (AgentTools -agentArtPpm).
+        public static float ArtPixelsPerMetre = 3.975f;
+        static float InfantryScale => UnitSpriteAtlas.VehiclePixelsPerUnit / ArtPixelsPerMetre;
 
         static float DisplayScale(string id)
         {

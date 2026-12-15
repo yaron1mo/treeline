@@ -156,7 +156,7 @@ public static class AgentTools
     static void PlayTick()
     {
         if (!EditorApplication.isPlaying) return;
-        if (playStart < 0) playStart = EditorApplication.timeSinceStartup;
+        if (playStart < 0) { playStart = EditorApplication.timeSinceStartup; ApplyArtPpm(); }
         if (!battleSet && EditorApplication.timeSinceStartup - playStart > 1.0) SetUpBattle();
         if (EditorApplication.timeSinceStartup - playStart < waitSeconds) return;
         EditorApplication.update -= PlayTick;
@@ -203,6 +203,7 @@ public static class AgentTools
                     if ((layerType = asm.GetType("Treeline.Render.BattlefieldUnitLayer")) != null) break;
                 var layer = layerType == null ? null : UnityEngine.Object.FindFirstObjectByType(layerType);
                 if (layer == null) throw new InvalidOperationException("No BattlefieldUnitLayer in the scene.");
+                ApplyArtPpm();
                 layerType.GetMethod("StartDirectionCatalog").Invoke(layer, null);
                 catalogFrame = 0;
                 catalogNext = now + 1.0;
@@ -299,6 +300,8 @@ public static class AgentTools
     static void Save(Camera cam, string path)
     {
         int w = ArgInt("-agentWidth", 1280), h = ArgInt("-agentHeight", 720);
+        int n = ArgInt("-agentPixel", 0);
+        if (n > 0) { SavePixelPerfect(cam, path, w, h, n); return; }
         var rt = new RenderTexture(w, h, 24);
         RenderTexture old = cam.targetTexture;
         cam.targetTexture = rt;
@@ -315,5 +318,66 @@ public static class AgentTools
         UnityEngine.Object.DestroyImmediate(tex);
         rt.Release();
         Debug.Log("[AgentTools] saved " + full);
+    }
+
+    // Pixel-perfect scale test (2026-12-15): render at w/n x h/n with 1 render pixel = 1 art pixel
+    // (-agentArtPpm art pixels per metre), then enlarge n times with point filtering.
+    // -agentCentreY moves the view centre (field metres, from the top; default: middle).
+    static float ArtPpm()
+    {
+        float.TryParse(Arg("-agentArtPpm", "0"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out float p);
+        return p;
+    }
+
+    static void SavePixelPerfect(Camera cam, string path, int w, int h, int n)
+    {
+        int lw = w / n, lh = h / n;
+        float ppm = ArtPpm() > 0f ? ArtPpm() : 3.975f;
+        Vector3 oldPos = cam.transform.position; float oldSize = cam.orthographicSize; Rect oldRect = cam.rect;
+        cam.rect = new Rect(0f, 0f, 1f, 1f);
+        cam.orthographicSize = lh / (2f * ppm);
+        float centreY = 0f;
+        if (float.TryParse(Arg("-agentCentreY", ""), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out float cy))
+            centreY = 200f - cy; // field 400 m tall, world y = 200 - field y
+        cam.transform.position = new Vector3(0f, centreY, oldPos.z);
+        var rt = new RenderTexture(lw, lh, 24) { filterMode = FilterMode.Point };
+        RenderTexture old = cam.targetTexture;
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var low = new Texture2D(lw, lh, TextureFormat.RGB24, false);
+        low.ReadPixels(new Rect(0, 0, lw, lh), 0, 0);
+        low.Apply();
+        cam.targetTexture = old;
+        RenderTexture.active = null;
+        cam.transform.position = oldPos; cam.orthographicSize = oldSize; cam.rect = oldRect;
+        Color32[] src = low.GetPixels32(), dst = new Color32[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                dst[y * w + x] = src[Mathf.Min(lh - 1, y / n) * lw + Mathf.Min(lw - 1, x / n)];
+        var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+        tex.SetPixels32(dst); tex.Apply();
+        string full = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full));
+        File.WriteAllBytes(full, tex.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(tex); UnityEngine.Object.DestroyImmediate(low);
+        rt.Release();
+        Debug.Log("[AgentTools] saved pixel-perfect x" + n + " at " + ppm + " px/m: " + full);
+    }
+
+    static void ApplyArtPpm()
+    {
+        float p = ArtPpm();
+        if (p <= 0f) return;
+        foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            var t = asm.GetType("Treeline.Render.BattlefieldUnitLayer");
+            if (t == null) continue;
+            t.GetField("ArtPixelsPerMetre")?.SetValue(null, p);
+            Debug.Log("[AgentTools] art pixels per metre " + p);
+            return;
+        }
     }
 }
