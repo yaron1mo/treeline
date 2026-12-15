@@ -14,9 +14,11 @@ Open the [4× walk preview](walk-lineup.gif) to check the steps. All 5 units ret
 | 4 | [`armoured_recruit`](armoured_recruit/README.md) | Slow steps with a large shift from side to side | 1200 ms | [Straight](armoured_recruit/walk/straight.gif) · [Diagonal](armoured_recruit/walk/diagonal.gif) |
 | 5 | [`commander`](commander/README.md) | Upright posture and a full arm swing | 900 ms | [Straight](commander/walk/straight.gif) · [Diagonal](commander/walk/diagonal.gif) |
 
-Each `walk/` folder contains 2 transparent game strips. Each strip has 8 frames of 80 × 80 px. Frame 0 matches the approved pose exactly. Use [the layer procedure](STRUCTURE.md#walk-cycles) to change the kit. The procedure includes the prompt, manual steps, cost, time and checks.
+Each `walk/` folder contains 2 transparent game strips. Each strip has 8 frames of 80 × 80 px. Frame 0 matches the ready pose exactly. Use [the layer procedure](STRUCTURE.md#walk-cycles) to change the kit. The procedure includes the prompt, manual steps, cost, time and checks.
 
 ## Ready poses
+
+[Compare the old and new armoured recruit with the recruit and regular at 4×](armoured_recruit/compare.png).
 
 ![Ready poses at 2×](lineup-phone.png)
 
