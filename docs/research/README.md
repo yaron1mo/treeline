@@ -60,6 +60,7 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | R-014 | 2026-12-14 | Sprite Normals, Pixel Snapper | backlog / test | #lighting #normal-maps #open-source #pixel-grid |
 | R-015 | 2026-12-14 | Spreading fire that burns trees down (W-1) | take (wish) | #fire #trees #forest-belts #wishlist #gameplay |
 | R-016 | 2026-12-14 | Traveling wave: wind in pixel trees | take | #wind #trees #forest-belts #animation |
+| R-017 | 2026-12-15 | xQc builds a game with AI agents: words → spec, video → animation | backlog | #workflow #animation #ai-models #prompts |
 
 ## Rules for new entries
 

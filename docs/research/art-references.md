@@ -396,3 +396,18 @@ Tags: #wind #trees #forest-belts #animation
 | One shared wind value (direction + strength) for the map | take | Same wind drives the tree wave, the fire lean (R-007) and the fire spread (R-015, W-1). The player sees where the fire will go. |
 | Leaf clumps as the burn units for W-1 | test | The clumps from step 1 can also be the parts that catch fire, char and fall in R-015. One split serves 2 features. |
 | SpriteCook (paid AI art tool) | skip | Yaroslav buys no new services. Take only the method. |
+
+### R-017 — 2026-12-15 — xQc builds a game with AI agents live (news story)
+
+Tags: #workflow #animation #ai-models #prompts
+
+- Source: https://www.instagram.com/reel/Dg8ekvyhPGX/ (author: rootcausefyi, labelled "AI content"). Story of 2026-12-13: streamer xQc builds games with many AI agents (about $8,768 tracked AI spend). Facts not verified by R&D.
+- 2 points of interest:
+  1. "Vocabulary is the bottleneck": he could not describe what he wanted, so he wanted a tool that turns his rough words into good prompts.
+  2. Video as the spec: he filmed himself doing a roll and gave the video to GPT-6.3 Astra Ultra; a knight in Unreal Engine got the same roll animation 8 minutes later.
+
+| Idea | Status | Note for Treeline |
+|---|---|---|
+| Rough words → good spec | take (already in place) | Treeline already does this: Yaroslav gives the idea, Astra or Claude writes the spec. Keep it. |
+| Film a motion (phone video) as the reference for a unit animation | backlog | For example a pig death fall or a soldier crawl. Give the video to Astra or PixelLab as reference. Test only after the pipeline freeze ends. |
+| Many agents in parallel, high API spend | skip | Treeline runs on subscriptions with daily caps, no API billing. |

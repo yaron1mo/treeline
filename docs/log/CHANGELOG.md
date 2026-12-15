@@ -1,3 +1,5 @@
+2026-12-15 — [claude] research — Add R-017 (AI game-building story: video as animation reference).
+
 2026-12-15 — [claude] research — R-002: add a duplicate pixelfx reel as a second source (no new entry).
 
 2026-12-15 — [claude] research — New folder docs/research/ (R&D): README.md (index, tags, how to search) and art-references.md (research log R-001…R-016 and founder wishlist W-1: spreading tree fire), moved from the claude.ai project doc (Yaroslav).
