@@ -1,6 +1,6 @@
 # Rifleman
 
-The rifleman is a young adult. His raised eyebrows and open mouth show fear. He has a plain olive helmet with tan tape. Both hands have skin.
+The rifleman is a young adult. He has a firm jaw, low eyebrows and a closed mouth. He looks straight ahead. He has a plain olive helmet with tan tape. Both hands have skin.
 
 The depth from the crown to the rim is 24 px in the south view. It is 25 px in the southwest view. These measurements match the approved recruit. The 5 older files with the prefixes `rifle_squad_` and `sheet-` are outside this set.
 
@@ -16,7 +16,13 @@ The depth from the crown to the rim is 24 px in the south view. It is 25 px in t
 | [nw](nw.png) | [Body and kit](layers/nw/) | [Image](guide/nw.png) and [points](guide/nw.json) | 36 × 54 | 0.93492 |
 | [n](n.png) | [Body and kit](layers/n/) | [Image](guide/n.png) and [points](guide/n.json) | 34 × 53 | 0.89296 |
 
-## Source record
+## Face
+
+Compare the [5 views](../compare-rifleman.png). The [input](source/face/input.png) shows the first 3 views before the change. I used the [new study](source/face/m4.png) to draw the eyes, nose, jaw and mouth on the body layer. I changed the colour of the ears and hands to match the skin. The helmet and the outline did not change.
+
+The [prompt](source/face/prompt.txt) gave output `exec-fa6f241f-913f-4ed6-aeb9-15b5f3cb4b0f`.
+
+## First drawings
 
 The first input was the [approved recruit pair](../../attack-infantry/recruit/source/reference.png). The second input was the [guide layout](source/layout.png).
 
