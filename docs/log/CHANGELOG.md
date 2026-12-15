@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Checked the 15 outlines and the visible surfaces. Added the 4× and 2× comparisons in docs/design/visual/camera-test.
 2026-12-15 — [codex] art — Drew 15 views from the guides. Saved the 2 source sheets and the pixel corrections for each view.
 2026-12-15 — [codex] art — Added an orthographic guide for GLB and OBJ files in tools/art/guide. The guide sets the camera for 15 test views.
 2026-12-15 — [codex] art — Recorded the M4 vehicle style and the review status for the 2 test vehicles.

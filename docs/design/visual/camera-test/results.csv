@@ -1,0 +1,16 @@
+angle,sprite,iou,result,x,guide_start,guide_seam,guide_top,guide_wall,guide_ratio,art_start,art_seam,art_top,art_wall,art_ratio
+40,recruit_straight,0.93114,PASS,43,22,46,24,29,0.8276,22,46,24,29,0.8276
+40,recruit_diagonal,0.91335,PASS,43,20,46,26,29,0.8966,20,46,26,29,0.8966
+40,old_tank_straight,0.9681,PASS,68,48,120,72,17,4.2353,48,120,72,17,4.2353
+40,old_tank_diagonal,0.93405,PASS,80,67,120,53,16,3.3125,65,119,54,17,3.1765
+40,old_tank_side,0.93143,PASS,66,85,121,36,16,2.25,87,121,34,16,2.125
+50,recruit_straight,0.93115,PASS,43,29,53,24,23,1.0435,29,53,24,24,1.0
+50,recruit_diagonal,0.87874,PASS,43,26,53,27,23,1.1739,26,53,27,23,1.1739
+50,old_tank_straight,0.97209,PASS,68,39,124,85,13,6.5385,39,124,85,13,6.5385
+50,old_tank_diagonal,0.93713,PASS,80,61,122,61,13,4.6923,59,122,63,13,4.8462
+50,old_tank_side,0.92206,PASS,66,81,123,42,14,3.0,83,123,40,14,2.8571
+60,recruit_straight,0.90961,PASS,43,32,56,24,15,1.6,31,56,25,14,1.7857
+60,recruit_diagonal,0.89354,PASS,43,34,60,26,16,1.625,34,60,26,17,1.5294
+60,old_tank_straight,0.9716,PASS,68,34,126,92,11,8.3636,34,126,92,11,8.3636
+60,old_tank_diagonal,0.91686,PASS,80,57,126,69,9,7.6667,57,127,70,9,7.7778
+60,old_tank_side,0.95235,PASS,66,79,126,47,11,4.2727,79,126,47,11,4.2727
