@@ -1,0 +1,150 @@
+{
+  "elevation": 50,
+  "size": 176,
+  "row": 140,
+  "views": {
+    "straight": {
+      "yaw": 0,
+      "offset": [
+        88.0,
+        100.616
+      ],
+      "points": {
+        "pivot": [
+          88.0,
+          79.307
+        ]
+      }
+    },
+    "diagonal": {
+      "yaw": 45,
+      "offset": [
+        88.0,
+        97.658
+      ],
+      "points": {
+        "pivot": [
+          92.243,
+          77.695
+        ]
+      }
+    },
+    "side": {
+      "yaw": 90,
+      "offset": [
+        88.0,
+        119.001
+      ],
+      "points": {
+        "pivot": [
+          94.0,
+          102.288
+        ]
+      }
+    },
+    "turret_s": {
+      "yaw": 0,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          92.0,
+          76.826
+        ]
+      }
+    },
+    "turret_sw": {
+      "yaw": 45,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          92.243,
+          79.442
+        ]
+      }
+    },
+    "turret_w": {
+      "yaw": 90,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          90.0,
+          81.422
+        ]
+      }
+    },
+    "turret_nw": {
+      "yaw": 135,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          86.586,
+          81.608
+        ]
+      }
+    },
+    "turret_n": {
+      "yaw": 180,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          84.0,
+          79.89
+        ]
+      }
+    },
+    "turret_ne": {
+      "yaw": 225,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          83.757,
+          77.275
+        ]
+      }
+    },
+    "turret_e": {
+      "yaw": 270,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          86.0,
+          75.294
+        ]
+      }
+    },
+    "turret_se": {
+      "yaw": 315,
+      "offset": [
+        88.0,
+        88.0
+      ],
+      "points": {
+        "hatch": [
+          89.414,
+          75.108
+        ]
+      }
+    }
+  }
+}
