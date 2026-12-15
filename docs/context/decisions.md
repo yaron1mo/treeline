@@ -4,6 +4,9 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-15 **Camera target: 50° above the ground for all units (infantry and vehicles), one camera for all views.** The approved infantry reads as almost 0° (only the large head shows the tilt). For the demo keep the current infantry sprites; re-angle later with the 3D guide pipeline (`tools/art/guide/`, branch codex/attack-infantry-b). (source: chat)
+- 2026-12-15 **Vehicles use the 3D guide + M4 redraw** (rough 3D block-out rendered at the target camera, redrawn in the approved style, silhouette check IoU ≥ 0.85). Not sprite stacking, not 3D render as final art. (source: chat)
+- 2026-12-15 **Attack infantry approved in the M4 style** (image-model redraw, Astra GPT-6.3; blind test entry B): recruit, regular, special_forces, armoured_recruit, commander, straight + diagonal, walk 8 frames. Deaths later, after vehicles. (source: chat)
 - 2026-12-14 **Codex models:** default GPT-6.2-Astra; GPT-6.3-Astra (label model:astra-6.3) for brainstorm and complex tasks; GPT-6.1-Terra (label model:terra) as the cheaper visual analyst. (source: chat)
 - 2026-12-14 **Unit style test:** methods × models (`docs/design/unit-style-test.md`); agents pick their own tools after research, free first; paid only Meshy/fal, $10 for stage 1. Anchor = approved recruit; units from layers. (source: chat)
 - 2026-12-14 **Vision session done:** `docs/design/vision.md` is the single source for look, tone and product; it wins over older files. (source: chat)
@@ -22,7 +25,7 @@ Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `doc
 - 2026-12-14 Next topic: graphics style — try different styles, improve the 3D model, or drop the "3D model → pixel 2D snapshots" pipeline for another way. To decide. (source: chat)
 - ~~2026-12-08 **Defenders are undead skeleton soldiers, modern military style** (not fantasy).~~ → replaced 2026-12-14 (human → undead by upgrade level). Approved defender sprites #186 do not match yet; look decided in council #215. `docs/design/vision.md`.
 - 2026-12-08 **Time target:** a wave ~40 s with the gap; a level of 5 waves 3–3.5 min; demo ≤ 20 waves, 10–15 min. Levers: faster foot attackers (not vehicles), shorter field, short gap.
-- 2026-12-08 **Vehicles use sprite stacking** with detail from drawn/3D sources (not code models, not views). Camera 60° above the ground.
+- ~~2026-12-08 **Vehicles use sprite stacking** with detail from drawn/3D sources (not code models, not views). Camera 60° above the ground.~~ → replaced 2026-12-15
 - 2026-12-08 Demo date is not fixed: quality first.
 - 2026-12-08 Threat preview = the recon branch of the tree, not a new mechanic.
 - 2026-12-07 Economy #183/#184 in the game (income 180, Stugna 350, Shahed 100 hp + MG, line 100, refund 0.7/1.0, kill rewards always, peak +300, reinforcements, early call 1/s). #197: gap 45 s, test-level counts ×1.3.
