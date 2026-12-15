@@ -1,0 +1,62 @@
+{
+  "size": 112,
+  "contact_y": 93,
+  "duration_ms": [
+    70,
+    70,
+    70,
+    70
+  ],
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "views": {
+    "straight": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre-1",
+        "tyre-2",
+        "crew"
+      ],
+      "animated": [
+        "hull",
+        "tyre-1",
+        "tyre-2"
+      ]
+    },
+    "diagonal": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre-1",
+        "tyre-2",
+        "tyre-3",
+        "crew"
+      ],
+      "animated": [
+        "hull",
+        "tyre-1",
+        "tyre-2",
+        "tyre-3"
+      ]
+    },
+    "side": {
+      "layers": [
+        "hull",
+        "roll",
+        "tyre-1",
+        "tyre-2",
+        "crew"
+      ],
+      "animated": [
+        "hull",
+        "tyre-1",
+        "tyre-2"
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added 3 views of buggy with 2 pig recruits. The crew, roll and visible tyres have separate layers.
 2026-12-15 — [codex] art — Added 3 views of old_tank with 8 turret directions. The separate hatch, spare tyre and roll can come off.
 2026-12-15 — [codex] art — Added 5 source sheets for the M4 vehicle test. The empty vehicles supply the pixels behind the crew and cargo. See docs/design/visual/attack-vehicles/.
 2026-12-15 — [codex] art — Added 8 walk frames per view for 5 infantry attackers. The body strips and offsets let artists change the gear. All 80 stacks match. See docs/design/visual/attack-infantry/.
