@@ -1,0 +1,55 @@
+{
+  "id": "motorbike",
+  "frame_size": 96,
+  "frames": 4,
+  "fps": 12,
+  "elevation_deg": 50,
+  "origin": "top_left_pixel_center",
+  "ground_contact_row": 76,
+  "hull_pivot": {
+    "straight": [
+      48,
+      61
+    ],
+    "diagonal": [
+      48,
+      65
+    ],
+    "side": [
+      48,
+      74
+    ]
+  },
+  "turret_pivot": null,
+  "body_y": [
+    0,
+    -1,
+    0,
+    1
+  ],
+  "layers": {
+    "straight": [
+      "hull",
+      "crew",
+      "wheel",
+      "pack"
+    ],
+    "diagonal": [
+      "hull",
+      "crew",
+      "wheel",
+      "pack"
+    ],
+    "side": [
+      "hull",
+      "crew",
+      "wheel",
+      "pack"
+    ]
+  },
+  "iou": {
+    "straight": 0.94233,
+    "diagonal": 0.89856,
+    "side": 0.90832
+  }
+}

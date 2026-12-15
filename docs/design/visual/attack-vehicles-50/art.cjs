@@ -112,6 +112,9 @@ function draw(id){
         put(p,x,y,pal[k])
       })
     }
+    for(const [x,y,...colours] of settings.edits?.[name]||[]){
+      colours.forEach((k,j)=>put(p,dest[0]+x+j,dest[1]+y,k<0?0:pal[k]))
+    }
     poses[name]=p
     const [x,y,w,h]=bounds(p)
     const col=i<3?i:(i-3)%4,row=i<3?0:1+Math.floor((i-3)/4)
