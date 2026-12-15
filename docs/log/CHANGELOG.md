@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Added the vehicle previews and the layer check. All 24 movement frames match. See docs/design/visual/attack-vehicles/STRUCTURE.md.
 2026-12-15 — [codex] art — Added 3 views of buggy with 2 pig recruits. The crew, roll and visible tyres have separate layers.
 2026-12-15 — [codex] art — Added 3 views of old_tank with 8 turret directions. The separate hatch, spare tyre and roll can come off.
 2026-12-15 — [codex] art — Added 5 source sheets for the M4 vehicle test. The empty vehicles supply the pixels behind the crew and cargo. See docs/design/visual/attack-vehicles/.
