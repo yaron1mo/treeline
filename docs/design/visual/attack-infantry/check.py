@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from PIL import Image
@@ -7,6 +8,9 @@ UNITS = ("recruit", "regular", "special_forces", "armoured_recruit", "commander"
 VIEWS = ("straight", "diagonal")
 LAYERS = ("body", "weapon", "headgear")
 GROUND = (147, 142, 122, 255)
+BIG = "armoured_recruit"
+SIZES = {u: 112 if u == BIG else 80 for u in UNITS}
+SOLES = {u: 104 if u == BIG else 74 for u in UNITS}
 
 
 def pixels(path, size=(80, 80)):
@@ -16,8 +20,8 @@ def pixels(path, size=(80, 80)):
         return list(image.convert("RGBA").getdata())
 
 
-def sprite(path, palette):
-    data = pixels(path)
+def sprite(path, palette, size):
+    data = pixels(path, (size, size))
     visible = set(data) - {(0, 0, 0, 0)}
     if not visible or visible - palette or len(visible) == len(set(data)):
         raise ValueError(f"Check the colours or transparency of {path}.")
@@ -31,6 +35,9 @@ def compare(name, actual, expected):
 
 
 def main():
+    meta = json.loads((ROOT / BIG / "meta.json").read_text())
+    if (meta["frame_size"], meta["ground_contact_row"], meta["frames"]) != (SIZES[BIG], SOLES[BIG], 8):
+        raise ValueError("Check the armoured recruit canvas, foot row and frame count.")
     swatches = pixels(ROOT / "palette.png", (128, 96))
     palette = set(swatches)
     if len(palette) != 48 or any(p[3] != 255 for p in palette):
@@ -38,32 +45,37 @@ def main():
     sheet = {}
     for unit in UNITS:
         folder = ROOT / unit
-        sprite(folder / "headgear-loose.png", palette)
+        size = SIZES[unit]
+        sprite(folder / "headgear-loose.png", palette, size)
         for view in VIEWS:
             name = f"{unit}/{view}"
-            full = sprite(folder / f"{view}.png", palette)
-            layers = [sprite(folder / "layers" / view / f"{part}.png", palette)
+            full = sprite(folder / f"{view}.png", palette, size)
+            layers = [sprite(folder / "layers" / view / f"{part}.png", palette, size)
                       for part in LAYERS]
             stack = [h if h[3] else w if w[3] else b for b, w, h in zip(*layers)]
             compare(name, stack, full)
             occupied = [i for i, p in enumerate(full) if p[3]]
-            if max(occupied) // 80 != 74:
+            if max(occupied) // size != SOLES[unit]:
                 raise ValueError(f"Check the feet of {name}.")
             if unit == "recruit":
                 base = pixels(ROOT.parent / "style-test" / "astra" / "M4" / f"{view}.png")
                 compare(name + " outline", [p[3] for p in full], [p[3] for p in base])
-            width = max(i % 80 for i in occupied) - min(i % 80 for i in occupied) + 1
+            width = max(i % size for i in occupied) - min(i % size for i in occupied) + 1
             print(f"{name}   width {width} px   0 different pixels")
             sheet[unit, view] = full
 
     for scale, file in [(2, "lineup-phone.png"), (4, "lineup.png")]:
-        width, height = 400 * scale, 160 * scale
-        data = pixels(ROOT / file, (width, height))
-        for i, pixel in enumerate(data):
-            x, y = (i % width) // scale, (i // width) // scale
-            source = sheet[UNITS[x // 80], VIEWS[y // 80]][y % 80 * 80 + x % 80]
-            if pixel != (source if source[3] else GROUND):
-                raise ValueError(f"Check {file} at {i % width}, {i // width}.")
+        height = max(SIZES.values())
+        board = Image.new("RGBA", (sum(SIZES.values()), height * len(VIEWS)), GROUND)
+        for j, view in enumerate(VIEWS):
+            x = 0
+            for unit, size in SIZES.items():
+                tile = Image.new("RGBA", (size, size))
+                tile.putdata(sheet[unit, view])
+                board.alpha_composite(tile, (x, j * height + max(SOLES.values()) - SOLES[unit]))
+                x += size
+        expected = board.resize((board.width * scale, board.height * scale), Image.Resampling.NEAREST)
+        compare(file, pixels(ROOT / file, expected.size), expected.getdata())
         print(f"{file}   0 different pixels")
 
 
