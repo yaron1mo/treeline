@@ -1,10 +1,10 @@
 # Marksman C — Skull print and bone fingers
 
-The eye opening and the flat print are the same as in [B](../B/README.md). Bone fingers replace the gloves. The mask comes off with the helmet. Compare the dry cheek in [A](../A/README.md).
+Yaroslav selected [B](../../../README.md). Keep this design for reference only.
 
-The upgrade diagram uses C for review. Yaroslav will select the design.
+The eye opening and the flat print are the same as in [B](../../../README.md). Bone fingers replace the gloves. The mask comes off with the helmet. Compare the dry cheek in [A](../A/README.md).
 
-[All views](../../lineup-views.png) · [Body layers](../../bodies.png) · [Loose headgear](headgear-loose.png)
+[Loose headgear](headgear-loose.png)
 
 ## Views
 
@@ -18,10 +18,10 @@ The upgrade diagram uses C for review. Yaroslav will select the design.
 
 ## Source record
 
-The input was the [M4 sheet for B](../B/source/m4.png). B uses the same [guide layout](../B/source/layout.png).
+The input was the [M4 sheet for B](../../m4.png). B uses the same [guide layout](../../layout.png).
 
 The built-in OpenAI image tool made the [M4 sheet](source/m4.png) with this [prompt](source/prompt.txt). The output ID is `exec-c8d73717-451f-49eb-908c-79cb5e1c5bd6`.
 
-I kept the kit from B. I used the new sheet to draw the bone fingers. I used the [bare heads](../../source/heads.png) to complete the body layer.
+I kept the kit from B. I used the new sheet to draw the bone fingers. I used the [bare heads](../../../../source/heads.png) to complete the body layer.
 
-The [procedure](../../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.
+The [procedure](../../../../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.

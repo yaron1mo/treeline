@@ -16,7 +16,7 @@ import render
 def model(role):
     heavy = role == "machine_gun"
     scout = role == "sniper"
-    marks = role.startswith("marksman")
+    marks = role == "marksman"
     parts = []
 
     def shape(center, radii, box=False, tilt=0):
@@ -91,6 +91,5 @@ def export(role, temp):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
-        for role in ("rifle_squad", "marksman/A", "marksman/B", "marksman/C",
-                     "sniper", "machine_gun"):
+        for role in ("rifle_squad", "marksman", "sniper", "machine_gun"):
             export(role, Path(folder))

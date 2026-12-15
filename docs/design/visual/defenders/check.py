@@ -5,8 +5,7 @@ import sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-UNITS = ("rifle_squad", "marksman/A", "marksman/B", "marksman/C",
-         "sniper", "machine_gun")
+UNITS = ("rifle_squad", "marksman", "sniper", "machine_gun")
 VIEWS = ("s", "sw", "w", "nw", "n")
 PALETTE = {bytes.fromhex(line) for line in
            (ROOT / "palette.hex").read_text().splitlines()}
@@ -75,7 +74,8 @@ def main():
         path.write_text(report, encoding="utf8", newline="\n")
     else:
         assert report == path.read_text(encoding="utf8"), "Update results.csv"
-    print("30 poses, 90 layers and 6 loose items pass.")
+    count = len(UNITS) * len(VIEWS)
+    print(f"{count} poses, {3*count} layers and {len(UNITS)} loose items pass.")
     print("Lowest IoU", min(row.rsplit(",", 1)[1] for row in lines[1:]))
 
 

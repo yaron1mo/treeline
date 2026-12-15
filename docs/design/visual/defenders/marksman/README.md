@@ -2,9 +2,9 @@
 
 The black balaclava has a flat grey print. The opening shows warm skin and live eyes. Both hands have gloves. The lower part of the mask comes off with the helmet.
 
-Compare [A](../A/README.md) and [C](../C/README.md). Check the fingers at 2×.
+Yaroslav selected B. Keep [A](source/rejected/A/README.md) and [C](source/rejected/C/README.md) for reference only.
 
-[All views](../../lineup-views.png) · [Body layers](../../bodies.png) · [Loose headgear](headgear-loose.png)
+[All views](../lineup-views.png) · [Body layers](../bodies.png) · [Loose headgear](headgear-loose.png)
 
 ## Views
 
@@ -18,10 +18,10 @@ Compare [A](../A/README.md) and [C](../C/README.md). Check the fingers at 2×.
 
 ## Source record
 
-The first input was the [approved recruit pair](../../../attack-infantry/recruit/source/reference.png). The second input was the [guide layout](source/layout.png).
+The first input was the [approved recruit pair](../../attack-infantry/recruit/source/reference.png). The second input was the [guide layout](source/layout.png).
 
 The built-in OpenAI image tool made the [M4 sheet](source/m4.png) with this [prompt](source/prompt.txt). The output ID is `exec-0d9e7193-f1c7-40e2-84d6-e592b1d7a656`.
 
-I sampled the sheet at the final size. I corrected the details one pixel at a time. I used the [bare heads](../../source/heads.png) to complete the body layer.
+I sampled the sheet at the final size. I corrected the details one pixel at a time. I used the [bare heads](../source/heads.png) to complete the body layer.
 
-The [procedure](../../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.
+The [procedure](../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.

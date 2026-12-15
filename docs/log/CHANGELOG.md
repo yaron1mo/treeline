@@ -1,3 +1,4 @@
+2026-12-15 — [codex] art — Used marksman B with the printed mask and gloves. Kept A and C in the source folder for reference.
 2026-12-15 — [codex] art — Saved the defender measurements and the open choice of marksman for the next review.
 2026-12-15 — [codex] art — Checked all 30 defender outlines and 90 layers. Added the comparison sheets and the upgrade path with marksman C for review.
 2026-12-15 — [codex] art — Drew the sniper and machine gunner. Showed the bare skull and spine in both rear views.

@@ -1,10 +1,12 @@
 # Marksman A — Grey skin
 
+Yaroslav selected [B](../../../README.md). Keep this design for reference only.
+
 The eyes are still alive. The skin is grey. The dry tear in the cheek shows one side of the jaw. One hand has bone fingers below a tourniquet. The other hand has a glove.
 
-Compare [B](../B/README.md) and [C](../C/README.md). The helmet, jacket and DMR stay the same.
+Compare [B](../../../README.md) and [C](../C/README.md). The helmet, jacket and DMR stay the same.
 
-[All views](../../lineup-views.png) · [Body layers](../../bodies.png) · [Loose headgear](headgear-loose.png)
+[Loose headgear](headgear-loose.png)
 
 ## Views
 
@@ -18,10 +20,10 @@ Compare [B](../B/README.md) and [C](../C/README.md). The helmet, jacket and DMR 
 
 ## Source record
 
-The input was the [M4 sheet for B](../B/source/m4.png). B uses the same [guide layout](../B/source/layout.png).
+The input was the [M4 sheet for B](../../m4.png). B uses the same [guide layout](../../layout.png).
 
 The built-in OpenAI image tool made the [M4 sheet](source/m4.png) with this [prompt](source/prompt.txt). The output ID is `exec-c1bda038-df8e-4a74-96ca-a88d28f5e2dc`.
 
-I kept the kit from B. I used the new sheet to draw the grey face, torn cheek and hand. I used the [bare heads](../../source/heads.png) to complete the body layer.
+I kept the kit from B. I used the new sheet to draw the grey face, torn cheek and hand. I used the [bare heads](../../../../source/heads.png) to complete the body layer.
 
-The [procedure](../../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.
+The [procedure](../../../../README.md) gives the checks and the palette. The 6 designs took approximately 22 min together through the last pixel correction. This time includes work on the guides. The extra cost was $0.
