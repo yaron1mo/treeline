@@ -4,14 +4,14 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 14:01 UTC by Astra.
+Updated on 2026-12-15 at 15:29 UTC by Astra.
 
-## TREELINE SAVE — 2026-12-15 14:01 — codex
+## TREELINE SAVE — 2026-12-15 15:29 — codex
 
-- **Decisions** — Yaroslav asked for the M4 recruit tilt, head size and southwest turn on `armoured_recruit`.
-- **Tasks** — Review the [4× comparison](../design/visual/attack-infantry/armoured_recruit/compare.png), [south walk](../design/visual/attack-infantry/armoured_recruit/walk/straight.gif) and [southwest walk](../design/visual/attack-infantry/armoured_recruit/walk/diagonal.gif). Keep the commits local on `codex/attack-infantry-b`.
-- **Facts** — Codex used the olive helmet. The [head check](../design/visual/attack-infantry/armoured_recruit/check_head.py) found 0 different pixels in 16 frames. All 80 layer checks and 12 GIF checks pass. The extra cost was $0. Unity files have no changes.
-- **Dropped** — The [old pair](../design/visual/attack-infantry/armoured_recruit/source/old/README.md) shows 6 px less helmet depth in both views at column 43.
+- **Decisions** — Keep the old armoured recruit's own face, grey helmet and body. Change only the camera tilt and the southwest turn.
+- **Tasks** — Review column 3 of the [4× comparison](../design/visual/attack-infantry/armoured_recruit/compare.png), the [south walk](../design/visual/attack-infantry/armoured_recruit/walk/straight.gif) and the [southwest walk](../design/visual/attack-infantry/armoured_recruit/walk/diagonal.gif). Keep the commits local on `codex/attack-infantry-b`.
+- **Facts** — The grey helmet has a depth of 24 px and 25 px in the 2 views. The [head check](../design/visual/attack-infantry/armoured_recruit/check_head.py) found 0 identical detailed 4 × 4 blocks with the other 3 units. All 80 layer checks and 12 GIF checks pass. The [old drawings](../design/visual/attack-infantry/armoured_recruit/source/old/README.md) and Unity files have no changes.
+- **Dropped** — Yaroslav rejected the [copied head and olive helmet](../design/visual/attack-infantry/armoured_recruit/source/rejected-copy/compare.png).
 - **Open questions** — None for this export.
 
 ## TREELINE SAVE — 2026-12-15 04:41 — codex
