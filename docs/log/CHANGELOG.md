@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Correct the falling helmet size in the char animation.
 2026-12-16 — [codex] art — Check the blast sheets at sprite size and adjust the char scale.
 2026-12-16 — [codex] art — Add centre-blast char sheets and previews.
 2026-12-16 — [codex] art — Add near-blast recruit sheets and previews.
