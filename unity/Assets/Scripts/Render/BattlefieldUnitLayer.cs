@@ -26,6 +26,7 @@ namespace Treeline.Render
             public UnitView View;   // drawn view picked by UnitFacing from the move direction
             public bool Flip;
             public UnitSpriteAtlas.VehicleArt Vehicle;   // 50° vehicle/aircraft art, null for other units
+            public UnitSpriteAtlas.BakedDeath Baked;     // baked death strip (approved art), null for code-driven deaths
             public int TurretDirection;
             public float ShotUntil;
             public SpriteRenderer MuzzleFlash;
@@ -386,9 +387,10 @@ namespace Treeline.Render
                 Visual fallen = falling[i];
                 float elapsed = Time.time - fallen.DeathStarted;
                 UpdateFallPose(fallen, elapsed);
-                if (elapsed >= 2f)
+                float duration = fallen.Baked != null ? Mathf.Max(2f, fallen.Baked.Duration + 0.1f) : 2f;
+                if (elapsed >= duration)
                 {
-                    Destroy(fallen.Spirit.gameObject);
+                    if (fallen.Spirit != null) Destroy(fallen.Spirit.gameObject);
                     corpses.Add(fallen.Root);
                     if (corpses.Count > 160)
                     {
@@ -569,6 +571,24 @@ namespace Treeline.Render
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
             fallen.DeathStarted = Time.time;
+            // Approved sniper headshot (stage-1 entry B, 2026-12-16): a baked strip with helmet arc, rifle,
+            // chunks and goo. The diagonal art faces south-west; the unit's walk flip mirrors it.
+            // Ground point of the strip = walk pivot (25 px above the feet), so the body does not jump.
+            var baked = fallen.Headshot
+                ? sprites.Death(fallen.View == UnitView.Straight ? "recruit_headshot_straight" : "recruit_headshot_diagonal")
+                : null;
+            if (baked != null && fallen.UnitId == "recruit")
+            {
+                fallen.Baked = baked;
+                fallen.Body.sprite = baked.Frames[0];
+                fallen.Body.transform.localPosition = Vector3.zero;
+                fallen.Body.transform.localRotation = Quaternion.identity;
+                fallen.Body.flipX = fallen.Flip;
+                if (fallen.Shadow != null) fallen.Shadow.enabled = false;
+                falling.Add(fallen);
+                live.Remove(key);
+                return;
+            }
             if (fallen.ApprovedFall)
             {
                 fallen.Spirit = CreateSpirit(fallen.Root.transform);
@@ -657,6 +677,13 @@ namespace Treeline.Render
         void UpdateFallPose(Visual fallen, float elapsed)
         {
             Transform body = fallen.Body.transform;
+            if (fallen.Baked != null)
+            {
+                var frames = fallen.Baked.Frames;
+                fallen.Body.sprite = frames[Mathf.Clamp(Mathf.FloorToInt(elapsed * fallen.Baked.Fps), 0, frames.Length - 1)];
+                if (elapsed >= fallen.Baked.Duration * 0.5f) fallen.Body.sortingOrder = 17;
+                return;
+            }
             if (fallen.ApprovedFall)
             {
                 if (fallen.Explosive)
