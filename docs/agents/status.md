@@ -1,3 +1,7 @@
+## Issue 229 handover (2026-12-16, Codex)
+
+- Recruit blast sheets and previews are in PR #233. Unity EditMode: 197 passed. Await visual review.
+
 # Status (handover file)
 
 Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this file)
