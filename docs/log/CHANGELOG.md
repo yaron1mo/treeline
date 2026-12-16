@@ -1,5 +1,7 @@
 2026-12-16 — [claude] art — Astra's FPV deaths in the game (#230, PR #234 merged into claude/death-set): fpv_split (body tears in two, parts fly away) and fpv_burn (arm off, the body burns to char, 32 frames). blast_centre_torn is not done: the run stopped because the C: disk of the runner PC was full.
 
+2026-12-16 — [Codex] art — Keep the rifle visible during both recruit falls and beside the body.
+
 2026-12-16 — [codex] art — Add FPV burn death sheets and previews for both recruit views.
 
 2026-12-16 — [codex] art — Align the split corpse with the ground point and document playback.
