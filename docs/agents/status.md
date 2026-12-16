@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 18:06 UTC by Astra.
+Updated on 2026-12-16 at 03:54 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-16 03:54 — codex
+
+- **Decisions** — Yaroslav selected the M4 headshot (B) for the current recruit in the test build.
+- **Tasks** — The [game sheets](../design/visual/deaths/recruit_headshot/README.md) are ready for import. Commit `a5dead1` stays local on `codex/attack-infantry-b`. Unity files have no changes.
+- **Facts** — Both views use 24 frames at 12.5 fps. Each frame measures 160 × 160 px. The ground point is `[80, 114]`. All 48 frames passed the checks. The [diagonal](../design/visual/deaths/recruit_headshot/preview.gif) and [straight](../design/visual/deaths/recruit_headshot/preview_straight.gif) previews match the sheets at 4×.
+- **Dropped** — None.
+- **Open questions** — None for this export.
 
 ## TREELINE SAVE — 2026-12-15 18:06 — codex
 

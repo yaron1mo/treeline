@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Saved the headshot decision and the links to both previews for the test build.
 2026-12-16 — [codex] art — Exported the M4 headshot for both recruit views. Checked all 48 transparent frames, the ground point and both previews for the test build.
 2026-12-15 — [codex] art — Saved the size decision and the links for the review of the 2 walks.
 2026-12-15 — [codex] art — Recorded the canvas size and foot row in the infantry instructions. Added the source and check results for the large armoured recruit.
