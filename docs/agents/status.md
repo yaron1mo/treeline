@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-15 at 23:11 UTC by Astra.
+Updated on 2026-12-16 at 04:07 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-16 04:07 — codex
+
+- **Decisions** — Give each defender one call sign and one set of items. Keep the identity through both upgrades. Use all 3 rifleman concepts for the kit.
+- **Tasks** — Review [W-03, J-06 and E-08](../design/visual/defenders/kit/paths.png). Check the [12 riflemen at 2×](../design/visual/defenders/kit/random-12-phone.png). Keep the commits local on `codex/defenders`.
+- **Facts** — The [standing pose prototype](../design/visual/defenders/kit/README.md) has 1,188 sets. All 23,760 sprites pass. The lowest [guide overlap](../design/visual/defenders/kit/results.csv) is 0.86721. No Unity files changed.
+- **Dropped** — The 3 concepts are no longer separate candidates. Each one supplies items for the same unit.
+- **Open questions** — None for this prototype.
 
 ## TREELINE SAVE — 2026-12-15 23:11 — codex
 

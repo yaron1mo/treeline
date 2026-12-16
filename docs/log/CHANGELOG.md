@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Recorded the defender identity decision and the prototype call signs. Added instructions for new items, tiers and animation frames.
 2026-12-16 — [codex] art — Added the 5 kit sheets and the checks. All 23,760 sprites pass. The lowest guide overlap is 0.86721.
 2026-12-16 — [codex] art — Raised the rear helmet rims to show the skull. Kept the scarves inside the collars. Matched the ear cups to the uniform.
 2026-12-16 — [codex] art — Added the seed, call sign, upgrade rules, guide offsets and 3 colour ramps. Closed the gap at the pack in the west view.
