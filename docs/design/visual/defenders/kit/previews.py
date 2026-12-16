@@ -93,10 +93,10 @@ def paths():
 
 
 def views():
-    im = board(348, 594, "INFANTRY", "5 VIEWS   /   4X")
+    im = board(348, 28 + 283 * len(PATHS), "INFANTRY", "5 VIEWS   /   4X")
     for j, view in enumerate(KIT["views"]):
         text(im, 82 + 59 * j, 19, view, GOLD, True)
-    for i, seed in enumerate(PATHS[:2]):
+    for i, seed in enumerate(PATHS):
         u = spawn(seed)
         for j, tier in enumerate(TIERS):
             y = 29 + i * 283 + j * 69

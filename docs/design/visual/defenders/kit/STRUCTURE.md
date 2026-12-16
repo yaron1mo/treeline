@@ -10,7 +10,7 @@ Give each new defender a different nonnegative integer seed. Call `spawn(seed)` 
 | `face` | young, stubble, older, tired | Keep the human face ID for the life of the defender. |
 | `headgear` | open, cover, headset | Keep the helmet shell and its colour. |
 | `neck` | none, shemagh, bandana | Use a transparent layer for none. |
-| `camo` | olive, sand, slate | Select a set of [colour ramps](ramps.json). |
+| `camo` | olive, sand, woodland | Select a set of [colour ramps](ramps.json). |
 | `marks` | 0 to 2 different IDs | Use pack, patch, wrap or tape. The wrap is the tourniquet on the vest. |
 
 The prototype uses a letter and a number for the call sign. Divide the seed by 26. Use the remainder for the letter from A to Z. Use the whole part for the number. Seed 100 gives W-03. The same seed gives the same call sign. The game must allocate unique seeds.
@@ -50,6 +50,8 @@ Subtract the reference guide point from the target guide point. Round each diffe
 Stack the body, pack, patch, wrap, neck item, front equipment, face, eyes, helmet, extra layers and tape. In the rear views put the equipment behind the body. The files in [bodies](bodies/) use the target canvas. Do not shift them a second time.
 
 The first colour set in [ramps.json](ramps.json) gives the source colours. Map each colour to the same position in the selected ramp. Apply this change to the body base, helmet, ear cups and net. Keep the skin, bones, equipment in the front layer, scarf and marks on their own layers.
+
+The woodland pattern repeats every 16 × 12 px. It uses brown and green patches on the 3 middle cloth colours. The pattern moves with the layer.
 
 ## Add an item
 

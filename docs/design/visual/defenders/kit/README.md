@@ -11,7 +11,7 @@ One defender keeps one call sign and one set of items. An upgrade changes the bo
 ## What to check
 
 1. Find **W-03** in the [upgrade sheet](paths.png). Follow the yellow tape, the helmet cover and the checked scarf across the first row.
-2. Compare **J-06** with **E-08**. J-06 keeps the red bandana. E-08 keeps the dark helmet, slate uniform, pack and arm patch.
+2. Compare **J-06** with **E-08**. J-06 keeps the red bandana. E-08 keeps the dark helmet, woodland uniform, pack and arm patch.
 3. Compare column 03A with 03B. Both start at the marksman in column 02. Each pair shows south on the left and southwest on the right.
 4. Open [all views](views.png). Read each row from south to north. Check the helmet rim, the collar and the back of the skull.
 

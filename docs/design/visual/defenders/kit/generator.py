@@ -76,11 +76,32 @@ def anchors(tier, view):
 
 
 @cache
-def palette(camo):
+def palette(camo, patch="."):
     def colors(name):
-        return [tuple(bytes.fromhex(c)) + (255,) for group in RAMPS["olive"]
-                for c in RAMPS[name][group]]
+        ramp = RAMPS[name]
+        cloth = ramp["cloth"].copy()
+        if name == "woodland" and patch != ".":
+            cloth[1:4] = ramp["panels"][1:4] if patch == "B" else ramp["flecks"]
+        return [tuple(bytes.fromhex(c)) + (255,) for c in cloth + ramp["panels"] + ramp["flecks"]]
     return dict(zip(colors("olive"), colors(camo), strict=True))
+
+
+# Keep the pattern at the same place on the cloth when an anchor moves.
+# B uses the brown panels. G uses the green flecks.
+WOODLAND = (
+    "....BB.....GGG..",
+    "...BBBB....GGGG.",
+    "....BBBB.....GGG",
+    "G.....BB.......G",
+    "GGG.........BB..",
+    ".GGG......BBBBB.",
+    "...G...GG..BBB..",
+    "......GGG.......",
+    "BB....GGGG.....B",
+    "BBB.....GG.....B",
+    "BB..B...........",
+    "....BBB.....GG..",
+)
 
 
 @cache
@@ -88,8 +109,14 @@ def layer(path, view, camo=None, delta=(0, 0)):
     with Image.open(ROOT / path / f"{view}.png") as file:
         im = file.convert("RGBA")
     if camo and camo != "olive":
-        replace = palette(camo)
-        im.putdata([replace.get(pixel, pixel) for pixel in im.getdata()])
+        pattern = WOODLAND if camo == "woodland" else (".",)
+        pixels = []
+        for index, pixel in enumerate(im.getdata()):
+            y, x = divmod(index, im.width)
+            row = pattern[y % len(pattern)]
+            replace = palette(camo, row[x % len(row)])
+            pixels.append(replace.get(pixel, pixel))
+        im.putdata(pixels)
     if delta != (0, 0):
         moved = Image.new("RGBA", SIZE)
         moved.paste(im, delta)
