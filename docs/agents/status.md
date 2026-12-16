@@ -10,6 +10,12 @@ Read `docs/agents/cto.md` first. Update this file at the end of every session. O
 
 Updated: 2026-12-14 14:00 UTC (Claude).
 
+## Death set (Claude, 2026-12-16 05:45 UTC) — branch `claude/death-set`
+- In the game (recruit, 2 views): headshot, sniper_body, fall_back, fall_face, blast_far, blast_near, blast_centre_char, fpv_split, fpv_burn. Sim sends zone + weapon; Render picks a random variant per group (`Sim/DeathLook.cs`).
+- Open: blast_centre_torn (not made); rework #232 (rifle disappears in fall_back/fall_face; blast_far crawls toward the blast). Both need the runner again.
+- Blocker: C: disk full (0–60 MB free). Codex runs fail until Yaroslav frees space.
+- Not checked in Unity play mode yet (compile + EditMode 198/198 only).
+
 ## Owner decisions in force
 See `docs/context/decisions.md` (single list, append-only).
 
