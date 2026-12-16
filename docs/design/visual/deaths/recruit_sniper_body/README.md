@@ -1,9 +1,20 @@
-﻿# Recruit sniper body: work in progress
+﻿# Recruit sniper body
 
-These two source sheets are draft key poses. They are not game sheets.
-The landing pose does not show a flat fall. The loose arm needs its own
-motion. The animation strips and preview GIFs are not complete.
+Use the PNG sheets for the game. Both sheets use [the same frame data](meta.json).
 
-The image tool produced an unusable background in the revised landing
-pose. Keep the two earlier sheets as source art for the next attempt.
-Use the headshot reference and walk frames on `origin/claude/death-set`.
+| Direction | Game sheet | Preview at 4× |
+| --- | --- | --- |
+| Southwest | [Diagonal](unit_recruit_diagonal_death_sniper_body.png) | [Diagonal GIF](preview.gif) |
+| South | [Straight](unit_recruit_straight_death_sniper_body.png) | [Straight GIF](preview_straight.gif) |
+
+Each sheet has 24 transparent 160 × 160 px frames in one row. The ground point is `[80, 114]`. Play at 12.5 frames per second. Hold frame 23. Mirror the diagonal view for southeast.
+
+| Frames | Action |
+| --- | --- |
+| 0–2 | The first walk pose stays still. |
+| 3–5 | The hit tears the shoulder. Goo sprays out. The arm leaves the body. |
+| 6–11 | The body falls back. The arm moves away and drops. |
+| 12–14 | The body and arm reach the ground. |
+| 15–23 | The body and arm stay at rest. |
+
+The preview background is `#938E7A`. The [source drawings](source/) are image-model redraws of the M4 recruit. The arm has a separate motion track. The walk pose comes from the approved headshot sheets on `claude/death-set`. These are review assets; they are not yet in Unity.
