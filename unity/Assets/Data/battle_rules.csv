@@ -63,3 +63,6 @@ edge_avoid_m,8,"Proposal (#90, Yaroslav 2026-11-30: attackers ran along the map 
 edge_avoid_cost,1.5,"Proposal (#90). Extra route cost of a cell right at an edge or obstacle contour, in cells of open ground (1.5: a cell at the edge counts as 2.5 cells). A narrow gap still stays open, it is only dearer."
 steer_catch_up_per_s,2,"Proposal (#90). Steering of units with units.csv max_turn_deg_per_s: the body follows its route point and closes this share of the gap per second on top of the route speed."
 steer_leash_m,6,"Proposal (#90). Steering: a unit further than this from its route point (a sharp turn with a big turning radius) is put back on it, so it never wanders off its route."
+death_head_chance_bullet,0.15,"Death looks only (death set, Yaroslav 2026-12-16): chance that a rifle, marksman or machine gun kill shows a head shot death. Snipers use their accuracy. No effect on combat."
+death_blast_centre_share,0.25,"Death looks only (2026-12-16): blast victim within this share of the blast radius = Centre zone (torn apart or burnt to char)."
+death_blast_near_share,0.6,"Death looks only (2026-12-16): blast victim within this share of the radius = Near zone (thrown by the wave, a part torn off); further = Far (shrapnel takes a limb, crawls and dies)."

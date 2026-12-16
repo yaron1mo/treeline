@@ -138,6 +138,13 @@ namespace Treeline.Sim
         public float SteerCatchUpPerS = 2f;
         /// <summary>Steering: a unit further than this from its route point is put back on it (it never wanders off).</summary>
         public float SteerLeashM = 6f;
+        /// <summary>Death looks only (#158, death set 2026-12-16): chance that a rifle, marksman or machine gun kill is a
+        /// head shot. Snipers use their accuracy instead. It never changes a combat roll.</summary>
+        public float DeathHeadChanceBullet = 0.15f;
+        /// <summary>Death looks only: a blast victim nearer than this share of the blast radius is in the Centre zone.</summary>
+        public float DeathBlastCentreShare = 0.25f;
+        /// <summary>Death looks only: a blast victim nearer than this share (and not in the Centre) is in the Near zone; else Far.</summary>
+        public float DeathBlastNearShare = 0.6f;
 
         public static BattleRules Parse(string csv)
         {
@@ -161,6 +168,9 @@ namespace Treeline.Sim
             r.DirectFireNeedsLineOfSight = Flag(values, "direct_fire_needs_line_of_sight", r.DirectFireNeedsLineOfSight);
             r.DroneLostWithOperator = Flag(values, "drone_lost_with_operator", r.DroneLostWithOperator);
             r.LeadError = Num(values, "lead_error", r.LeadError);
+            r.DeathHeadChanceBullet = Num(values, "death_head_chance_bullet", r.DeathHeadChanceBullet);
+            r.DeathBlastCentreShare = Num(values, "death_blast_centre_share", r.DeathBlastCentreShare);
+            r.DeathBlastNearShare = Num(values, "death_blast_near_share", r.DeathBlastNearShare);
             r.DroneAltitudeM = Num(values, "drone_altitude_m", r.DroneAltitudeM);
             r.GuidedMissM = Num(values, "guided_miss_m", r.GuidedMissM);
             r.BlindAimErrorM = Num(values, "blind_aim_error_m", r.BlindAimErrorM);

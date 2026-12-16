@@ -72,8 +72,61 @@ namespace Treeline.Tests
                     Assert.AreEqual(0f, e.BlastRadiusM);
                     Assert.Less(e.DirY, -0.5f, "pushed away from the shooter, who is behind them (higher y)");
                 }
-                if (cause != DeathCause.Sniper) Assert.AreEqual(DeathRegion.Body, e.Region, "head shots: sniper only");
+                if (cause == DeathCause.Explosive)
+                {
+                    Assert.AreEqual(DeathRegion.Body, e.Region, "head shots: bullets only");
+                    Assert.IsTrue(e.Zone != BlastZone.None, "a blast death has a zone");
+                }
+                else Assert.AreEqual(BlastZone.None, e.Zone, "a bullet death has no blast zone");
+                Assert.IsFalse(string.IsNullOrEmpty(e.Weapon), "the killing weapon is named");
             }
+        }
+
+        [Test]
+        public void TheWeapon_TellsFpvFromOtherBlasts()
+        {
+            foreach (var e in KillWith("fpv_operator")) Assert.AreEqual("fpv", e.Weapon);
+            foreach (var e in KillWith("mortar")) Assert.AreEqual("explosive", e.Weapon);
+            foreach (var e in KillWith("sniper")) Assert.AreEqual("sniper", e.Weapon);
+        }
+
+        [Test]
+        public void BlastZones_FollowTheDistanceShare()
+        {
+            var rules = new BattleRules();   // centre <= 0.25 of the radius, near <= 0.6, else far
+            Assert.AreEqual(BlastZone.Centre, Battle.ZoneOf(0f, 10f, rules));
+            Assert.AreEqual(BlastZone.Centre, Battle.ZoneOf(2.5f, 10f, rules));
+            Assert.AreEqual(BlastZone.Near, Battle.ZoneOf(4f, 10f, rules));
+            Assert.AreEqual(BlastZone.Near, Battle.ZoneOf(6f, 10f, rules));
+            Assert.AreEqual(BlastZone.Far, Battle.ZoneOf(8f, 10f, rules));
+            Assert.AreEqual(BlastZone.Far, Battle.ZoneOf(12f, 10f, rules), "outside the radius (a carrier blast) is far");
+            var data = BattleRules.Parse(Data("battle_rules.csv"));
+            Assert.AreEqual(0.25f, data.DeathBlastCentreShare, 1e-4f);
+            Assert.AreEqual(0.6f, data.DeathBlastNearShare, 1e-4f);
+            Assert.AreEqual(0.15f, data.DeathHeadChanceBullet, 1e-4f);
+        }
+
+        [Test]
+        public void AMortar_GivesMoreThanOneZone()
+        {
+            var zones = new HashSet<BlastZone>();
+            foreach (var e in KillWith("mortar", count: 10)) zones.Add(e.Zone);
+            Assert.Greater(zones.Count, 1, "a crowd in a blast dies in different zones");
+        }
+
+        [Test]
+        public void Bullets_SometimesHitTheHead()
+        {
+            int head = 0, all = 0;
+            for (int seed = 1; seed <= 6; seed++)
+                foreach (var e in KillWith("machine_gun", count: 8, seed: seed))
+                {
+                    all++;
+                    if (e.Region == DeathRegion.Head) head++;
+                }
+            Assert.Greater(all, 15);
+            Assert.Greater(head, 0, "some bullet kills are head shots");
+            Assert.Less(head, all / 2, "most bullet kills are body shots");
         }
 
         [Test]

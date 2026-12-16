@@ -1,3 +1,5 @@
+2026-12-16 — [claude] sim — Death events for the death set: DeathEvent.Zone (BlastZone Centre / Near / Far from the distance to the blast point as a share of the radius) and DeathEvent.Weapon (weapon_class of the killer, so Render tells FPV from mortar; "vehicle" for a carrier blast). Rifle, marksman and machine gun kills now show a head shot with chance death_head_chance_bullet (0.15); snipers keep their accuracy. New battle_rules.csv keys death_head_chance_bullet, death_blast_centre_share (0.25), death_blast_near_share (0.6): death looks only, no combat change (own random stream). EditMode 197/197 passed (dotnet run).
+
 2026-12-16 — [claude] design — Decision (Yaroslav): defender customisation with random items kept for life and through upgrades. Prototype started (Astra, branch codex/defenders).
 
 2026-12-16 — [claude] design — Death set approved (Yaroslav): 6 groups by cause in docs/design/art-pipeline.md section 5 (sniper head/body, bullet falls, blast far/near/centre by distance, FPV with fire after the blast). Machine gun burst death removed. Every torn part is drawn; blast deaths move away from the centre. Old 10-death proposal kept as 5a.

@@ -177,6 +177,12 @@ namespace Treeline.Sim
     /// <summary>Where the killing round hit (#158). Head only for a sniper kill, with chance = the sniper's accuracy.</summary>
     public enum DeathRegion { Body, Head }
 
+    /// <summary>Blast deaths only: how near the victim was to the blast point, as a share of the blast radius
+    /// (battle_rules.csv death_blast_centre_share, death_blast_near_share). Render picks the death group by it
+    /// (docs/design/art-pipeline.md section 5): Centre = torn apart or burnt to char, Near = the wave throws the body
+    /// and tears off a part, Far = shrapnel tears off a limb, the victim crawls and dies. None = not a blast.</summary>
+    public enum BlastZone { None, Centre, Near, Far }
+
     /// <summary>An attacker that died in the last Step (#158). For Render: pick the death animation by Cause.</summary>
     public struct DeathEvent
     {
@@ -192,6 +198,11 @@ namespace Treeline.Sim
         public DeathRegion Region;
         /// <summary>Explosive only: the blast point and radius in metres; otherwise 0.</summary>
         public float BlastX, BlastY, BlastRadiusM;
+        /// <summary>Blast deaths: the zone from the victim's distance to the blast point; otherwise None.</summary>
+        public BlastZone Zone;
+        /// <summary>weapon_class of the killing weapon (damage_type when empty), for example "fpv", "bomber",
+        /// "explosive", "sniper"; "vehicle" for a carrier that blew up; "" when there is no weapon.</summary>
+        public string Weapon;
     }
 
     public enum RouteMode
@@ -1304,7 +1315,7 @@ namespace Treeline.Sim
                     if (rng.NextDouble() >= rules.EwLinkLossChance) continue;
                     a.Hp = 0f;
                     a.Alive = false;   // falls: counts as killed (Cleanup)
-                    AddDeath(a, DeathCause.Other, 0f, 0f, DeathRegion.Body, 0f, 0f, 0f);
+                    AddDeath(a, DeathCause.Other, 0f, 0f, DeathRegion.Body, 0f, 0f, 0f, "");
                     jams.Add(new JamEvent { Time = RoundTime, DroneId = a.Id, StationId = st.Id, Enemy = true, X = a.X, Y = a.Y });
                 }
             }
@@ -2629,19 +2640,38 @@ namespace Treeline.Sim
             float dx = a.X - fx, dy = a.Y - fy, len = (float)Math.Sqrt(dx * dx + dy * dy);
             if (len > 1e-4f) { dx /= len; dy /= len; } else { dx = 0f; dy = 0f; }
             // Its own random stream: rolling the head shot must not change any combat roll (the battle result).
-            var region = cause == DeathCause.Sniper && deathRng.NextDouble() < weapon.Accuracy
-                ? DeathRegion.Head : DeathRegion.Body;
+            // Sniper: head with chance = its accuracy. Other bullets: death_head_chance_bullet (death set, 2026-12-16).
+            double headChance = cause == DeathCause.Sniper ? weapon.Accuracy
+                : cause == DeathCause.Rifle || cause == DeathCause.MachineGun ? rules.DeathHeadChanceBullet : 0.0;
+            var region = headChance > 0.0 && deathRng.NextDouble() < headChance ? DeathRegion.Head : DeathRegion.Body;
             if (cause == DeathCause.Explosive && !blast) { bx = a.X; by = a.Y; br = weapon.BlastRadiusM; }
             if (cause != DeathCause.Explosive) { bx = 0f; by = 0f; br = 0f; }
-            AddDeath(a, cause, dx, dy, region, bx, by, br);
+            AddDeath(a, cause, dx, dy, region, bx, by, br, weapon != null ? WeaponOf(weapon) ?? "" : "");
         }
 
-        void AddDeath(Attacker a, DeathCause cause, float dirX, float dirY, DeathRegion region, float bx, float by, float br)
+        /// <summary>The blast zone for a victim at this distance from the blast point (battle_rules.csv).</summary>
+        public static BlastZone ZoneOf(float distance, float radius, BattleRules rules)
         {
+            if (radius <= 0f) return distance <= 0f ? BlastZone.Centre : BlastZone.Far;
+            float share = Math.Max(0f, distance) / radius;
+            if (share <= rules.DeathBlastCentreShare) return BlastZone.Centre;
+            return share <= rules.DeathBlastNearShare ? BlastZone.Near : BlastZone.Far;
+        }
+
+        void AddDeath(Attacker a, DeathCause cause, float dirX, float dirY, DeathRegion region, float bx, float by, float br,
+            string weapon)
+        {
+            var zone = BlastZone.None;
+            if (cause == DeathCause.Explosive)
+            {
+                float zx = a.X - bx, zy = a.Y - by;
+                zone = ZoneOf((float)Math.Sqrt(zx * zx + zy * zy), br, rules);
+            }
             deaths.Add(new DeathEvent
             {
                 Time = RoundTime, AttackerId = a.Id, UnitId = a.Def.Id, X = a.X, Y = a.Y, Cause = cause,
-                DirX = dirX, DirY = dirY, Region = region, BlastX = bx, BlastY = by, BlastRadiusM = br
+                DirX = dirX, DirY = dirY, Region = region, BlastX = bx, BlastY = by, BlastRadiusM = br,
+                Zone = zone, Weapon = weapon
             });
         }
 
@@ -3094,7 +3124,7 @@ namespace Treeline.Sim
                     o.Alive = false;
                     float len = (float)Math.Sqrt(dx * dx + dy * dy);
                     AddDeath(o, DeathCause.Explosive, len > 1e-4f ? dx / len : 0f, len > 1e-4f ? dy / len : 0f,
-                        DeathRegion.Body, a.X, a.Y, a.Def.BlastRadiusM);
+                        DeathRegion.Body, a.X, a.Y, a.Def.BlastRadiusM, "vehicle");
                 }
             }
 
