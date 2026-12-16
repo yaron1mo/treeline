@@ -126,7 +126,7 @@ def layers(unit, tier, view):
         yield part("eyes/" + unit["face"], "head")
     yield part("headgear/" + unit["headgear"], "helmet", True)
     for extra in body["extras"]:
-        yield part("extra/" + extra, "helmet", extra == "net")
+        yield part("extra/" + extra, "helmet", extra in ("net", "audio"))
     for mark, slot in KIT["marks"].items():
         if slot == "helmet" and mark in unit["marks"]:
             yield part("mark/" + mark, slot)
@@ -147,9 +147,12 @@ def main():
     parser.add_argument("--tier", choices=TIERS, default=KIT["start"])
     parser.add_argument("--view", choices=KIT["views"], default="s")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--save", type=Path, help="Save the complete identity as JSON")
     parser.add_argument("--layers", action="store_true")
     args = parser.parse_args()
     unit = spawn(args.seed) if args.identity is None else load(args.identity)
+    if args.out.suffix.lower() != ".png" or (args.save and args.save.suffix.lower() != ".json"):
+        parser.error("Use .png for --out and .json for --save")
     sprite = render(unit, args.tier, args.view)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.layers:
@@ -158,7 +161,10 @@ def main():
         for i, (name, image) in enumerate(layers(unit, args.tier, args.view)):
             image.save(folder / f"{i:02d}-{name}.png")
     sprite.save(args.out)
-    print(json.dumps(unit))
+    if args.save:
+        args.save.parent.mkdir(parents=True, exist_ok=True)
+        args.save.write_text(json.dumps(unit, indent=2) + "\n", encoding="utf-8")
+    print(call_sign(unit), json.dumps(unit))
 
 
 if __name__ == "__main__":
