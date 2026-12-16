@@ -1,3 +1,5 @@
+2026-12-16 — [claude] design — Decision (Yaroslav): defender customisation with random items kept for life and through upgrades. Prototype started (Astra, branch codex/defenders).
+
 2026-12-15 — [claude] art — armoured_recruit in the game: the big unique version (Astra, M4): 112 px canvas, about 1.5 times the recruit height, own face and grey helmet, slow 1.8 s walk (Yaroslav approved). Defenders stage 1 (branch codex/defenders): rifleman, marksman A/B/C, sniper, machine gunner in 5 views; Yaroslav picked marksman B; rifleman to be serious; back views to show only the muzzle.
 
 2026-12-15 — [claude] art — Reverted armoured_recruit in the game to the previous unique drawing (Yaroslav: the redraw copied the recruit head and helmet onto the fat body). Redo keeps its own head, face and grey helmet; only the tilt and the head turn in the diagonal change.
