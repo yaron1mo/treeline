@@ -411,3 +411,17 @@ Tags: #workflow #animation #ai-models #prompts
 | Rough words → good spec | take (already in place) | Treeline already does this: Yaroslav gives the idea, Astra or Claude writes the spec. Keep it. |
 | Film a motion (phone video) as the reference for a unit animation | backlog | For example a pig death fall or a soldier crawl. Give the video to Astra or PixelLab as reference. Test only after the pipeline freeze ends. |
 | Many agents in parallel, high API spend | skip | Treeline runs on subscriptions with daily caps, no API billing. |
+
+### R-018 — 2026-12-16 — "Goblins with a fruit fly brain" (joke devlog)
+
+Tags: #ai #attackers #balance #gameplay #fire
+
+- Source: https://www.instagram.com/reel/Dg-IOoZxojE/ (author: goblinwaregames, Steam game). Caption: "No this isn't real." The video jokes that the dev gave his goblins "the consciousness of a fruit fly" from public brain data (a fruit fly connectome of about 139,000 neurons; such data is public, for example FlyWire), so they stop walking into a flamethrower.
+- Yaroslav's question (2026-12-16): can Treeline use a fly brain to test balance and to make smart bots?
+- R&D answer: no. A fly connectome is the wiring of a fly's senses and muscles. It has no link to "where is the kill zone" or "which defender to place". To use it, someone must map game inputs to fly neurons and fly neurons to game actions by hand; that work is harder than writing the bot. It is also far too heavy for hundreds of pigs on a phone.
+
+| Idea | Status | Note for Treeline |
+|---|---|---|
+| Fruit fly brain for unit AI | skip | Gimmick. No gain over simple rules, high cost. |
+| Attackers that avoid fire and kill zones | take (in place) | Treeline attackers already learn the kill zones with a delay. Add burning ground (W-1, R-015) to the same danger map. |
+| Bot players that play many battles to test balance | take | The right tool: scripted defender bots + many fast sim runs (Sim has no Unity, so it can run in batch). Later: a simple search (random or evolutionary) for the strongest defender placement, to find broken units. Ties to the balance work in the Sheet. |

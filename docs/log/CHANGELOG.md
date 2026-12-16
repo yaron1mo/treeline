@@ -1,3 +1,5 @@
+2026-12-16 — [claude] research — Add R-018 (fruit fly brain joke reel; bots for balance testing instead).
+
 2026-12-15 — [claude] research — Add R-017 (AI game-building story: video as animation reference).
 
 2026-12-15 — [claude] research — R-002: add a duplicate pixelfx reel as a second source (no new entry).

@@ -39,6 +39,7 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | `#workflow` `#prompts` `#review` | How agents work |
 | `#open-source` `#paid` `#cheap` | Cost and licence |
 | `#gameplay` `#physics` `#animation` `#algorithm` | Mechanics and code |
+| `#ai` `#attackers` `#balance` | Unit AI and balance testing |
 
 ## Index
 
@@ -61,6 +62,7 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | R-015 | 2026-12-14 | Spreading fire that burns trees down (W-1) | take (wish) | #fire #trees #forest-belts #wishlist #gameplay |
 | R-016 | 2026-12-14 | Traveling wave: wind in pixel trees | take | #wind #trees #forest-belts #animation |
 | R-017 | 2026-12-15 | xQc builds a game with AI agents: words → spec, video → animation | backlog | #workflow #animation #ai-models #prompts |
+| R-018 | 2026-12-16 | Fruit fly brain for goblins (joke); bots for balance | skip (fly) / take (bots) | #ai #attackers #balance #gameplay #fire |
 
 ## Rules for new entries
 
