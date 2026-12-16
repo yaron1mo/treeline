@@ -1,3 +1,5 @@
+2026-12-16 — [codex] art — Save draft FPV split poses and previews for further animation work.
+
 2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
 
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).
