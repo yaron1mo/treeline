@@ -1,3 +1,11 @@
+2026-12-16 — [codex] art — Refresh the sprite-size review and save the handover.
+2026-12-16 — [codex] art — Correct the falling helmet size in the char animation.
+2026-12-16 — [codex] art — Check the blast sheets at sprite size and adjust the char scale.
+2026-12-16 — [codex] art — Add centre-blast char sheets and previews.
+2026-12-16 — [codex] art — Add near-blast recruit sheets and previews.
+2026-12-16 — [codex] art — Assemble the far-blast recruit sheets and previews from the pose drafts.
+2026-12-16 — [codex] art — Add draft recruit far-blast poses for further animation and review.
+
 2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
 
 2026-12-14 — [claude] agents — Graphify enforced: Claude Code PreToolUse hook (.claude/settings.json, graph before Grep/Read, no-op if graphify is missing), graphify section in CLAUDE.md, rebuild after code changes in AGENTS.md rule 0 (Yaroslav).
