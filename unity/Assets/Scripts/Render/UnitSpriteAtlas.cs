@@ -454,6 +454,47 @@ namespace Treeline.Render
             return art;
         }
 
+        // Baked death strips (2026-12-16): Art/Deaths/<name>/meta.json + unit_*.png (square frames in a row).
+        [Serializable] class DeathMeta { public int frame_size; public int frames; public float fps; public int[] pivot; public string file; }
+
+        public sealed class BakedDeath
+        {
+            public Sprite[] Frames;
+            public float Fps;
+            public float Duration => Frames.Length / Fps;
+        }
+
+        readonly Dictionary<string, BakedDeath> bakedDeaths = new Dictionary<string, BakedDeath>(StringComparer.OrdinalIgnoreCase);
+
+        public BakedDeath Death(string name)
+        {
+            if (bakedDeaths.TryGetValue(name, out var cached)) return cached;
+            BakedDeath death = null;
+            var json = Resources.Load<TextAsset>("Art/Deaths/" + name + "/meta");
+            if (json != null)
+            {
+                var meta = JsonUtility.FromJson<DeathMeta>(json.text);
+                string file = string.IsNullOrEmpty(meta.file) ? null : System.IO.Path.GetFileNameWithoutExtension(meta.file);
+                var texture = file != null ? LoadPixelTexture("Art/Deaths/" + name + "/" + file) : null;
+                if (texture == null)
+                    foreach (var t in Resources.LoadAll<Texture2D>("Art/Deaths/" + name)) { texture = t; break; }
+                if (texture != null && texture.height < meta.frame_size)
+                    Debug.LogWarning("Death strip " + name + " was imported smaller than its frames; raise maxTextureSize.");
+                else if (texture != null && meta.frame_size > 0 && meta.pivot != null && meta.pivot.Length == 2)
+                {
+                    texture.filterMode = FilterMode.Point;
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    int size = meta.frame_size, count = Mathf.Max(1, texture.width / size);
+                    death = new BakedDeath { Fps = meta.fps > 0f ? meta.fps : 12.5f, Frames = new Sprite[count] };
+                    for (int i = 0; i < count; i++)
+                        death.Frames[i] = Sprite.Create(texture, new Rect(i * size, 0, size, size), PixelPivot(meta.pivot, size),
+                            WalkPixelsPerUnit, 0, SpriteMeshType.FullRect);
+                }
+            }
+            bakedDeaths[name] = death;
+            return death;
+        }
+
         static Texture2D LoadPixelTexture(string path)
         {
             var texture = Resources.Load<Texture2D>(path);
@@ -690,6 +731,9 @@ namespace Treeline.Render
                 if (art.Shadow != null) UnityEngine.Object.Destroy(art.Shadow);
             }
             vehicleArt.Clear();
+            foreach (var death in bakedDeaths.Values)
+                if (death != null) foreach (var sprite in death.Frames) UnityEngine.Object.Destroy(sprite);
+            bakedDeaths.Clear();
             foreach (var frames in infantryShootFrames.Values)
                 foreach (var frame in frames) UnityEngine.Object.Destroy(frame);
             infantryShootFrames.Clear();

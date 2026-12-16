@@ -1,3 +1,5 @@
+2026-12-16 — [claude] render/art — Approved sniper headshot death (stage-1 entry B, Astra M4) in the game: baked 24-frame strips for the current recruit, straight + diagonal, 160 px transparent frames, 12.5 fps (Art/Deaths/recruit_headshot_<view>/; UnitSpriteAtlas.Death; BattlefieldUnitLayer plays it when a sniper hits a recruit in the head, the body stays as the corpse). Ground point aligned with the walk pivot. Death strips import with maxTextureSize 4096 (3840 px wide). Checked in the DeathPreview scene.
+
 2026-12-16 — [claude] design — Decision (Yaroslav): defender customisation with random items kept for life and through upgrades. Prototype started (Astra, branch codex/defenders).
 
 2026-12-16 — [claude] design — Death set approved (Yaroslav): 6 groups by cause in docs/design/art-pipeline.md section 5 (sniper head/body, bullet falls, blast far/near/centre by distance, FPV with fire after the blast). Machine gun burst death removed. Every torn part is drawn; blast deaths move away from the centre. Old 10-death proposal kept as 5a.
