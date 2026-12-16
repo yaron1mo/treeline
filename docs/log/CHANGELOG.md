@@ -1,3 +1,5 @@
+2026-12-16 — [claude] docs — New docs/design/death-work.md: start file for the death animation work (decisions, what is in the game, art sources by branch, open items). Branches codex/attack-infantry-b and codex/defenders pushed.
+
 2026-12-16 — [claude] render/art — Approved sniper headshot death (stage-1 entry B, Astra M4) in the game: baked 24-frame strips for the current recruit, straight + diagonal, 160 px transparent frames, 12.5 fps (Art/Deaths/recruit_headshot_<view>/; UnitSpriteAtlas.Death; BattlefieldUnitLayer plays it when a sniper hits a recruit in the head, the body stays as the corpse). Ground point aligned with the walk pivot. Death strips import with maxTextureSize 4096 (3840 px wide). Checked in the DeathPreview scene.
 
 2026-12-16 — [claude] design — Decision (Yaroslav): defender customisation with random items kept for life and through upgrades. Prototype started (Astra, branch codex/defenders).
