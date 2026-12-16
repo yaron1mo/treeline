@@ -1,0 +1,41 @@
+{
+  "views": ["s", "sw", "w", "nw", "n"],
+  "faces": ["young", "stubble", "older", "tired"],
+  "headgear": ["open", "cover", "headset"],
+  "neck": ["none", "shemagh", "bandana"],
+  "marks": {
+    "pack": "back",
+    "patch": "arm",
+    "wrap": "vest",
+    "tape": "helmet"
+  },
+  "max_marks": 2,
+  "start": "rifleman",
+  "preserve": ["seed", "face", "headgear", "neck", "camo", "marks"],
+  "tiers": {
+    "rifleman": {
+      "body": "rifle_squad",
+      "face": "human",
+      "extras": [],
+      "next": ["marksman"]
+    },
+    "marksman": {
+      "body": "marksman",
+      "face": "mask",
+      "extras": ["audio", "mount"],
+      "next": ["sniper", "machine_gunner"]
+    },
+    "sniper": {
+      "body": "sniper",
+      "face": "skull",
+      "extras": ["net", "audio", "mount"],
+      "next": []
+    },
+    "machine_gunner": {
+      "body": "machine_gun",
+      "face": "skull",
+      "extras": ["audio", "optics"],
+      "next": []
+    }
+  }
+}

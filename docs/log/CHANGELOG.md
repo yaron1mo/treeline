@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Added the seed, call sign, upgrade rules, guide offsets and 3 colour ramps. Closed the gap at the pack in the west view.
 2026-12-16 — [codex] art — Split the 4 infantry bodies and shared kit into 80 × 80 px layers. Kept the eyes separate for the marksman.
 2026-12-16 — [codex] art — Made 2 M4 studies for the shared faces, scarves and pack. Recorded the sources and prompts.
 2026-12-15 — [codex] art — Recorded the rejection of the old rifleman faces. Saved the 3 new concepts for review.

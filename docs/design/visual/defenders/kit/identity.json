@@ -1,0 +1,11 @@
+{
+  "seed": 100,
+  "face": "stubble",
+  "headgear": "cover",
+  "neck": "shemagh",
+  "camo": "olive",
+  "marks": [
+    "tape",
+    "wrap"
+  ]
+}
