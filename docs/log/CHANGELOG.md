@@ -1,3 +1,5 @@
+2026-12-16 — [codex] art — Add draft split-death transition poses and adjust loose-part paths.
+
 2026-12-16 — [codex] art — Save draft FPV split poses and previews for further animation work.
 
 2026-12-14 — [claude] context — Save: decisions of 2026-12-14 in docs/context/decisions.md, session handover in status.md.
