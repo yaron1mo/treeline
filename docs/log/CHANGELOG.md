@@ -1,3 +1,10 @@
+2026-12-16 — [codex] art — Add two recruit face-first fall strips and previews for review.
+
+2026-12-16 — [codex] art — Add two recruit backward-fall strips and previews for review.
+
+2026-12-16 — [codex] art — Add two sniper-body death strips and previews for recruit review.
+
+2026-12-16 — [codex] art — Save draft sniper-body key poses for issue #228; the death animation is not complete.
 2026-12-16 — [claude] render (Codex area) — Death set in the game: Sim/DeathLook.cs maps each death event to a group (sniper head/body, bullet head/body, blast far/near/centre, fpv). BattlefieldUnitLayer picks a random drawn variant of the group from Art/Deaths/recruit_<variant>_<view>/ (headshot for sniper and bullet head; fall_back, fall_face; sniper_body; blast_far; blast_near; blast_centre_char, blast_centre_torn; fpv_split, fpv_burn). A group with no art yet keeps the older code-driven death. Blast art is mirrored by the push direction. Art requested from Astra: #228, #229, #230. Unity stub: Random, JsonUtility, Texture2D.isReadable. EditMode 198/198 passed; Game + Render compile against the stub.
 
 2026-12-16 — [claude] render/art — Approved sniper headshot death (stage-1 entry B, Astra M4) in the game: baked 24-frame strips for the current recruit, straight + diagonal, 160 px transparent frames, 12.5 fps (Art/Deaths/recruit_headshot_<view>/; UnitSpriteAtlas.Death; BattlefieldUnitLayer plays it when a sniper hits a recruit in the head, the body stays as the corpse). Ground point aligned with the walk pivot. Death strips import with maxTextureSize 4096 (3840 px wide). Checked in the DeathPreview scene.
