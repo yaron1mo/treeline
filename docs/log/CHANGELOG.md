@@ -1,3 +1,5 @@
+2026-12-16 — [codex] art — Add two recruit backward-fall strips and previews for review.
+
 2026-12-16 — [codex] art — Add two sniper-body death strips and previews for recruit review.
 
 2026-12-16 — [codex] art — Save draft sniper-body key poses for issue #228; the death animation is not complete.
