@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Add near-blast recruit sheets and previews.
 2026-12-16 — [codex] art — Assemble the far-blast recruit sheets and previews from the pose drafts.
 2026-12-16 — [codex] art — Add draft recruit far-blast poses for further animation and review.
 
