@@ -1,3 +1,5 @@
+2026-12-16 — [codex] art — Add FPV burn death sheets and previews for both recruit views.
+
 2026-12-16 — [codex] art — Align the split corpse with the ground point and document playback.
 
 2026-12-16 — [codex] art — Add draft split-death transition poses and adjust loose-part paths.
