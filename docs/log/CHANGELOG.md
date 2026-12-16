@@ -1,3 +1,5 @@
+2026-12-16 — [claude] art — Astra's bullet group deaths in the game (#228, PR #231 merged into claude/death-set): sniper_body, fall_back, fall_face, 2 views each, via tools/art/import_death.py (game pivot = art ground point - 25 px). Known defect: in fall_back and fall_face the rifle disappears from the hands at frames 2-4; a rework is needed.
+
 2026-12-16 — [codex] art — Add two recruit face-first fall strips and previews for review.
 
 2026-12-16 — [codex] art — Add two recruit backward-fall strips and previews for review.
