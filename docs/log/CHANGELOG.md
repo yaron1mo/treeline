@@ -1,3 +1,5 @@
+2026-12-16 — [claude] art — Astra's blast group deaths in the game (#229, PR #233 merged into claude/death-set): blast_far (shrapnel takes a leg, crawls), blast_near (thrown in an arc, arm off), blast_centre_char (burns to char, falls to ash with the helmet on top). Note: in blast_far the crawl moves slightly toward the blast side; a rework can fix it.
+
 2026-12-16 — [codex] art — Refresh the sprite-size review and save the handover.
 2026-12-16 — [codex] art — Correct the falling helmet size in the char animation.
 2026-12-16 — [codex] art — Check the blast sheets at sprite size and adjust the char scale.
