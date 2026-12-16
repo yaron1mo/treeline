@@ -1,3 +1,10 @@
+2026-12-16 — [codex] art — Add FPV burn death sheets and previews for both recruit views.
+
+2026-12-16 — [codex] art — Align the split corpse with the ground point and document playback.
+
+2026-12-16 — [codex] art — Add draft split-death transition poses and adjust loose-part paths.
+
+2026-12-16 — [codex] art — Save draft FPV split poses and previews for further animation work.
 2026-12-16 — [claude] art — Astra's blast group deaths in the game (#229, PR #233 merged into claude/death-set): blast_far (shrapnel takes a leg, crawls), blast_near (thrown in an arc, arm off), blast_centre_char (burns to char, falls to ash with the helmet on top). Note: in blast_far the crawl moves slightly toward the blast side; a rework can fix it.
 
 2026-12-16 — [codex] art — Refresh the sprite-size review and save the handover.
