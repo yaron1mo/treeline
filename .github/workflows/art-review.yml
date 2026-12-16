@@ -1,0 +1,112 @@
+name: Art review
+# Called by art-step.yml. Astra checks the candidates against the spec. Output: verdict ACCEPT or REWORK.
+on:
+  workflow_dispatch:
+    inputs:
+      issue: { required: true, description: 'Art issue number' }
+      attempt: { required: true, description: 'Attempt number (report file)' }
+  workflow_call:
+    inputs:
+      issue: { required: true, type: string }
+      attempt: { required: true, type: string }
+    outputs:
+      verdict:
+        value: ${{ jobs.review.outputs.verdict || jobs.review_claude.outputs.verdict }}
+
+jobs:
+  review:
+    runs-on: [self-hosted, Windows]
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 40
+    permissions: { contents: read, issues: write }
+    defaults: { run: { shell: powershell } }
+    outputs:
+      verdict: ${{ steps.r.outputs.verdict }}
+      limited: ${{ steps.r.outputs.limited }}
+    env:
+      ASTRA_MODEL: ${{ vars.ART_REVIEW_MODEL || 'gpt-6.1-terra' }}
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 'art/issue-${{ inputs.issue }}', fetch-depth: 1, persist-credentials: true, clean: false, lfs: true }
+      - name: Approved files from the integration branch
+        run: |
+          git fetch -q --depth 1 origin codex/playable-steppe-patch-integration
+          git checkout FETCH_HEAD -- docs/design/visual/approved
+          git lfs pull --include "docs/design/visual/**"
+      - id: r
+        name: Astra reviews
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline, the FIRST control step. Be strict.",
+            "Read the spec ('Art step spec (Astra)') in $env:RUNNER_TEMP\issue.md. Open and look at the images in docs/design/visual/candidates/issue-$env:N/ (the compare sheet first, then the frames). Read REPORT-attempt-${{ inputs.attempt }}.md there.",
+            "Check every item of the spec's Checks, Appearance checks, Keep and Forbidden lists against what you SEE, not what the report says.",
+            "Look first as Yaroslav (CEO, strict taste): at 1x and at 4x, is the result natural and better than the start file? A bulge, an odd long limb or an unreadable weapon is REWORK even if all pixel checks pass.",
+            "First line of your answer: exactly 'VERDICT: ACCEPT' or 'VERDICT: REWORK'. Then a table: check, pass/fail, what you see. For REWORK: a numbered list of exact fixes for the next attempt.",
+            "Calibration (Yaroslav, 2026-12-01): he approved results that you had rejected for pixel-level faults (a planted boot that moves 1-2 px, 2 cheek pixels, a hand without a visible wrist). Judge as Yaroslav does: look at 1x and at 3x in motion (GIF) for animations. REWORK only for a fault that a player sees at 1x (wrong pose, unreadable weapon, broken silhouette, hopping, a limb that looks wrong). Put pixel-level faults that a player does not see under 'Known faults (not blocking)' and ACCEPT. PixelLab generations cost money: do not ask for a rework for an invisible fault.",
+            "ASD-STE100. You may write temporary files only under build/astra/."
+          )
+          $out = "$env:RUNNER_TEMP\review.md"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\astra" | Out-Null
+          ($lines -join "`n") | Out-File -Encoding utf8 "$env:RUNNER_TEMP\astra\prompt.md"
+          Copy-Item "$env:RUNNER_TEMP\issue.md" "$env:RUNNER_TEMP\astra\issue.md"
+          $log = ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox workspace-write --output-last-message $out - 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) {
+            if ($log -match 'usage limit') { "limited=yes" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+            "verdict=ERROR" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 1
+          }
+          $text = Get-Content $out -Raw -Encoding utf8
+          $v = if ($text -match 'VERDICT:\s*ACCEPT') { 'ACCEPT' } else { 'REWORK' }
+          "verdict=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          $body = "## Art review, attempt ${{ inputs.attempt }} (Astra)`n`n" + $text
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\review-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\review-comment.md"
+      - name: Keep Astra's prompt for the Claude fallback
+        if: steps.r.outputs.limited == 'yes'
+        uses: actions/upload-artifact@v4
+        with: { name: 'astra-review-${{ inputs.attempt }}', path: '${{ runner.temp }}/astra/' }
+
+  review_claude:
+    # Astra over quota (Yaroslav, 2026-11-30): Claude reviews with her instructions until the limit resets.
+    needs: review
+    if: always() && needs.review.outputs.limited == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    outputs:
+      verdict: ${{ steps.v.outputs.verdict }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 'art/issue-${{ inputs.issue }}', fetch-depth: 1, lfs: true }
+      - name: Approved files
+        run: |
+          git fetch -q --depth 1 origin codex/playable-steppe-patch-integration
+          git checkout FETCH_HEAD -- docs/design/visual/approved
+          git lfs pull --include "docs/design/visual/**" || true
+      - uses: actions/download-artifact@v4
+        with: { name: 'astra-review-${{ inputs.attempt }}', path: _astra }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Astra (CDO) is over her usage limit. You review now, with her instructions, as strictly as she would.
+            Her instructions are in _astra/prompt.md. The issue text is in _astra/issue.md (the instructions name it by a
+            Windows temp path). Open and look at the images. Write ONLY your review to _astra/review.md (first line
+            exactly 'VERDICT: ACCEPT' or 'VERDICT: REWORK'). Do not post comments. Do not change other files.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 60
+            --allowedTools "Read,Write,Grep,Glob"
+      - id: v
+        name: Post the review
+        run: |
+          test -s _astra/review.md
+          if grep -qE 'VERDICT:\s*ACCEPT' _astra/review.md; then echo "verdict=ACCEPT" >> "$GITHUB_OUTPUT"; else echo "verdict=REWORK" >> "$GITHUB_OUTPUT"; fi
+          { echo "## Art review, attempt ${{ inputs.attempt }} (Astra)"; echo; echo "_Written by Claude: Astra is over her usage limit._"; echo; cat _astra/review.md; } > c.md
+          gh issue comment "$N" --repo "${{ github.repository }}" --body-file c.md

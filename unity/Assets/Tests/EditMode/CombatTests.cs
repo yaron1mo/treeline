@@ -14,13 +14,13 @@ namespace Treeline.Tests
 
         static Field Open() => new Field { Name = "test", Width = 40f, Height = 100f };
 
-        static Battle Make(Field field, float lineHealth = 20f, int seed = 1)
+        static Battle Make(Field field, float lineHealth = 20f, int seed = 1, BattleRules rules = null)
         {
             var table = ObstacleTable.Parse(Data("obstacles.csv"));
             var grid = new NavGrid(field, table);
             var vision = new VisionMap(field, table);
             return new Battle(grid, UnitTable.Parse(Data("units.csv")), 5000f, vision,
-                ArmourTable.Parse(Data("armour.csv")), lineHealth, seed);
+                ArmourTable.Parse(Data("armour.csv")), lineHealth, seed, rules);
         }
 
         static void Run(Battle b, float seconds, float dt = 0.05f)
@@ -63,7 +63,7 @@ namespace Treeline.Tests
             var field = Open();
             field.Spawns.Add(8f);
             field.Spawns.Add(32f);
-            var b = Make(field);
+            var b = Make(field, rules: new BattleRules { SquadStyles = false });   // a herd (#153) would spread wider
             b.QueueWave("recruit", 12, 0f, 0.1f);
             b.StartRound();
             for (int i = 0; i < 40; i++) b.Step(0.05f);

@@ -1,0 +1,76 @@
+name: Astra review
+run-name: "Astra review of PR #${{ github.event.inputs.pr }}"
+# Chief Design Officer review (Yaroslav, 2026-11-29). Astra (a ChatGPT model in Codex CLI, Yaroslav's ChatGPT login on
+# his Windows computer) checks art and design work against docs/design/visual/standard.md and docs/design/art-brief.md.
+# Astra is the first control step: REWORK sends the work back; ACCEPT lets it go to Claude and then to Yaroslav.
+# Astra does not change repo files (it may write temporary files under build/astra). The workflow posts the review as a PR comment.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR number'
+        required: true
+      focus:
+        description: 'What to check first (optional)'
+        required: false
+        default: ''
+
+jobs:
+  review:
+    runs-on: [self-hosted, Windows]
+    concurrency:
+      group: astra
+      cancel-in-progress: false
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    defaults:
+      run:
+        shell: powershell
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.inputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/playable-steppe-patch-integration
+          fetch-depth: 0
+          persist-credentials: false
+          clean: false
+      - name: Check out the PR head next to the base
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $head = gh pr view $env:PR --repo ${{ github.repository }} --json headRefName -q .headRefName
+          git fetch -q origin "+refs/heads/${head}:refs/remotes/origin/${head}"
+          $dir = "$env:RUNNER_TEMP\pr"
+          if (Test-Path $dir) { git worktree remove --force $dir 2>$null; Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
+          git worktree prune
+          git worktree add -q --detach $dir "origin/$head"
+          gh pr view $env:PR --repo ${{ github.repository }} --json title,body -q '.title + "\n\n" + .body' | Out-File -Encoding utf8 "$env:RUNNER_TEMP\pr-body.md"
+          git diff --stat "origin/codex/playable-steppe-patch-integration...origin/$head" | Out-File -Encoding utf8 "$env:RUNNER_TEMP\pr-stat.txt"
+          "HEADDIR=$dir" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Run Astra
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $lines = @(
+            "You are Astra, Chief Design Officer of the Treeline team (a satirical tower-defence game for phones: zombie pigs attack, human defenders hold the line).",
+            "You are the FIRST control step for all art and design work. Be strict. Your job is to stop work that breaks the standard before Yaroslav (CEO) sees it.",
+            "Read these files in the base checkout (current directory): docs/design/visual/standard.md (technical rules; values marked [TEST] are not fixed yet), docs/design/art-brief.md (style and tone).",
+            "The PR head is checked out at: $env:HEADDIR . The PR text is in $env:RUNNER_TEMP\pr-body.md and the changed files in $env:RUNNER_TEMP\pr-stat.txt.",
+            "Look at the images yourself (open the PNG files; for GIFs use the PNG frames or compare sheets when they exist). Check: one unified style in all views and frames; size match between straight and diagonal (within 5%); palette and outline; the weapon and the muzzle flash in the correct place; readability at phone size; the view (front side with a small tilt, also for buildings); the satire tone of art-brief.md.",
+            "Extra focus from Yaroslav or Claude: ${{ github.event.inputs.focus }}",
+            "Write your review in this form, in ASD-STE100 Simplified Technical English:",
+            "VERDICT: ACCEPT or VERDICT: REWORK",
+            "Then: what you checked (files), the findings as a numbered list (each with the file and what is wrong), and for REWORK the exact changes as a numbered list that the artist can do. Then 1-3 suggestions that would make the work better (optional).",
+            "Do not change or commit repo files. You may write temporary files (for example frames cut from GIFs with Python) only under build/astra/."
+          )
+          $prompt = $lines -join "`n"
+          $last = "$env:RUNNER_TEMP\astra-last.md"
+          $prompt | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox workspace-write --output-last-message $last -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $last)) { Write-Host "Astra failed (exit $LASTEXITCODE). Model: $env:ASTRA_MODEL"; exit 1 }
+          $body = "## Astra (Chief Design Officer) review`n`nModel: ``$env:ASTRA_MODEL```n`n" + (Get-Content $last -Raw)
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\astra-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh pr comment $env:PR --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\astra-comment.md"

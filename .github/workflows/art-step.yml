@@ -1,0 +1,227 @@
+name: Art step
+run-name: "Art step: issue #${{ github.event.inputs.issue }}"
+# One art step per run (Yaroslav, 2026-11-30). Order:
+#   1. spec   - Astra turns Yaroslav's brief (the issue) into a clear, structured spec with pass/fail checks.
+#   2. make   - Claude with PixelLab does ONLY this step, starting from the APPROVED files. It never makes a new
+#               character from text. Output: candidates on the branch art/issue-<N>.
+#   3. review - Astra checks the candidates against the spec: ACCEPT or REWORK.
+#   4. On REWORK: one more make + review with Astra's notes (at most 2 tries in total).
+#   5. On ACCEPT: label art:claude-review. Claude checks and only then sends the images to Yaroslav.
+# Approved art lives in docs/design/visual/approved/. Only Claude moves files there, after Yaroslav says yes.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue with the art step brief'
+        required: true
+      auto_rework:
+        description: 'Run a 2nd PixelLab attempt automatically on REWORK (default no: Yaroslav decides after attempt 1)'
+        required: false
+        default: 'no'
+
+env:
+  N: ${{ github.event.inputs.issue }}
+  BR: art/issue-${{ github.event.inputs.issue }}
+
+jobs:
+  ask:
+    # Astra reads the brief first. If something is unclear, she asks Claude (CTO) before she writes the spec.
+    runs-on: [self-hosted, Windows]
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 30
+    permissions: { contents: read, issues: write }
+    defaults: { run: { shell: powershell } }
+    outputs:
+      questions: ${{ steps.q.outputs.questions }}
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 1, persist-credentials: false, clean: false }
+      - id: q
+        name: Astra asks Claude (only if needed)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline. Read the art brief in $env:RUNNER_TEMP\issue.md, docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md.",
+            "You will write a clear art spec for PixelLab next. Before that: is anything in the brief unclear, in conflict, or missing (pose, size, what to keep, what 'good' looks like for Yaroslav)? Claude (CTO) knows the project and Yaroslav's earlier decisions and answers your questions.",
+            "If you need nothing, answer exactly: QUESTIONS: NONE",
+            "Else answer: QUESTIONS: YES, then a numbered list of at most 5 short questions (ASD-STE100). Ask only what changes the spec. Do not change repo files."
+          )
+          $out = "$env:RUNNER_TEMP\q.md"
+          ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=medium --sandbox read-only --output-last-message $out -
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { "questions=no" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+          $text = Get-Content $out -Raw -Encoding utf8
+          if ($text -match 'QUESTIONS:\s*NONE') { "questions=no" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+          "questions=yes" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          $body = "## Questions for Claude (Astra)`n`n" + $text
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\q-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\q-comment.md"
+
+  answer:
+    needs: ask
+    if: needs.ask.outputs.questions == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 1 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are Claude, CTO of Treeline and Yaroslav's right hand. Astra (CDO) asks questions about the art brief in
+            issue #${{ github.event.inputs.issue }} before she writes the spec for PixelLab. Read the issue and all comments
+            (gh issue view ${{ github.event.inputs.issue }} --comments). Answer each question from Yaroslav's decisions in
+            the repo: docs/design/visual/standard.md, docs/design/visual/approved/README.md, docs/design/art-brief.md,
+            docs/design/progression.md, docs/log/CHANGELOG.md, and the closed art issues (#76, #78, #79) with his feedback.
+            Give a clear decision for each question. If the docs do not decide it, choose the reading that is closest to
+            Yaroslav's words and say "Claude decision". Post ONE issue comment that starts with "## Answers (Claude)".
+            ASD-STE100. Do not change files.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 30
+            --allowedTools "Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue list:*),Read,Grep,Glob"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  spec:
+    needs: [ask, answer]
+    if: always() && needs.ask.result == 'success' && needs.answer.result != 'failure'
+    runs-on: [self-hosted, Windows]
+    outputs:
+      limited: ${{ steps.s.outputs.limited }}
+    concurrency: { group: astra, cancel-in-progress: false }
+    timeout-minutes: 40
+    permissions: { contents: write, issues: write }
+    defaults: { run: { shell: powershell } }
+    env:
+      ASTRA_MODEL: ${{ vars.ASTRA_MODEL || 'gpt-6.2-astra' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 0, persist-credentials: false, clean: false }
+      - name: Astra writes the spec
+        id: s
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh issue view $env:N --repo ${{ github.repository }} --comments | Out-File -Encoding utf8 "$env:RUNNER_TEMP\issue.md"
+          $lines = @(
+            "You are Astra, Chief Design Officer of Treeline. Yaroslav (CEO) writes short, loose briefs (often by voice). Your job now: turn the brief in $env:RUNNER_TEMP\issue.md into ONE clear art step spec that a pixel artist agent can follow without guessing.",
+            "Read docs/design/visual/standard.md, docs/design/art-brief.md and docs/design/visual/approved/README.md (the approved files are the only allowed start points). The issue can have '## Answers (Claude)' comments: they answer your questions and override your assumptions.",
+            "Write the spec in this exact form (ASD-STE100, short lines):",
+            "## Goal (1 sentence)",
+            "## Start files (paths in docs/design/visual/approved/ ; the agent must start from them)",
+            "## Change (numbered list; only what this step changes)",
+            "## Keep (numbered list; what must look the same at 1x and 4x: face, helmet, palette, size, ground point. These parts are outside the mask. Do not ask for pixel-for-pixel checks inside the changed region)",
+            "## Forbidden (numbered list; known failures from earlier rounds, for example a new character from text, the rifle held low or pointing at the ground)",
+            "## Output (file paths under docs/design/visual/candidates/issue-$env:N/ ; frame size; GIF rules; one compare sheet with the start file and the result side by side at 4x)",
+            "## Checks (5-10 pass/fail checks that you will use in the review; each one visible in the compare sheet)",
+            "## Appearance checks (3-5 pass/fail checks of the LOOK at 1x and 4x, as a player and as Yaroslav see it: the shape is natural for a real soldier, no bulges, no too long or too thin limbs, the weapon reads as a weapon at 1x, the pose reads at 1x. Technical checks alone are not enough: in #76 all pixel checks passed, but Yaroslav rejected the arm as a bulge.)",
+            "## PixelLab plan. YOU write the final PixelLab call; the operator sends it unchanged. First read the skills: .claude/skills/pixellab-pip/SKILL.md (Text Preparation, Asset Integrity, Intent Router) and the references that fit the task (for weapons: references/weapon-firearms.md; for directions: references/eight-direction.md; for edits: references/image-input-roles.md, references/pro-flash.md), .claude/skills/image-megaprompt/SKILL.md and .claude/skills/image-generation/SKILL.md for prompt craft. Project rules in docs/design/visual/pixellab-prompting.md override the skills. Give, as exact field values in a code block: tool; description (English, concrete); negative_description (if the tool has it); init image and init image strength; style or reference image; mask region; number of variants; whether to use the PixelLab prompt enhancer. Describe the guide sketch the operator makes (flat colour blocks only). PixelLab draws every final pixel.",
+            "## Budget (PixelLab generations, at most what the brief says, else 70: Pro inpaint costs 10 per 80x80 image, so 3 variants = 30 per try, 2 tries = 60, plus palette calls)",
+            "If the brief asks for more than one step, keep only the FIRST step and list the others under '## Later steps'. If the brief is unclear, choose the reading that keeps the approved parts and write your choice under '## Assumptions'.",
+            "Measure Keep checks against the start file by look (and the same rows for size), not against absolute numbers of the standard. Sizes in the standard have a tolerance of 1 px.",
+            "Do not change repo files."
+          )
+          $out = "$env:RUNNER_TEMP\spec.md"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\astra" | Out-Null
+          ($lines -join "`n") | Out-File -Encoding utf8 "$env:RUNNER_TEMP\astra\prompt.md"
+          Copy-Item "$env:RUNNER_TEMP\issue.md" "$env:RUNNER_TEMP\astra\issue.md"
+          $log = ($lines -join "`n") | codex exec -m $env:ASTRA_MODEL -c model_reasoning_effort=high --sandbox read-only --output-last-message $out - 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) {
+            if ($log -match 'usage limit') { "limited=yes" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT; exit 0 }
+            exit 1
+          }
+          $body = "## Art step spec (Astra)`n`n" + (Get-Content $out -Raw -Encoding utf8)
+          [System.IO.File]::WriteAllText("$env:RUNNER_TEMP\spec-comment.md", $body, (New-Object System.Text.UTF8Encoding $false))
+          gh issue comment $env:N --repo ${{ github.repository }} --body-file "$env:RUNNER_TEMP\spec-comment.md"
+
+      - name: Keep Astra's prompt for the Claude fallback
+        if: steps.s.outputs.limited == 'yes'
+        uses: actions/upload-artifact@v4
+        with: { name: astra-spec, path: '${{ runner.temp }}/astra/' }
+
+  spec_claude:
+    # Astra over quota (Yaroslav, 2026-11-30): Claude does her work until the limit resets.
+    needs: spec
+    if: always() && needs.spec.outputs.limited == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with: { name: astra-spec, path: _astra }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Astra (CDO) is over her usage limit. You do her work now, with her instructions, as strictly as she would.
+            Her instructions are in _astra/prompt.md. The issue text is in _astra/issue.md (the instructions name it by a
+            Windows temp path). Follow the instructions exactly. Write ONLY the spec to the file _astra/spec.md. Do not post comments.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 60
+            --allowedTools "Read,Write,Grep,Glob"
+      - name: Post the spec
+        run: |
+          test -s _astra/spec.md
+          { echo "## Art step spec (Astra)"; echo; echo "_Written by Claude: Astra is over her usage limit._"; echo; cat _astra/spec.md; } > c.md
+          gh issue comment "$N" --repo "${{ github.repository }}" --body-file c.md
+
+  make1:
+    needs: [spec, spec_claude]
+    if: always() && needs.spec.result == 'success' && (needs.spec.outputs.limited != 'yes' || needs.spec_claude.result == 'success')
+    uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
+    secrets: inherit
+
+  review1:
+    needs: make1
+    if: always() && needs.make1.result == 'success'
+    uses: ./.github/workflows/art-review.yml
+    secrets: inherit
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '1' }
+
+  make2:
+    needs: review1
+    if: always() && github.event.inputs.auto_rework == 'yes' && needs.review1.result == 'success' && needs.review1.outputs.verdict != 'ACCEPT'
+    uses: ./.github/workflows/art-make.yml
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
+    secrets: inherit
+
+  review2:
+    needs: make2
+    if: always() && needs.make2.result == 'success'
+    uses: ./.github/workflows/art-review.yml
+    secrets: inherit
+    permissions: { contents: read, issues: write, pull-requests: read, id-token: write, actions: read }
+    with: { issue: '${{ github.event.inputs.issue }}', attempt: '2' }
+
+  result:
+    needs: [spec, review1, review2]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { issues: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - run: |
+          v1="${{ needs.review1.outputs.verdict }}"; v2="${{ needs.review2.outputs.verdict }}"
+          if [ -z "$v1" ]; then
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Art step stopped before the review (spec: ${{ needs.spec.result }}). See the run log. Nothing goes to Yaroslav."
+          elif [ "$v1" = "ACCEPT" ] || [ "$v2" = "ACCEPT" ]; then
+            gh issue edit "$N" --repo "${{ github.repository }}" --add-label "art:claude-review"
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Astra: ACCEPT. Claude reviews next; then the images go to Yaroslav."
+          else
+            gh issue edit "$N" --repo "${{ github.repository }}" --add-label "art:rework"
+            gh issue comment "$N" --repo "${{ github.repository }}" --body "Review: REWORK. Claude sends the result to Yaroslav with the review; he decides (approve or one more attempt)."
+          fi

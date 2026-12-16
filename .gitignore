@@ -27,3 +27,6 @@ unity/*.unitypackage
 unity/crashlytics-build.session
 unity/sysinfo.txt
 build/
+
+# Code graph (Graphify): rebuilt on demand, never committed
+graphify-out/

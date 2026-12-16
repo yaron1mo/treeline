@@ -1,0 +1,77 @@
+name: Art make
+# Called by art-step.yml. Claude with PixelLab does ONE art step from the spec in the issue.
+on:
+  workflow_call:
+    inputs:
+      issue: { required: true, type: string }
+      attempt: { required: true, type: string }
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency: { group: pixellab, cancel-in-progress: false }
+    permissions: { contents: write, issues: write, pull-requests: write, id-token: write, actions: read }
+    env:
+      N: ${{ inputs.issue }}
+      BR: art/issue-${{ inputs.issue }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: codex/playable-steppe-patch-integration, fetch-depth: 0 }
+      - name: Branch and issue text
+        run: |
+          if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD; else git checkout -q -B "$BR" && git push -q origin "$BR"; fi
+          test -d docs/design/visual/approved || { echo "approved/ missing on $BR"; exit 1; }
+          gh issue view "$N" --repo "${{ github.repository }}" --comments > "$RUNNER_TEMP/issue.md"
+      - run: python3 -m pip install -q pillow
+      - name: MCP config
+        env: { PIXELLAB_API_TOKEN: '${{ secrets.PIXELLAB_API_TOKEN }}' }
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          cfg = {"mcpServers": {"pixellab": {"type": "http", "url": "https://api.pixellab.ai/mcp",
+                 "headers": {"Authorization": "Bearer " + os.environ["PIXELLAB_API_TOKEN"]}}}}
+          open(os.environ["RUNNER_TEMP"] + "/mcp.json", "w").write(json.dumps(cfg))
+          EOF
+      - uses: anthropics/claude-code-action@v1
+        env:
+          # REST v2 access for the controls that MCP does not have (init_image, init_image_strength, negative_description, color_image).
+          PIXELLAB_SECRET: ${{ secrets.PIXELLAB_API_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are the pixel artist operator of Treeline. Attempt ${{ inputs.attempt }} of 2.
+            Read the issue and all its comments in ${{ runner.temp }}/issue.md. The comment "Art step spec (Astra)" is your
+            task. If there is an Astra review with REWORK, fix exactly its numbered points.
+            First: run `git fetch origin ${{ env.BR }} && git checkout -B ${{ env.BR }} FETCH_HEAD`. Work and push only on
+            this branch (it starts from the integration branch and has docs/design/visual/approved/).
+            Send the field values of the spec's "PixelLab plan" to PixelLab UNCHANGED (do not rewrite the prompts).
+            Use .claude/skills/pixellab-pip only to find the right tool and parameter names. You may use the PixelLab
+            MCP tools or the REST v2 API (https://api.pixellab.ai/v2/..., header "Authorization: Bearer $PIXELLAB_SECRET";
+            never print the token). Use REST v2 when the plan needs init_image, init_image_strength, negative_description
+            or color_image. If a value is invalid for the
+            tool, stop and post an issue comment that asks Astra for a fix.
+            Hard rules:
+            1. PixelLab is the artist, not you. Draw the change with a PixelLab AI generation from the start files:
+               `inpaint` (mask = only the region the spec changes) or edit-from-reference / create_character with
+               the start file as the reference. You may make a rough guide sketch (flat colour blocks for the rifle
+               line and the arms) and give it to PixelLab as the input image or the reference, so it knows the pose.
+               Do NOT draw the final pixels yourself. Pixel edits by hand or by script are allowed only for cleanup:
+               at most 10 pixels (stray pixels, outline gaps, palette fixes).
+            2. Make 3 PixelLab variants for each try. Choose the best by the spec's Appearance checks at 1x.
+               Put all 3 in the compare sheet (start | guide | v1 | v2 | v3), at 4x and at 1x. Also save each raw PixelLab output as variant-<v>-attempt-<n>-raw.png.
+            3. The mask protects the parts outside the change. Keep checks mean "looks the same at 1x and 4x",
+               not "the same pixels" (inside the mask the pixels change).
+            4. Never create a new character from text only. Respect the budget (get_balance before and after).
+            5. In REPORT-attempt-${{ inputs.attempt }}.md write: each PixelLab call (tool, the exact prompt text,
+               the mask or reference), the cost, what PixelLab did well and what it could not do (its limits),
+               and a pass/fail table of the spec checks. Write the output only under
+               docs/design/visual/candidates/issue-${{ inputs.issue }}/.
+            6. Commit and push to the branch ${{ env.BR }}. Do not open a PR.
+            Do not print the token. ASD-STE100 in the report.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 150
+            --mcp-config ${{ runner.temp }}/mcp.json
+            --allowedTools "mcp__pixellab,Bash,Read,Write,Edit,Grep,Glob"
