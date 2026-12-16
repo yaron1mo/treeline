@@ -59,13 +59,19 @@ def upgrade(unit, tier, target):
     return unit, target
 
 
+def guide_path(tier, view):
+    spec = TIERS[tier]
+    if view in spec.get("kit_guides", ()):
+        return ROOT / "guides" / spec["body"] / view
+    return ROOT.parent / spec["body"] / "guide" / view
+
+
 @cache
 def anchors(tier, view):
     ref = ANCHORS[view]
-    guide = ROOT.parent / TIERS[tier]["body"] / "guide" / f"{view}.json"
-    points = load(guide)["points"]
+    points = load(guide_path(tier, view).with_suffix(".json"))["points"]
     # Round the displacement only once. The artist placed the reference pins.
-    base = ROOT.parent / TIERS[KIT["start"]]["body"] / "guide" / f"{view}.json"
+    base = guide_path(KIT["start"], view).with_suffix(".json")
     origin = load(base)["points"]
     result = {}
     for slot, xy in ref.items():

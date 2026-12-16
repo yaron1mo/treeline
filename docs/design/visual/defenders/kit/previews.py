@@ -70,12 +70,12 @@ def roster():
 
 
 def paths():
-    im = board(476, 253, "UPGRADE PATHS", "S + SW   /   4X")
-    xs = [52, 155, 268, 371]
+    im = board(500, 253, "UPGRADE PATHS", "S + SW   /   4X")
+    xs = [52, 161, 280, 389]
     for x, label, step in zip(xs, LABELS, ("01", "02", "03A", "03B")):
-        rect(im, x, 16, 101, 13, LINE)
+        rect(im, x, 16, 107, 13, LINE)
         text(im, x + 4, 20, step, GOLD)
-        text(im, x + 57, 20, label, PAPER, True)
+        text(im, x + 60, 20, label, PAPER, True)
     text(im, 6, 20, "CALL SIGN", DIM)
     for i, seed in enumerate(PATHS):
         u = spawn(seed)
@@ -84,11 +84,11 @@ def paths():
         text(im, 9, y + 10, call_sign(u), GOLD)
         for j, key in enumerate(("headgear", "neck", "camo")):
             text(im, 9, y + 27 + j * 10, u[key], PAPER if j == 0 else DIM)
-        text(im, 259, y + 33, ">", GOLD)
+        text(im, 271, y + 33, ">", GOLD)
         for j, (x, tier) in enumerate(zip(xs, TIERS)):
-            rect(im, x, y, 101, 71, TILES[i % 2])
-            sprite(im, u, tier, "s", x + 24, y + 2)
-            sprite(im, u, tier, "sw", x + 75, y + 2)
+            rect(im, x, y, 107, 71, TILES[i % 2])
+            sprite(im, u, tier, "s", x + 31, y + 2)
+            sprite(im, u, tier, "sw", x + 81, y + 2)
     return im
 
 
@@ -147,9 +147,36 @@ def items():
     return im
 
 
+def compare_hold():
+    unit = spawn(100)
+    im = board(344, 257, "HOLD", call_sign(unit) + "   /   4X")
+    columns = (("rifleman", "OLD"), ("rifleman", "NEW"), ("marksman", "OLD"),
+               ("marksman", "NEW"), ("sniper", "REFERENCE"))
+    with Image.open(ROOT / "source/before.png") as old:
+        for i, (tier, label) in enumerate(columns):
+            x = 25 + i * 63
+            rect(im, x, 16, 62, 22, LINE)
+            text(im, x + 31, 20, tier, PAPER, True)
+            text(im, x + 31, 29, label, GOLD if label == "NEW" else DIM, True)
+            for j, view in enumerate(("s", "sw", "w")):
+                y = 39 + j * 72
+                if i == 0:
+                    rect(im, 4, y, 20, 71, LINE)
+                    text(im, 14, y + 33, view, GOLD, True)
+                rect(im, x, y, 62, 71, TILES[j % 2])
+                if label == "OLD":
+                    left, top = 80 * j, 80 * (i // 2)
+                    art = old.crop((left, top, left + 80, top + 80))
+                    im.paste(art, (x - 6, y - 10), art)
+                else:
+                    sprite(im, unit, tier, view, x + 34, y + 2)
+    return im
+
+
 def sheets():
     for name, run, scale in (("random-12", roster, 4), ("random-12-phone", roster, 2),
-                             ("paths", paths, 4), ("views", views, 4), ("items", items, 4)):
+                             ("paths", paths, 4), ("views", views, 4), ("items", items, 4),
+                             ("compare-hold", compare_hold, 4)):
         im = run()
         yield name, im.resize((im.width * scale, im.height * scale), Image.Resampling.NEAREST)
 

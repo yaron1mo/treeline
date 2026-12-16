@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from generator import (ANCHORS, KIT, RAMPS, ROOT, SIZE, SLOTS, TIERS, anchors, call_sign,
-                       layer, layers, load, render, spawn, upgrade, validate)
+                       guide_path, layer, layers, load, render, spawn, upgrade, validate)
 from previews import ROSTER, PATHS, sheets
 
 PALETTE = set((ROOT.parent / "palette.hex").read_text().split())
@@ -113,9 +113,24 @@ def check_fit(unit, tier, view, sprite, parts):
         assert x - 13 <= l < r <= x + 14 and y - 7 <= top < bottom <= y + 6, (unit, tier, view)
 
 
+def check_hold(body, view, spec):
+    original = load(ROOT.parent / body / "guide" / (view + ".json"))
+    points = spec["points"]
+    for key in ("head", "crown", "belt", "face"):
+        assert points[key] == original["points"][key], (body, key)
+    front = layer("bodies/" + body + "/front", view)
+    for key in ("tip", "left_glove", "right_glove"):
+        x, y = points[key]
+        assert front.getpixel((round(x), round(y)))[3], (body, key)
+    assert front.getbbox()[0] < points["left_glove"][0] < points["head"][0]
+    assert points["head"][0] < points["right_glove"][0] < front.getbbox()[2]
+
+
 def check_pose(tier, view, sizes):
-    guide = ROOT.parent / TIERS[tier]["body"] / "guide" / view
+    guide = guide_path(tier, view)
     spec = load(guide.with_suffix(".json"))
+    if view in TIERS[tier].get("kit_guides", ()):
+        check_hold(TIERS[tier]["body"], view, spec)
     assert (spec["elevation"], spec["yaw"], spec["scale"]) == (40, KIT["views"].index(view) * 45, 1)
     for name, point in (("head", "head"), ("helmet", "crown")):
         actual = anchors(tier, view)[name]

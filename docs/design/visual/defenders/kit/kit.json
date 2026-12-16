@@ -15,12 +15,14 @@
   "tiers": {
     "rifleman": {
       "body": "rifle_squad",
+      "kit_guides": ["s"],
       "face": "human",
       "extras": [],
       "next": ["marksman"]
     },
     "marksman": {
       "body": "marksman",
+      "kit_guides": ["s"],
       "face": "mask",
       "extras": ["audio", "mount"],
       "next": ["sniper", "machine_gunner"]

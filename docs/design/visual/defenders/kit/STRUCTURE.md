@@ -15,7 +15,7 @@ Give each new defender a different nonnegative integer seed. Call `spawn(seed)` 
 
 The prototype uses a letter and a number for the call sign. Divide the seed by 26. Use the remainder for the letter from A to Z. Use the whole part for the number. Seed 100 gives W-03. The same seed gives the same call sign. The game must allocate unique seeds.
 
-Read the saved IDs when you load a defender. A change to the list of items can change the result of a new draw. Keep old IDs valid for existing saves. The order of marks in a save has no effect on the drawing.
+Read the saved IDs when you load a defender. For a prototype file with the old blue uniform, change only `camo` to `woodland`. The third colour set keeps the same position in the list. The order of marks in a save has no effect on the drawing.
 
 ## Change the tier
 
@@ -35,6 +35,8 @@ The same helmet stays below the extra layers. The tape stays above them. In the 
 Use an 80 × 80 px transparent PNG for each view. Pixel (0, 0) is at the top left. The x value increases to the right. The y value increases down the image. Keep the lowest sole on row 74.
 
 The [reference anchors](anchors.json) use the rifleman canvas. Each guide JSON file gives the projected points for one body and view. The artist sets the local offsets for the collar, back, arm and vest.
+
+The `kit_guides` list in [kit.json](kit.json) selects the views in `guides/<body>/`. All other views use `../<body>/guide/`. The south guides for the rifleman and marksman keep the original head, crown, face and belt positions.
 
 | Anchor | Guide point | Layers |
 | --- | --- | --- |
