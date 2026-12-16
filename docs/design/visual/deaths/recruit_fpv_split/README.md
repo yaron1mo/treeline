@@ -1,15 +1,22 @@
-﻿# Recruit FPV split — work in progress
+﻿# Recruit FPV split
 
-Do not use these sheets in the game yet. The body jumps between key poses. The loose parts need a smoother transition and an art review.
+The FPV blast tears the recruit at the waist. The two halves, helmet and rifle fall apart. The diagonal view faces southwest. Mirror it for southeast.
 
-The draft uses 24 frames at 12.5 fps. Each frame is 160 × 160 px. The pivot is `[80, 114]`. The first three frames use the approved walk pose. Frame 23 holds the last pose. The GIFs use ground colour `#938E7A` at 4×.
+| View | Sheet | Preview at 4× |
+| --- | --- | --- |
+| Southwest | [Diagonal](unit_recruit_diagonal_death_fpv_split.png) | [GIF](preview.gif) |
+| South | [Straight](unit_recruit_straight_death_fpv_split.png) | [GIF](preview_straight.gif) |
 
-| Frames | Draft action |
+## Playback
+
+Use 24 frames at 12.5 fps. Each frame is 160 × 160 px. Set the ground point to `[80, 114]`. Play the frames once from left to right. Hold frame 23 for the corpse. The PNG background is transparent. The GIF ground is `#938E7A`.
+
+| Frames | Action |
 | --- | --- |
-| 0–2 | Hold the walk pose. |
-| 3 | Show the flash. |
-| 4–9 | Show the split key poses. |
-| 10–18 | Move the loose parts toward the ground. |
+| 0–2 | Hold the first walk pose. |
+| 3 | Show the flash at the blast point. |
+| 4–9 | The body separates. The helmet and rifle come loose. |
+| 10–18 | The two halves and loose items fall. |
 | 19–23 | Hold the parts on the ground. |
 
-The source images are model redraws of the approved recruit. The straight source was edited to remove a second helmet. The preview needs work before it can match the approved headshot.
+The source images are model redraws of the approved recruit. The in-between images add the falling pose. The loose items move on separate paths. The first three frames match the approved walk pose. The palette uses grey-green goo and ivory bone.
