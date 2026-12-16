@@ -1,3 +1,10 @@
+2026-12-16 — [codex] art — Refresh the sprite-size review and save the handover.
+2026-12-16 — [codex] art — Correct the falling helmet size in the char animation.
+2026-12-16 — [codex] art — Check the blast sheets at sprite size and adjust the char scale.
+2026-12-16 — [codex] art — Add centre-blast char sheets and previews.
+2026-12-16 — [codex] art — Add near-blast recruit sheets and previews.
+2026-12-16 — [codex] art — Assemble the far-blast recruit sheets and previews from the pose drafts.
+2026-12-16 — [codex] art — Add draft recruit far-blast poses for further animation and review.
 2026-12-16 — [claude] art — Astra's bullet group deaths in the game (#228, PR #231 merged into claude/death-set): sniper_body, fall_back, fall_face, 2 views each, via tools/art/import_death.py (game pivot = art ground point - 25 px). Known defect: in fall_back and fall_face the rifle disappears from the hands at frames 2-4; a rework is needed.
 
 2026-12-16 — [codex] art — Add two recruit face-first fall strips and previews for review.
