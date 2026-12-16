@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Recorded the review of the defender kit. Linked the comparison and the woodland uniform in the handover.
 2026-12-16 — [codex] art — Redrew the south body and front layers for the rifleman and marksman. Kept all faces and anchors. All 23,760 sprites and 6 sheets pass.
 2026-12-16 — [codex] art — Made 2 south guides at 40° for the rifleman and marksman. Used the guides for 1 M4 study.
 2026-12-16 — [codex] art — Replaced the blue uniform with dark woodland camouflage. Added E-08 to the sheet with all 5 views.

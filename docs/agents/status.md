@@ -4,7 +4,15 @@ Acting CTO: none (Claude chat of 2026-12-14 ended; next chat starts from this fi
 
 Read `docs/agents/cto.md` first. Update this file at the end of every session. Older entries: `status-archive-2026-12.md` and Git history.
 
-Updated on 2026-12-16 at 04:07 UTC by Astra.
+Updated on 2026-12-16 at 04:33 UTC by Astra.
+
+## TREELINE SAVE — 2026-12-16 04:33 — codex
+
+- **Decisions** — Keep the faces. Use 3 camouflage sets with no blue. Change the south pose of the rifleman and marksman.
+- **Tasks** — Review the [poses at 4×](../design/visual/defenders/kit/compare-hold.png) and the [woodland uniform at 2×](../design/visual/defenders/kit/random-12-phone.png). Keep the commits local on `codex/defenders`.
+- **Facts** — All 23,760 sprites and 6 sheets pass. The [minimum overlap](../design/visual/defenders/kit/results.csv) for the new south poses is 0.91588. The southwest, west and rear poses have no changes. No Unity files changed.
+- **Dropped** — The blue uniform looked like a police uniform. The vertical rifle looked unnatural.
+- **Open questions** — None for this change.
 
 ## TREELINE SAVE — 2026-12-16 04:07 — codex
 

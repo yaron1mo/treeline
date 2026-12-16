@@ -4,6 +4,8 @@ Yaroslav's decisions that are in force, newest first. One line each: `- YYYY-MM-
 Do not delete a line. When a decision changes, add a new line and mark the old one `~~old~~ → replaced YYYY-MM-DD`.
 Older decisions before 2026-12-07: `docs/agents/status-archive-2026-12.md`, `docs/design/`, Git history.
 
+- 2026-12-16 **Defender kit** — Keep the faces. Use 3 camouflage sets with no blue. Show a diagonal rifle in the south view of the rifleman and marksman. Keep the rear views. (source: chat)
+- 2026-12-16 **Dropped** — The blue uniform looked like a police uniform. The vertical rifle in the centre of the south view looked unnatural. (source: chat)
 - 2026-12-16 **Defender identity** — Give each defender a call sign. Select the items once when the unit appears. Keep or improve each item at every upgrade. Use all 3 rifleman concepts as sources of items. Keep the same eyes on the marksman. Keep the helmet, scarf, camouflage and marks on the skeleton. (source: chat)
 - 2026-12-15 **Rifleman** — Start with 3 new human defenders. Keep the face wider than its height. Keep the chin clear of the collar. ~~Wait for a selection before work on the rear views.~~ → replaced 2026-12-16 (source: chat)
 - 2026-12-15 **Dropped** — Yaroslav rejected the scared face, the "ape" face and V1 to V3. He said, "the faces are too stretched, not real. Redo it completely, from scratch." (source: chat)
