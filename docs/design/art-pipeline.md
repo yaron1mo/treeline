@@ -28,7 +28,26 @@ Expected result: B for fire, crowds and variety; A for the signature deaths. The
 
 Same death on the recruit in both methods: **FPV hit (parts apart)** and **fire (legs stay, body burns)**. Output: GIFs at phone size, side by side, with the live sprite before the death. Yaroslav picks.
 
-## 5. The first 10 deaths (proposal)
+## 5. Death set (approved by Yaroslav, 2026-12-16)
+
+This set replaces the old proposal below. The death depends on the weapon, the hit place and the distance to the blast centre.
+
+| Group | Weapons | Variants |
+| --- | --- | --- |
+| A. Sniper | sniper rifle | A1 head: helmet and head fly off, body falls (done: `recruit_headshot`, method B). A2 body: the bullet tears off an arm or a part of the body. |
+| B. Bullet | rifleman, marksman, machine gunner | 3–4 natural falls, no parts fly apart: for example falls back, falls forward on the face, drops to the knees and falls to the side. One head variant: same as A1 for now (Yaroslav likes it), a milder one is optional. No "machine gun burst" death: the machine gun has an attack speed, each shot is one hit. |
+| C. Blast, far | shrapnel at the edge of the blast | Shrapnel tears off an arm or a leg. The body is thrown away from the blast centre. It crawls and dies. |
+| D. Blast, near | blast wave | The wave throws the body far, away from the blast centre. One body part tears off. Also: thrown and rolls; falls burnt, with smoke. |
+| E. Blast, centre | shell, mine, drop | Torn apart: parts fly up and rain down. Or burnt in one moment to a black char figure (like Plants vs. Zombies). Mine: legs gone, upper body thrown forward. Drop from a drone: flattened, helmet bounces away. |
+| F. FPV | FPV drone | F1 body hit: legs go one way, body the other. F2 head or chest hit: the upper body is gone, the legs stand for a moment. F3 after the blast, the body catches fire and burns (the FPV has no incendiary warhead; the fire comes from the blast). |
+
+Rules for the set:
+- Every torn part is drawn: torn edges, bone, goo. No clean cuts.
+- Blast deaths always move away from the blast centre.
+- The Render layer picks one variant at random in a group, so a crowd does not die the same way.
+- Sim sends the cause with each death: weapon group, hit place (head or body), distance and direction from the blast centre (issue #158).
+
+## 5a. The first 10 deaths (old proposal, replaced 2026-12-16)
 
 | # | Cause | Death |
 | --- | --- | --- |

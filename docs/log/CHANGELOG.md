@@ -1,5 +1,7 @@
 2026-12-16 — [claude] design — Decision (Yaroslav): defender customisation with random items kept for life and through upgrades. Prototype started (Astra, branch codex/defenders).
 
+2026-12-16 — [claude] design — Death set approved (Yaroslav): 6 groups by cause in docs/design/art-pipeline.md section 5 (sniper head/body, bullet falls, blast far/near/centre by distance, FPV with fire after the blast). Machine gun burst death removed. Every torn part is drawn; blast deaths move away from the centre. Old 10-death proposal kept as 5a.
+
 2026-12-15 — [claude] art — armoured_recruit in the game: the big unique version (Astra, M4): 112 px canvas, about 1.5 times the recruit height, own face and grey helmet, slow 1.8 s walk (Yaroslav approved). Defenders stage 1 (branch codex/defenders): rifleman, marksman A/B/C, sniper, machine gunner in 5 views; Yaroslav picked marksman B; rifleman to be serious; back views to show only the muzzle.
 
 2026-12-15 — [claude] art — Reverted armoured_recruit in the game to the previous unique drawing (Yaroslav: the redraw copied the recruit head and helmet onto the fat body). Redo keeps its own head, face and grey helmet; only the tilt and the head turn in the diagonal change.
