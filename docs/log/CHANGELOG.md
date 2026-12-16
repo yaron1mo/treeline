@@ -1,3 +1,4 @@
+2026-12-16 — [codex] art — Made 2 south guides at 40° for the rifleman and marksman. Used the guides for 1 M4 study.
 2026-12-16 — [codex] art — Replaced the blue uniform with dark woodland camouflage. Added E-08 to the sheet with all 5 views.
 2026-12-16 — [codex] art — Recorded the defender identity decision and the prototype call signs. Added instructions for new items, tiers and animation frames.
 2026-12-16 — [codex] art — Added the 5 kit sheets and the checks. All 23,760 sprites pass. The lowest guide overlap is 0.86721.
