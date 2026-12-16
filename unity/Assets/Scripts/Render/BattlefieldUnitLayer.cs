@@ -35,6 +35,7 @@ namespace Treeline.Render
             public bool ApprovedFall;
             public bool MachineGunFall;
             public bool Headshot;
+            public string DeathGroup;   // DeathLook group from the Sim death event (death set 2026-12-16), null = none
             public bool Explosive;
             public SpriteRenderer[] Wounds;
             public int DeathVariant;
@@ -510,6 +511,7 @@ namespace Treeline.Render
                     {
                         fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
                         fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
+                        fallen.DeathGroup = DeathLook.Group(hit);
                         fallen.Explosive = hit.Cause == DeathCause.Explosive;
                         fallen.ApprovedFall = hit.Cause == DeathCause.Rifle || hit.Cause == DeathCause.Sniper || fallen.MachineGunFall || fallen.Explosive;
                     }
@@ -526,6 +528,7 @@ namespace Treeline.Render
                 if (fallen == null) continue;
                 fallen.BloodDirection = new Vector2(hit.DirX, -hit.DirY);
                 fallen.Headshot = hit.Cause == DeathCause.Sniper && hit.Region == DeathRegion.Head;
+                fallen.DeathGroup = DeathLook.Group(hit);
                 fallen.MachineGunFall = hit.Cause == DeathCause.MachineGun;
                 fallen.Explosive = hit.Cause == DeathCause.Explosive;
                 fallen.ApprovedFall = true;
@@ -567,6 +570,34 @@ namespace Treeline.Render
             BeginFall(fallen, key);
         }
 
+        // Drawn variants of each death group (Art/Deaths/recruit_<variant>_<view>/). A variant whose art is missing is skipped.
+        static readonly Dictionary<string, string[]> DeathVariants = new Dictionary<string, string[]>
+        {
+            { DeathLook.SniperHead, new[] { "headshot" } },
+            { DeathLook.SniperBody, new[] { "sniper_body" } },
+            { DeathLook.BulletHead, new[] { "headshot" } },
+            { DeathLook.BulletBody, new[] { "fall_back", "fall_face" } },
+            { DeathLook.BlastFar, new[] { "blast_far" } },
+            { DeathLook.BlastNear, new[] { "blast_near" } },
+            { DeathLook.BlastCentre, new[] { "blast_centre_char", "blast_centre_torn" } },
+            { DeathLook.Fpv, new[] { "fpv_split", "fpv_burn" } },
+        };
+
+        readonly List<UnitSpriteAtlas.BakedDeath> variantPick = new List<UnitSpriteAtlas.BakedDeath>(4);
+
+        UnitSpriteAtlas.BakedDeath PickBakedDeath(string group, UnitView view)
+        {
+            if (string.IsNullOrEmpty(group) || !DeathVariants.TryGetValue(group, out var names)) return null;
+            string suffix = view == UnitView.Straight ? "_straight" : "_diagonal";
+            variantPick.Clear();
+            foreach (var name in names)
+            {
+                var death = sprites.Death("recruit_" + name + suffix);
+                if (death != null) variantPick.Add(death);
+            }
+            return variantPick.Count == 0 ? null : variantPick[UnityEngine.Random.Range(0, variantPick.Count)];
+        }
+
         void BeginFall(Visual fallen, int key)
         {
             if (fallen.MuzzleFlash != null) fallen.MuzzleFlash.enabled = false;
@@ -574,16 +605,19 @@ namespace Treeline.Render
             // Approved sniper headshot (stage-1 entry B, 2026-12-16): a baked strip with helmet arc, rifle,
             // chunks and goo. The diagonal art faces south-west; the unit's walk flip mirrors it.
             // Ground point of the strip = walk pivot (25 px above the feet), so the body does not jump.
-            var baked = fallen.Headshot
-                ? sprites.Death(fallen.View == UnitView.Straight ? "recruit_headshot_straight" : "recruit_headshot_diagonal")
-                : null;
-            if (baked != null && fallen.UnitId == "recruit")
+            // Death set (2026-12-16): the Sim group picks a random drawn variant; groups with no art yet fall back to
+            // the older code-driven deaths below.
+            string group = fallen.DeathGroup ?? (fallen.Headshot ? DeathLook.SniperHead : null);
+            var baked = fallen.UnitId == "recruit" ? PickBakedDeath(group, fallen.View) : null;
+            if (baked != null)
             {
                 fallen.Baked = baked;
                 fallen.Body.sprite = baked.Frames[0];
                 fallen.Body.transform.localPosition = Vector3.zero;
                 fallen.Body.transform.localRotation = Quaternion.identity;
-                fallen.Body.flipX = fallen.Flip;
+                // Blast art throws the body to the screen left (blast at the lower right); mirror when pushed right.
+                fallen.Body.flipX = DeathLook.IsBlast(group) && fallen.BloodDirection.sqrMagnitude > 0.001f
+                    ? fallen.BloodDirection.x > 0f : fallen.Flip;
                 if (fallen.Shadow != null) fallen.Shadow.enabled = false;
                 falling.Add(fallen);
                 live.Remove(key);

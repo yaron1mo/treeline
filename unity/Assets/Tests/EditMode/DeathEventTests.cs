@@ -130,6 +130,30 @@ namespace Treeline.Tests
         }
 
         [Test]
+        public void DeathLook_PicksTheGroup()
+        {
+            var e = new DeathEvent { Cause = DeathCause.Sniper, Region = DeathRegion.Head };
+            Assert.AreEqual(DeathLook.SniperHead, DeathLook.Group(e));
+            e.Region = DeathRegion.Body;
+            Assert.AreEqual(DeathLook.SniperBody, DeathLook.Group(e));
+            e = new DeathEvent { Cause = DeathCause.MachineGun, Region = DeathRegion.Head };
+            Assert.AreEqual(DeathLook.BulletHead, DeathLook.Group(e));
+            e.Cause = DeathCause.Rifle; e.Region = DeathRegion.Body;
+            Assert.AreEqual(DeathLook.BulletBody, DeathLook.Group(e));
+            e = new DeathEvent { Cause = DeathCause.Explosive, Weapon = "fpv", Zone = BlastZone.Centre };
+            Assert.AreEqual(DeathLook.Fpv, DeathLook.Group(e), "FPV wins over the zone");
+            e.Weapon = "explosive";
+            Assert.AreEqual(DeathLook.BlastCentre, DeathLook.Group(e));
+            e.Zone = BlastZone.Near;
+            Assert.AreEqual(DeathLook.BlastNear, DeathLook.Group(e));
+            e.Zone = BlastZone.Far;
+            Assert.AreEqual(DeathLook.BlastFar, DeathLook.Group(e));
+            Assert.AreEqual(DeathLook.None, DeathLook.Group(new DeathEvent { Cause = DeathCause.Other }));
+            Assert.IsTrue(DeathLook.IsBlast(DeathLook.Fpv));
+            Assert.IsFalse(DeathLook.IsBlast(DeathLook.BulletBody));
+        }
+
+        [Test]
         public void CauseOf_ReadsTheWeaponTable()
         {
             var u = UnitTable.Parse(Data("units.csv"));

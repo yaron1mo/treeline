@@ -51,7 +51,7 @@ namespace UnityEngine
     public enum SpriteMeshType { Tight, FullRect }
     public class Texture : Object { public FilterMode filterMode; public int width => 0; public int height => 0; }
     public sealed class Texture2D : Texture
-    {
+    { public bool isReadable => true;
         public Texture2D(int w, int h, TextureFormat f, bool mipChain) { }
         public static Texture2D whiteTexture => null;
         public TextureWrapMode wrapMode;
@@ -155,6 +155,8 @@ namespace UnityEngine
         public static implicit operator Color(Color32 c) => default(Color);
     }
     public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public static class JsonUtility { public static T FromJson<T>(string json) => default(T); }
+    public static class Random { public static int Range(int min, int max) => min; public static float Range(float min, float max) => min; public static float value => 0f; }
     public static class Mathf
     {
         public const float PI = 3.14159265f;
