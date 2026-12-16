@@ -43,3 +43,8 @@ Known: units too small (whole field in view) — fix with C1 field or camera zoo
 - Label `mistral:large` → Mistral Large 4.
 - Unity: Web Build Support installed (6000.3.28f1). WebGL workflow `webgl-build.yml` on main.
 - Unity stand-in for the compile check: `tools/tests/UnityEngineStub.cs` — add members when new Unity APIs are used.
+
+## 2026-12-16 — Codex issue #228 handover
+- Issue #228: all three recruit bullet deaths have two review strips and preview GIFs in draft PR #231. The PR targets `codex/playable-steppe-patch-integration`. Await Yaroslav review; Unity integration is not included.
+- Unity Ping passed; EditMode: 197 tests passed. No Unity assets changed.
+
