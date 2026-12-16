@@ -43,3 +43,8 @@ Known: units too small (whole field in view) — fix with C1 field or camera zoo
 - Label `mistral:large` → Mistral Large 4.
 - Unity: Web Build Support installed (6000.3.28f1). WebGL workflow `webgl-build.yml` on main.
 - Unity stand-in for the compile check: `tools/tests/UnityEngineStub.cs` — add members when new Unity APIs are used.
+
+## 2026-12-16 — Codex issue #228 handover
+- Sniper-body key poses are draft source art only. The revised landing image has a corrupt background. Strips, GIFs and all three deaths are not complete. Continue on branch `codex/issue-228`.
+- Unity Ping passed; EditMode: 197 tests passed. No Unity assets changed.
+
