@@ -68,6 +68,7 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | R-020 | 2026-12-17 | Defilade: solo-dev RTS, smart cover, #1 on Steam | test (cover/evacuation idea) | #competitor #gameplay #ai #attackers #animation #cover |
 | R-021 | 2026-12-17 | Agent learns a domain visually (no content) | skip | #agents #prompts #skip |
 | R-022 | 2026-12-17 | OpenArt MCP side-hustle ad | skip | #ai-tools #paid #skip |
+| R-023 | 2026-12-17 | Free AI coder: Nemotron 3 Ultra + OpenCode | backlog | #ai-models #agents #cheap #free |
 
 ## Rules for new entries
 

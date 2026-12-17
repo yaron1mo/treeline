@@ -467,3 +467,14 @@ Tags: #ai-tools #paid #skip
 
 - Source: https://www.instagram.com/reel/Dg9aM2dMU3P/ (author: kurtmakeswebsites). Side-hustle promo for the OpenArt app; guide only by DM.
 - Status: skip. Paid AI image service, no method, not for Treeline.
+
+### R-023 — 2026-12-17 — Free AI coder: NVIDIA Nemotron 3 Ultra in OpenCode
+
+Tags: #ai-models #agents #cheap #free
+
+- Source: https://www.instagram.com/reel/DhCnGQ0iXSF/ (author: jekaproai, Russian-language; guide only in his Telegram). Claim: a free API key from NVIDIA, install OpenCode with one command, pick Nemotron 3 Ultra; no card, "honest about limits". Not verified by R&D.
+- Comments (opinions, not tested): "slow", "dumb, like GPT-3.5 but slower", "weaker than DeepSeek"; others suggest DeepSeek 4.1 flash or local Qwen 4 35B-A3B.
+
+| Idea | Status | Note for Treeline |
+|---|---|---|
+| Free extra agent for routine tasks (Mistral often drops) | backlog | Same need as R-011 (MiniMax). If tested: one small real task (for example a docs or data-table change) through the agent office, next to Mistral. Only free tiers, no card, no API billing. |
