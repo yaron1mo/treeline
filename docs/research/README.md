@@ -63,6 +63,7 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | R-016 | 2026-12-14 | Traveling wave: wind in pixel trees | take | #wind #trees #forest-belts #animation |
 | R-017 | 2026-12-15 | xQc builds a game with AI agents: words → spec, video → animation | backlog | #workflow #animation #ai-models #prompts |
 | R-018 | 2026-12-16 | Fruit fly brain for goblins (joke); bots for balance | skip (fly) / take (bots) | #ai #attackers #balance #gameplay #fire |
+| R-019 | 2026-12-17 | FounderOS: desktop business OS for agents | skip / backlog (idea) | #agents #workflow #dashboard #open-source #paid |
 
 ## Rules for new entries
 

@@ -425,3 +425,16 @@ Tags: #ai #attackers #balance #gameplay #fire
 | Fruit fly brain for unit AI | skip | Gimmick. No gain over simple rules, high cost. |
 | Attackers that avoid fire and kill zones | take (in place) | Treeline attackers already learn the kill zones with a delay. Add burning ground (W-1, R-015) to the same danger map. |
 | Bot players that play many battles to test balance | take | The right tool: scripted defender bots + many fast sim runs (Sim has no Unity, so it can run in batch). Later: a simple search (random or evolutionary) for the strongest defender placement, to find broken units. Ties to the balance work in the Sheet. |
+
+### R-019 — 2026-12-17 — FounderOS (desktop "business OS" for agents)
+
+Tags: #agents #workflow #dashboard #open-source #paid
+
+- Source: https://github.com/Bennettxai/FounderOS (link from a ChatGPT answer). Checked 2026-12-17: last commit 2026-12-16 by Bennett Spooner. Licence Apache 2.0.
+- What it is: a personal fork of BusinessOS (https://github.com/Miosa-osa/BusinessOS). An Electron desktop app where a business owner runs the company with agents: draggable module windows, a local terminal, a shared knowledge "brain" (Optimal Engine), Content Lab, MIOSA cloud computers. The README itself says the fork "has no hosted remote, and nothing here is pushed", so this public copy looks like a personal build.
+- Stack: Go backend, PostgreSQL, Redis, SvelteKit, Electron, Docker. Live AI needs `ANTHROPIC_API_KEY` or an OpenAI-compatible gateway (API billing); default models Sonnet 5.5, Haiku 5.5, Opus 5.5. Other paid hooks: MIOSA computers, Stripe, Apify. In this build most of it runs on fakes.
+
+| Idea | Status | Note for Treeline |
+|---|---|---|
+| Use FounderOS as the Treeline control desk | skip | Heavy stack, needs API billing (Treeline runs on subscriptions only), made for running a company, not a game repo. |
+| "One screen for owner + agents" idea | backlog | Same idea as the simple "Treeline pult" (2026-12-16, Yaroslav: not now): 1 page with "waiting for you", agent tasks, latest build, limits. |
