@@ -1,3 +1,5 @@
+2026-12-17 — [claude] research — Add R-020 (Defilade), R-021 and R-022 (skip).
+
 2026-12-17 — [claude] research — Add R-019 (FounderOS, skip: needs API billing).
 
 2026-12-16 — [claude] research — Add R-018 (fruit fly brain joke reel; bots for balance testing instead).

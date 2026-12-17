@@ -39,7 +39,8 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | `#workflow` `#prompts` `#review` | How agents work |
 | `#open-source` `#paid` `#cheap` | Cost and licence |
 | `#gameplay` `#physics` `#animation` `#algorithm` | Mechanics and code |
-| `#ai` `#attackers` `#balance` | Unit AI and balance testing |
+| `#ai` `#attackers` `#balance` `#cover` | Unit AI and balance testing |
+| `#competitor` | Other games in or near the genre |
 
 ## Index
 
@@ -64,6 +65,9 @@ Yaroslav sends references (mostly Instagram reels). R&D opens each one, writes w
 | R-017 | 2026-12-15 | xQc builds a game with AI agents: words → spec, video → animation | backlog | #workflow #animation #ai-models #prompts |
 | R-018 | 2026-12-16 | Fruit fly brain for goblins (joke); bots for balance | skip (fly) / take (bots) | #ai #attackers #balance #gameplay #fire |
 | R-019 | 2026-12-17 | FounderOS: desktop business OS for agents | skip / backlog (idea) | #agents #workflow #dashboard #open-source #paid |
+| R-020 | 2026-12-17 | Defilade: solo-dev RTS, smart cover, #1 on Steam | test (cover/evacuation idea) | #competitor #gameplay #ai #attackers #animation #cover |
+| R-021 | 2026-12-17 | Agent learns a domain visually (no content) | skip | #agents #prompts #skip |
+| R-022 | 2026-12-17 | OpenArt MCP side-hustle ad | skip | #ai-tools #paid #skip |
 
 ## Rules for new entries
 

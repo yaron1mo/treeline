@@ -438,3 +438,32 @@ Tags: #agents #workflow #dashboard #open-source #paid
 |---|---|---|
 | Use FounderOS as the Treeline control desk | skip | Heavy stack, needs API billing (Treeline runs on subscriptions only), made for running a company, not a game repo. |
 | "One screen for owner + agents" idea | backlog | Same idea as the simple "Treeline pult" (2026-12-16, Yaroslav: not now): 1 page with "waiting for you", agent tasks, latest build, limits. |
+
+### R-020 — 2026-12-17 — Defilade (solo-dev modern RTS, #1 on Steam)
+
+Tags: #competitor #gameplay #ai #attackers #animation #cover
+
+- Source: https://www.instagram.com/p/DhBM3ABkjxx/ (author: blueviper.ai, looks like an ad). Facts from the press (pcgames.de, notebookcheck.net, allthings.how, 2026-12) and the Steam page https://store.steampowered.com/app/5383330 .
+- What it is: modern-day real-time strategy by one developer (RBGames). Idea from early 2022, about 4 years of work. Steam page from 2026-09-21; about 200,000 wishlists in about 1 month. Free demo from 2026-12-01; Early Access from 2026-12-15, $19, about 8 months planned. Sides: West, East, Rebels.
+- Key features: soldiers take cover by themselves and rescue wounded teammates; destructible buildings; fights across floors. About 99% of animations from human motion capture; AI tools helped with some buildings, text, VFX and animations (developer's words, via the post).
+- Note: Yaroslav remembered a similar Steam game "in development since 2024, open alpha, almost no updates for 2 years". That is not Defilade (its Steam page is from 2026-09). The other game is not yet identified.
+
+| Idea | Status | Note for Treeline |
+|---|---|---|
+| Units that act by themselves: take cover, drag wounded teammates | test | Fits design topic D (death, evacuation, retreat). Attackers could pull wounded pigs back; defenders could evacuate a wounded soldier. Design with the game-design agent. |
+| Motion capture from real people for animation | backlog | Same idea as R-017 (phone video as animation reference). |
+| Market signal: a serious modern-war strategy by one dev can reach #1 on Steam | take (fact) | A demo first, then Early Access; wishlists from a strong trailer that shows the unique mechanic (smart cover). For Treeline: show the adaptive attackers and burning tree lines in the trailer. |
+
+### R-021 — 2026-12-17 — "What I tell my agent to learn a domain visually" (no content)
+
+Tags: #agents #prompts #skip
+
+- Source: https://www.instagram.com/reel/DhBhD_Psz4m/ (author: olaf.bobryk). Caption has no method; the prompt is sent only for a "WORDS" comment.
+- Status: skip. Not checked further (video not watched).
+
+### R-022 — 2026-12-17 — OpenArt "MCP cheat code" (side-hustle ad)
+
+Tags: #ai-tools #paid #skip
+
+- Source: https://www.instagram.com/reel/Dg9aM2dMU3P/ (author: kurtmakeswebsites). Side-hustle promo for the OpenArt app; guide only by DM.
+- Status: skip. Paid AI image service, no method, not for Treeline.
